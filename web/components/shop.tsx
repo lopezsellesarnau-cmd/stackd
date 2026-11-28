@@ -504,9 +504,6 @@ const PRICE: Partial<Record<Id, string>> = {
   // a sound from the Pro set: €3 each (the free five have no price)
   ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€3'])), flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7' }
 
-// The desktop grid, row by row: 1 = a tile, 0 = an empty cell
-// About one empty cell in seven: still a rhythm, without spreading the components out
-const PATTERN = [1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1]
 
 // Body colour, and the eye colour that reads on it
 const COLORS = [
@@ -571,7 +568,27 @@ const GUMROAD: Record<Id, string> = {
   acc: 'https://arnolop.gumroad.com/l/image_accordion?wanted=true',
 }
 
-const tile = 'relative aspect-square overflow-hidden rounded-[18px]'
+const tile = 'relative h-full min-h-[inherit] overflow-hidden rounded-[18px]'
+
+/**
+ * Some components need a different cell: the grid runs in rows a quarter of a square tall, so a usual tile is 4 rows
+ * (a square), a short one 3, a tall one 5; a wide one spans 2 columns. The browser packs them with no gaps.
+ */
+const SIZE: Partial<Record<Id, { cols?: number; rows?: number }>> = {
+  flow: { cols: 2, rows: 4 }, // the canvas wants room for its nodes
+  dash: { cols: 2, rows: 4 }, // the desktop layout
+  records: { cols: 2, rows: 4 }, // a long tray
+  hex: { rows: 5 }, // the chart breathes above and below
+  wheel: { rows: 3 }, // only the middle of the card matters
+  // one line of interface: half a square is enough
+  squeeze: { rows: 2 },
+  pay: { rows: 2 },
+  // short pieces: three quarters
+  flap: { rows: 3 },
+  notify: { rows: 3 },
+  label: { rows: 3 },
+  memo: { rows: 3 },
+}
 
 /**
  * A tile only exists while it's on screen or about to be. Further away it's an empty square of the same size, so its
@@ -590,7 +607,7 @@ function Near({ children }: { children: React.ReactNode }) {
     near.observe(d); far.observe(d)
     return () => { near.disconnect(); far.disconnect() }
   }, [])
-  return <div ref={el}>{on ? children : <div className={`${tile} bg-paper`} aria-hidden />}</div>
+  return <div ref={el} className="h-full">{on ? children : <div className={`${tile} bg-paper`} aria-hidden />}</div>
 }
 
 // Each component's name in the shadcn registry (www.stackd.codes/r/{name}.json)
@@ -739,114 +756,96 @@ export function Shop() {
   // What the hero's Prompt bar found: those components first, in its order
   const [found, setFound] = useState<Id[] | null>(null)
 
-  const inCat = ITEMS.filter((i) => cat === 'all' || i.cat === cat)
+  // Components and sounds are two shelves: a switch picks one, tags narrow the components down
+  const [shelf, setShelf] = useState<'components' | 'sounds'>('components')
+  const isSound = (i: (typeof ITEMS)[number]) => i.cat === 'sounds'
+  const onShelf = ITEMS.filter((i) => (shelf === 'sounds' ? isSound(i) : !isSound(i)))
+  const inCat = onShelf.filter((i) => shelf === 'sounds' || cat === 'all' || i.cat === cat)
   const shown = found ? [...found.map((id) => ITEMS.find((i) => i.id === id)!), ...inCat.filter((i) => !found.includes(i.id))] : inCat
-  // Fill the pattern: real components first, stand-ins after (only under "All")
-  let next = 0
-  // The pattern repeats until every component has a cell (it holds 20 per pass)
-  const cells = []
-  for (let i = 0; next < shown.length || i < PATTERN.length; i++) {
-    const on = PATTERN[i % PATTERN.length]
-    if (!on) { cells.push({ key: `void-${i}`, kind: 'void' as const }); continue }
-    const item = shown[next]
-    const n = next++
-    if (item) cells.push({ key: item.id, kind: 'item' as const, item })
-    else cells.push(cat === 'all' ? { key: `soon-${n}`, kind: 'soon' as const } : { key: `void-${i}`, kind: 'void' as const })
-  }
 
-  const filters: [Cat | 'all', string, number][] = [
-    ['all', t.all, ITEMS.length],
-    ...CATS.map((c) => [c, t.cats[c], ITEMS.filter((i) => i.cat === c).length] as [Cat, string, number]),
+  const compCount = ITEMS.filter((i) => !isSound(i)).length
+  const soundCount = ITEMS.length - compCount
+  const tags: [Cat | 'all', string, number][] = [
+    ['all', t.all, compCount],
+    ...CATS.filter((c) => c !== 'sounds').map((c) => [c, t.cats[c], ITEMS.filter((i) => i.cat === c).length] as [Cat, string, number]),
   ]
+  const isNew = lang === 'es' ? 'Nuevo' : 'New'
 
   return (
     <div className="min-h-screen bg-card p-3 text-[13px] leading-[1.45] tracking-[-0.005em] text-ink" style={{ fontFamily: SANS }}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[248px_minmax(0,1fr)]">
-        {/* The panel: on the left on a big screen, across the top on a phone */}
-        <aside className="flex flex-col rounded-[18px] bg-paper p-4 lg:sticky lg:top-3 lg:h-[calc(100svh-24px)]">
-          <Link href="/" className="flex items-center gap-2 font-medium">
-            <Image src="/logo.png" alt="" width={20} height={20} className="h-5 w-5" />
-            StackD
-          </Link>
-          <h1 className="mt-6 text-[20px] font-semibold tracking-[-0.02em]">{t.title}</h1>
-          <p className="mt-1 max-w-[30ch] text-fg-dim">{t.intro}</p>
+      {/* the top bar: the brand, who is behind it, the language */}
+      <header className="flex items-center justify-between gap-4 px-2 pb-3 pt-1">
+        <Link href="/" className="flex items-center gap-2 font-medium">
+          <Image src="/logo.png" alt="" width={20} height={20} className="h-5 w-5" />
+          StackD
+        </Link>
+        <div className="flex items-center gap-4 text-fg-dim">
+          <a href="https://arnau-lopez.com" target="_blank" rel="noopener noreferrer" className="hidden transition-colors hover:text-ink sm:inline">Portfolio ↗</a>
+          <a href="https://www.linkedin.com/in/arnau-lopez-selles/" target="_blank" rel="noopener noreferrer" className="hidden transition-colors hover:text-ink sm:inline">LinkedIn ↗</a>
+          <span className="flex gap-2">
+            {(['en', 'es'] as const).map((l) => (
+              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`uppercase transition-colors hover:text-ink ${lang === l ? 'text-ink' : 'text-fg-ghost'}`}>{l}</button>
+            ))}
+          </span>
+        </div>
+      </header>
 
-          <p className="mt-6 hidden text-fg-faint lg:block">{t.categories}</p>
-          <nav aria-label={t.categories} className="-mx-1 mt-4 flex gap-1 overflow-x-auto lg:mt-2 lg:flex-col lg:overflow-visible">
-            {filters.map(([id, label, count]) => (
-              <button
-                key={id}
-                onClick={() => setCat(id)}
-                aria-pressed={cat === id}
-                className={`flex shrink-0 items-center justify-between gap-3 rounded-[10px] px-3 py-1.5 text-left transition-colors ${
-                  cat === id ? 'bg-card text-ink' : 'text-fg-muted hover:bg-card/60 hover:text-ink'
-                }`}
-              >
-                <span className="flex items-center gap-1.5">
-                  {label}
-                  {id === 'sounds' ? <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">{lang === 'es' ? 'Nuevo' : 'New'}</span> : null}
-                </span>
-                <span className="text-fg-faint">{count}</span>
+      <main id="contenido">
+        <Hero lang={lang} index={FIND} onFind={(ids) => { setFound(ids); if (ids) setShelf('components') }} />
+
+        {/* the shelves, and the tags for the components */}
+        <div className="mb-3 flex flex-col gap-3 px-1 lg:flex-row lg:items-center">
+          <div role="tablist" aria-label={t.categories} className="relative grid w-fit shrink-0 grid-cols-2 rounded-full bg-paper p-1">
+            <span className="absolute bottom-1 top-1 rounded-full bg-ink transition-transform duration-500" style={{ left: 4, width: 'calc(50% - 4px)', transform: `translateX(${shelf === 'sounds' ? '100%' : '0'})`, transitionTimingFunction: 'cubic-bezier(.3,1.35,.5,1)' }} />
+            {(['components', 'sounds'] as const).map((sh) => (
+              <button key={sh} role="tab" aria-selected={shelf === sh} onClick={() => { setShelf(sh); setCat('all'); setFound(null) }}
+                className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 font-medium transition-colors duration-300 ${shelf === sh ? 'text-paper' : 'text-fg-muted hover:text-ink'}`}>
+                {sh === 'components' ? (lang === 'es' ? 'Componentes' : 'Components') : t.cats.sounds}
+                <span className={shelf === sh ? 'text-paper/50' : 'text-fg-faint'}>{sh === 'components' ? compCount : soundCount}</span>
+                {sh === 'sounds' ? <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">{isNew}</span> : null}
               </button>
             ))}
-          </nav>
-
-          {/* Who is behind it: the portfolio and LinkedIn carry the developer side */}
-          <div className="mt-5 flex items-end justify-between gap-4 text-fg-dim lg:mt-auto lg:pt-6">
-            <div>
-              <p className="text-fg-faint">{t.by}</p>
-              <p className="mt-0.5 flex gap-3">
-                <a href="https://arnau-lopez.com" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
-                  Portfolio ↗
-                </a>
-                <a href="https://www.linkedin.com/in/arnau-lopez-selles/" target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
-                  LinkedIn ↗
-                </a>
-              </p>
-            </div>
-            <span className="flex gap-2">
-              {(['en', 'es'] as const).map((l) => (
-                <button
-                  key={l}
-                  onClick={() => setLang(l)}
-                  aria-pressed={lang === l}
-                  className={`uppercase transition-colors hover:text-ink ${lang === l ? 'text-ink' : 'text-fg-ghost'}`}
-                >
-                  {l}
+          </div>
+          {shelf === 'components' ? (
+            <nav aria-label={t.categories} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
+              {tags.map(([id, label, count]) => (
+                <button key={id} onClick={() => { setCat(id); setFound(null) }} aria-pressed={cat === id}
+                  className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[12.5px] transition-colors ${cat === id ? 'bg-ink text-paper' : 'bg-paper text-fg-muted hover:text-ink'}`}>
+                  {label}
+                  <span className={cat === id ? 'text-paper/50' : 'text-fg-faint'}>{count}</span>
                 </button>
               ))}
-            </span>
-          </div>
-        </aside>
-
-        <main id="contenido">
-          <Hero lang={lang} index={FIND} onFind={setFound} />
-          {found ? (
-            <p className="mb-3 flex items-center gap-2 px-1 text-fg-dim">
-              {lang === 'es' ? `${found.length} encontrados, primero` : `${found.length} found, shown first`}
-              <button onClick={() => setFound(null)} className="rounded-full bg-paper px-2.5 py-0.5 text-ink transition-colors hover:bg-ink hover:text-paper">
-                {lang === 'es' ? 'Orden normal' : 'Usual order'}
-              </button>
-            </p>
+            </nav>
           ) : null}
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {cells.map((c) =>
-              c.kind === 'item' ? (
-                <li key={c.key}>
-                  <Near>{c.item.id === 'records' ? <RecordsTile t={t} /> : c.item.id === 'filings' ? <FilingsTile t={t} /> : c.item.id === 'side' ? <SideTile t={t} /> : c.item.id === 'wheel' ? <WheelTile t={t} /> : c.item.id === 'globe' ? <GlobeTile t={t} /> : c.item.id.startsWith('snd-') ? <SoundTile t={t} sound={c.item.id.slice(4) as SoundName} /> : c.item.id === 'dash' ? <DashTile t={t} /> : c.item.id === 'chat' ? <ChatTile t={t} /> : c.item.id === 'folder' ? <FolderTile t={t} /> : c.item.id === 'flow' ? <FlowTile t={t} /> : c.item.id === 'hero' ? <HeroTile t={t} /> : c.item.id === 'hex' ? <HexTile t={t} /> : c.item.id === 'bot' ? <BotTile t={t} /> : c.item.id === 'prompt' ? <PromptTile t={t} /> : c.item.id === 'pay' ? <PayTile t={t} /> : c.item.id === 'stat' ? <StatTile t={t} /> : c.item.id === 'notify' ? <NotifyTile t={t} /> : c.item.id === 'flap' ? <FlapTile t={t} /> : c.item.id === 'dial' ? <DialTile t={t} /> : c.item.id === 'timer' ? <TimerTile t={t} /> : c.item.id === 'login' ? <LoginTile t={t} /> : c.item.id === 'tabs' ? <TabsTile t={t} /> : c.item.id === 'feedback' ? <FeedbackTile t={t} /> : c.item.id === 'palette' ? <PaletteTile t={t} /> : c.item.id === 'drop' ? <DropTile t={t} /> : c.item.id === 'loader' ? <LoaderTile t={t} /> : c.item.id === 'otp' ? <OtpTile t={t} /> : c.item.id === 'glass' ? <GlassTile t={t} /> : c.item.id === 'swap' ? <SwapTile t={t} /> : c.item.id === 'memo' ? <MemoTile t={t} /> : c.item.id === 'clock' ? <ClockTile t={t} /> : c.item.id === 'pull' ? <PullTile t={t} /> : c.item.id === 'activity' ? <ActivityTile t={t} /> : c.item.id === 'toast' ? <ToastTile t={t} /> : c.item.id === 'heat' ? <HeatTile t={t} /> : c.item.id === 'ring' ? <RingTile t={t} /> : c.item.id === 'bars' ? <BarsTile t={t} /> : c.item.id === 'morph' ? <MorphTile t={t} /> : c.item.id === 'squeeze' ? <SqueezeTile t={t} /> : c.item.id === 'split' ? <SplitTile t={t} /> : c.item.id === 'tape' ? <TapeTile t={t} /> : c.item.id === 'label' ? <LabelTile t={t} /> : c.item.id === 'ascii' ? <AsciiTile t={t} /> : c.item.id === 'radial' ? <RadialTile t={t} /> : c.item.id === 'gen' ? <GenTile t={t} /> : c.item.id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />}</Near>
-                </li>
-              ) : c.kind === 'soon' ? (
-                <li key={c.key} aria-hidden className={`${tile} bg-ink`}>
-                  <span className="absolute bottom-4 left-4 text-paper/35">{t.soon}</span>
-                </li>
-              ) : (
-                // Empty cells only on a big screen; on a phone it is a plain list
-                <li key={c.key} aria-hidden className="hidden aspect-square lg:block" />
-              ),
-            )}
-          </ul>
-        </main>
-      </div>
+        </div>
+
+        {found ? (
+          <p className="mb-3 flex items-center gap-2 px-1 text-fg-dim">
+            {lang === 'es' ? `${found.length} encontrados, primero` : `${found.length} found, shown first`}
+            <button onClick={() => setFound(null)} className="rounded-full bg-paper px-2.5 py-0.5 text-ink transition-colors hover:bg-ink hover:text-paper">
+              {lang === 'es' ? 'Orden normal' : 'Usual order'}
+            </button>
+          </p>
+        ) : null}
+
+        {/* rows a quarter of a column's width (less the gaps), so 4 rows and their 3 gaps make a square */}
+        <div className="[container-type:inline-size]">
+        <ul
+          className="grid grid-cols-1 gap-3 [--cols:1] sm:grid-cols-2 sm:[--cols:2] lg:grid-cols-3 lg:[--cols:3] xl:grid-cols-4 xl:[--cols:4]"
+          style={{ gridAutoFlow: 'dense', gridAutoRows: 'calc(((100cqw - (var(--cols) - 1) * 12px) / var(--cols) - 36px) / 4)' }}
+        >
+          {shown.map((item) => {
+            const c = { item }
+            const size = SIZE[item.id] ?? {}
+            return (
+              <li key={item.id} data-id={item.id} className={size.cols === 2 ? 'sm:col-span-2' : ''} style={{ gridRow: `span ${size.rows ?? 4}` }}>
+                <Near>{c.item.id === 'records' ? <RecordsTile t={t} /> : c.item.id === 'filings' ? <FilingsTile t={t} /> : c.item.id === 'side' ? <SideTile t={t} /> : c.item.id === 'wheel' ? <WheelTile t={t} /> : c.item.id === 'globe' ? <GlobeTile t={t} /> : c.item.id.startsWith('snd-') ? <SoundTile t={t} sound={c.item.id.slice(4) as SoundName} /> : c.item.id === 'dash' ? <DashTile t={t} /> : c.item.id === 'chat' ? <ChatTile t={t} /> : c.item.id === 'folder' ? <FolderTile t={t} /> : c.item.id === 'flow' ? <FlowTile t={t} /> : c.item.id === 'hero' ? <HeroTile t={t} /> : c.item.id === 'hex' ? <HexTile t={t} /> : c.item.id === 'bot' ? <BotTile t={t} /> : c.item.id === 'prompt' ? <PromptTile t={t} /> : c.item.id === 'pay' ? <PayTile t={t} /> : c.item.id === 'stat' ? <StatTile t={t} /> : c.item.id === 'notify' ? <NotifyTile t={t} /> : c.item.id === 'flap' ? <FlapTile t={t} /> : c.item.id === 'dial' ? <DialTile t={t} /> : c.item.id === 'timer' ? <TimerTile t={t} /> : c.item.id === 'login' ? <LoginTile t={t} /> : c.item.id === 'tabs' ? <TabsTile t={t} /> : c.item.id === 'feedback' ? <FeedbackTile t={t} /> : c.item.id === 'palette' ? <PaletteTile t={t} /> : c.item.id === 'drop' ? <DropTile t={t} /> : c.item.id === 'loader' ? <LoaderTile t={t} /> : c.item.id === 'otp' ? <OtpTile t={t} /> : c.item.id === 'glass' ? <GlassTile t={t} /> : c.item.id === 'swap' ? <SwapTile t={t} /> : c.item.id === 'memo' ? <MemoTile t={t} /> : c.item.id === 'clock' ? <ClockTile t={t} /> : c.item.id === 'pull' ? <PullTile t={t} /> : c.item.id === 'activity' ? <ActivityTile t={t} /> : c.item.id === 'toast' ? <ToastTile t={t} /> : c.item.id === 'heat' ? <HeatTile t={t} /> : c.item.id === 'ring' ? <RingTile t={t} /> : c.item.id === 'bars' ? <BarsTile t={t} /> : c.item.id === 'morph' ? <MorphTile t={t} /> : c.item.id === 'squeeze' ? <SqueezeTile t={t} /> : c.item.id === 'split' ? <SplitTile t={t} /> : c.item.id === 'tape' ? <TapeTile t={t} /> : c.item.id === 'label' ? <LabelTile t={t} /> : c.item.id === 'ascii' ? <AsciiTile t={t} /> : c.item.id === 'radial' ? <RadialTile t={t} /> : c.item.id === 'gen' ? <GenTile t={t} /> : c.item.id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />}</Near>
+              </li>
+            )
+          })}
+        </ul>
+        </div>
+      </main>
     </div>
   )
 }
@@ -2806,23 +2805,25 @@ function ToastTile({ t }: { t: T }) {
   const [dark, setDark] = useState(false)
   const box = useRef<HTMLElement>(null)
   const [w, setW] = useState(280)
+  const [h, setH] = useState(280) // a short cell: see SIZE
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(() => setW(el.clientWidth))
+    const ro = new ResizeObserver(() => { setW(el.clientWidth); setH(el.clientHeight) })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  // The demo at 360 × 360, scaled to the tile
+  // The demo 360 wide, as tall as the cell's shape allows (so a short cell gets a shorter demo, not a cut one)
   const fit = Math.min(1, w / 360)
+  const demoH = Math.round(Math.min(360, (360 * h) / Math.max(1, w)))
 
   return (
     <>
       <article ref={box} className={`group ${tile} transition-colors duration-300 ${dark ? 'bg-ink' : 'bg-paper'}`}>
         <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Toast`} className="absolute inset-0 cursor-pointer" />
-        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[360px] [&_button]:pointer-events-auto" style={{ transform: `translate(-50%, -50%) scale(${fit})` }}>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 w-[360px] [&_button]:pointer-events-auto" style={{ height: demoH, transform: `translate(-50%, -50%) scale(${fit})` }}>
           {/* The tile plays on its own; the pop-up has its own toasts */}
-          {open ? null : <ToastDemo id="toast-tile" dark={dark} auto height={360} />}
+          {open ? null : <ToastDemo key={demoH} id="toast-tile" dark={dark} auto height={demoH} />}
         </div>
       </article>
 
@@ -3882,6 +3883,14 @@ const FLOW_EDGES: FlowEdge[] = [
   { from: 'cond', to: 'log', branch: 'false' },
 ]
 const FLOW_SIZE = 480
+// On a wide tile the canvas is drawn a little smaller and scaled up (bigger nodes), and the nodes leave their two
+// columns: they spread over the whole width, up and down, following the flow from left to right
+const FLOW_WIDE_H = 420, FLOW_WIDE_NODE = 210
+const FLOW_SCATTER: Record<string, [number, number]> = { trigger: [0, 34], http: [0.24, 236], cond: [0.53, 14], mail: [0.75, 250], log: [1, 40] }
+const scatterFlow = (width: number): FlowNode[] => {
+  const left = 16, room = width - FLOW_WIDE_NODE - 2 * left
+  return FLOW_NODES.map((n) => ({ ...n, x: Math.round(left + FLOW_SCATTER[n.id][0] * room), y: FLOW_SCATTER[n.id][1] }))
+}
 
 /** Workflow canvas: drawn at 480 and scaled to the tile. A click opens the details; a drag (a node, the board) doesn't. */
 function FlowTile({ t }: { t: T }) {
@@ -3890,10 +3899,14 @@ function FlowTile({ t }: { t: T }) {
   const card = useRef<HTMLElement>(null)
   const down = useRef({ x: 0, y: 0 })
   const [w, setW] = useState(320)
+  const [h, setH] = useState(320) // not always a square: see SIZE
+  // wide (two columns): a wider canvas whose nodes spread out; a square (phone): the usual two columns
+  const wide = w > h * 1.3
+  const flowW = Math.round(FLOW_WIDE_H * (w - 16) / Math.max(1, h - 16))
   useEffect(() => {
     const el = card.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    const ro = new ResizeObserver(([e]) => { setW(Math.round(e.contentRect.width)); setH(Math.round(e.contentRect.height)) })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -3906,14 +3919,16 @@ function FlowTile({ t }: { t: T }) {
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div
             className="pointer-events-auto shrink-0"
-            style={{ transform: `scale(${(w - 16) / FLOW_SIZE})` }}
+            style={{ transform: `scale(${(h - 16) / (wide ? FLOW_WIDE_H : FLOW_SIZE)})` }}
             onPointerDownCapture={(e) => { down.current = { x: e.clientX, y: e.clientY } }}
             onClick={(e) => {
               const moved = Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y)
               if (moved < 5 && !(e.target as HTMLElement).closest('button')) setOpen(true)
             }}
           >
-            {open ? null : <WorkflowCanvas key={theme} nodes={FLOW_NODES} edges={FLOW_EDGES} theme={theme} width={FLOW_SIZE} height={FLOW_SIZE} nodeWidth={190} touchScroll />}
+            {open ? null : wide
+              ? <WorkflowCanvas key={`${theme}-${flowW}`} nodes={scatterFlow(flowW)} edges={FLOW_EDGES} theme={theme} width={flowW} height={FLOW_WIDE_H} nodeWidth={FLOW_WIDE_NODE} touchScroll />
+              : <WorkflowCanvas key={theme} nodes={FLOW_NODES} edges={FLOW_EDGES} theme={theme} width={FLOW_SIZE} height={FLOW_SIZE} nodeWidth={190} touchScroll />}
           </div>
         </div>
       </article>
@@ -4089,10 +4104,11 @@ function WheelTile({ t }: { t: T }) {
   const [bots, setBots] = useState(false)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(320)
+  const [h, setH] = useState(320) // not always a square: see SIZE
   useEffect(() => {
     const el = card.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    const ro = new ResizeObserver(([e]) => { setW(Math.round(e.contentRect.width)); setH(Math.round(e.contentRect.height)) })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -4102,7 +4118,7 @@ function WheelTile({ t }: { t: T }) {
       <article ref={card} className={`group ${tile} transition-colors duration-300 ${dark ? 'bg-ink' : 'bg-paper'}`}>
         <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Wheel picker`} className="absolute inset-0 cursor-pointer" />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="pointer-events-auto shrink-0 cursor-pointer" onClick={openFrom(setOpen)} style={{ transform: `scale(${(w - 16) / WHEEL_SIZE})` }}>
+          <div className="pointer-events-auto shrink-0 cursor-pointer" onClick={openFrom(setOpen)} style={{ transform: `scale(${(Math.min(w, h) - 16) / WHEEL_SIZE})` }}>
             {open ? null : <WheelCard key={`${dark}-${bots}`} t={t} dark={dark} bots={bots} />}
           </div>
         </div>
@@ -4297,6 +4313,20 @@ function useWidth<E extends HTMLElement>() {
   return [ref, w] as const
 }
 
+// width and height, for the tiles that aren't always square (see SIZE)
+function useSize<E extends HTMLElement>() {
+  const ref = useRef<E>(null)
+  const [size, setSize] = useState({ w: 320, h: 320 })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, size.w, size.h] as const
+}
+
 function TileOpen({ t, dark, onOpen }: { t: T; dark: boolean; onOpen: () => void }) {
   return (
     <button
@@ -4311,7 +4341,8 @@ function TileOpen({ t, dark, onOpen }: { t: T; dark: boolean; onOpen: () => void
 
 // Live dashboard: drawn at desktop size and scaled down, so it keeps its desktop layout in the tile and the pop-up
 const DASH_W = 1280, DASH_H = 800 // the pop-up: desktop layout
-const DASH_SQ = 960 // the tile: a square, where it lays itself out with the sidebar folded
+const DASH_SQ = 960 // a square, where it lays itself out with the sidebar folded
+const DASH_WIDE = { w: 1280, h: 628 } // the tile: two columns wide, the desktop layout
 function DashFit({ theme }: { theme: 'light' | 'dark' }) {
   // the dashboard keeps its desktop width and takes the stage's height, so it fills the stage edge to edge
   const el = useRef<HTMLDivElement>(null)
@@ -4342,19 +4373,22 @@ function DashTile({ t }: { t: T }) {
   const [dark, setDark] = useState(false)
   // a whole live dashboard in a small tile was the heaviest thing on the page: it's a picture until you point at it
   const [live, setLive] = useState(false)
-  const [card, w] = useWidth<HTMLElement>()
+  const [card, w, h] = useSize<HTMLElement>()
+  // two columns wide on a big screen (the desktop layout); a square on a phone (the folded layout)
+  const wide = w > h * 1.3
+  const frame = wide ? DASH_WIDE : { w: DASH_SQ, h: DASH_SQ }
   const theme = dark ? 'dark' : 'light'
-  const k = (w - 20) / DASH_SQ
+  const k = (w - 20) / frame.w
   return (
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setLive(true) }} onPointerLeave={() => setLive(false)}>
         <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Live dashboard`} className="absolute inset-0 z-[5] cursor-pointer" />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/dash/${theme}.webp`} alt="" width={DASH_SQ} height={DASH_SQ} className="absolute inset-[10px] h-[calc(100%-20px)] w-[calc(100%-20px)] object-cover" />
+          <img src={`/dash/${theme}${wide ? '-wide' : ''}.webp`} alt="" width={frame.w} height={frame.h} className="absolute inset-[10px] h-[calc(100%-20px)] w-[calc(100%-20px)] rounded-[12px] object-cover object-top" />
           {live && !open ? (
-            <div className="relative shrink-0" style={{ width: DASH_SQ, height: DASH_SQ, transform: `scale(${k})` }}>
-              <LiveDashboard key={theme} theme={theme} height={DASH_SQ} />
+            <div className="relative shrink-0" style={{ width: frame.w, height: frame.h, transform: `scale(${k})` }}>
+              <LiveDashboard key={`${theme}-${frame.w}`} theme={theme} height={frame.h} />
             </div>
           ) : null}
         </div>
@@ -4545,10 +4579,11 @@ function RecordsTile({ t }: { t: T }) {
   const [vert, setVert] = useState(false)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(0)
+  const [h, setH] = useState(320) // wide: see SIZE
   useEffect(() => {
     const el = card.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    const ro = new ResizeObserver(([e]) => { setW(Math.round(e.contentRect.width)); setH(Math.round(e.contentRect.height)) })
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -4558,7 +4593,7 @@ function RecordsTile({ t }: { t: T }) {
     <>
       <article ref={card} className={`group ${tile} bg-[#0B0A09]`}>
         {/* zoomed in: a wider tray than the tile, so the cards fill the square and the side cards run off the edges */}
-        {open || w < 100 ? null : <div className="absolute inset-0 flex items-center justify-center overflow-hidden"><RecordFlow key={`${dir}-${w}`} images={RECORD_PICS} direction={dir} width={vert ? w : Math.round(w * 1.5)} height={vert ? Math.round(w * 1.3) : w} className="shrink-0 !rounded-none" /></div>}
+        {open || w < 100 ? null : <div className="absolute inset-0 flex items-center justify-center overflow-hidden"><RecordFlow key={`${dir}-${w}-${h}`} images={RECORD_PICS} direction={dir} width={vert ? Math.min(w, h) : Math.round(Math.max(w * 1.08, h * 1.5))} height={vert ? Math.round(h * 1.3) : h} className="shrink-0 !rounded-none" /></div>}
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -4592,3 +4627,4 @@ function RecordsTile({ t }: { t: T }) {
     </>
   )
 }
+
