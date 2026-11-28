@@ -60,12 +60,15 @@ type Props = {
   playable?: boolean
   /** Play it now: change the number to play again (for a play button elsewhere). */
   trigger?: number
+  /** With `trigger`, only animate: the caller plays the sound itself, inside its click (Safari only allows audio
+   *  that starts right in the click, not a moment later). */
+  silentTrigger?: boolean
   /** Called when it starts playing. */
   onPlay?: () => void
   className?: string
 }
 
-export function SoundOrb({ sound, size = 160, playable = true, trigger, onPlay, className = '' }: Props) {
+export function SoundOrb({ sound, size = 160, playable = true, trigger, silentTrigger = false, onPlay, className = '' }: Props) {
   const id = useId().replace(/:/g, '')
   const look = SOUND_LOOK[sound]
   const body = SHAPES[look.shape]
@@ -74,7 +77,7 @@ export function SoundOrb({ sound, size = 160, playable = true, trigger, onPlay, 
   const patches = useRef<(SVGCircleElement | null)[]>([])
   const sheen = useRef<SVGCircleElement>(null)
   const eyes = useRef<(SVGRectElement | null)[]>([])
-  const api = useRef<{ play: () => void } | null>(null)
+  const api = useRef<{ play: (withSound?: boolean) => void } | null>(null)
   const played = useRef(onPlay); played.current = onPlay
 
   useEffect(() => {
@@ -123,8 +126,8 @@ export function SoundOrb({ sound, size = 160, playable = true, trigger, onPlay, 
       if (st.start >= 0 || st.amp > 0.003 || Math.abs(st.s) > 0.002 || Math.abs(st.v) > 0.01) st.raf = requestAnimationFrame(frame)
     }
     api.current = {
-      play: () => {
-        sounds.play(sound, { force: true })
+      play: (withSound = true) => {
+        if (withSound) sounds.play(sound, { force: true })
         played.current?.()
         if (still) return
         st.start = performance.now()
@@ -149,8 +152,8 @@ export function SoundOrb({ sound, size = 160, playable = true, trigger, onPlay, 
   const first = useRef(true)
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    if (trigger != null) api.current?.play()
-  }, [trigger])
+    if (trigger != null) api.current?.play(!silentTrigger)
+  }, [trigger, silentTrigger])
 
   const label = sound.replace(/([A-Z])/g, ' $1').toLowerCase()
   const art = (

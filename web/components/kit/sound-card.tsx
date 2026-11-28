@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { SoundOrb } from './sound-orb'
-import type { SoundName } from './sounds'
+import { sounds, type SoundName } from './sounds'
 
 /**
  * Sound card · StackD Kit
@@ -42,12 +42,12 @@ export function SoundCard({ sound, theme = 'light', badge, className = '' }: { s
   return (
     <button
       type="button"
-      onClick={() => setGo((n) => n + 1)}
+      onClick={() => { sounds.play(sound, { force: true }); setGo((n) => n + 1) }}
       aria-label={`Play ${info.label}: ${info.about}`}
       className={`flex items-center gap-4 rounded-[28px] py-3 pl-3 pr-6 text-left outline-none transition-transform duration-300 hover:scale-[1.015] active:scale-[0.985] focus-visible:ring-2 focus-visible:ring-[#BE9344] ${className}`}
       style={{ background: dark ? '#141310' : '#FFFFFF', color: dark ? '#F2F0EC' : '#141310', fontFamily: FONT, boxShadow: dark ? '0 0 0 1px rgba(242,240,236,0.08)' : '0 12px 32px -18px rgba(20,19,16,0.25), 0 0 0 1px rgba(20,19,16,0.04)' }}
     >
-      <SoundOrb sound={sound} size={64} playable={false} trigger={go} />
+      <SoundOrb sound={sound} size={64} playable={false} trigger={go} silentTrigger />
       <span className="min-w-0">
         <span className="flex items-center gap-2">
           <span className="text-[17px] font-semibold tracking-[-0.01em]">{info.label}</span>

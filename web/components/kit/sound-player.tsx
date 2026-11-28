@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { SoundOrb } from './sound-orb'
 import { sounds, type SoundName } from './sounds'
 
+const FLOOR = 36 // dB shown below the loudest moment: like an audio editor, so quiet tails and second notes show
+
 /**
  * Sound player · StackD Kit
  * One sound, laid out like the Voice memo: its Bot as the face, its name and where it fits, a timer and a play button,
@@ -24,11 +26,14 @@ const shapeOf = async (n: SoundName) => {
   // only the part you can hear: the silent tail would squeeze the bars to the left
   const all = buf.getChannelData(0)
   let peak = 0; for (let i = 0; i < all.length; i++) peak = Math.max(peak, Math.abs(all[i]))
-  let end = all.length - 1; while (end > 0 && Math.abs(all[end]) < peak * 0.02) end--
+  const quiet = peak * Math.pow(10, -FLOOR / 20)
+  let end = all.length - 1; while (end > 0 && Math.abs(all[end]) < quiet) end--
   const d = all.subarray(0, Math.min(all.length, end + Math.round(buf.sampleRate * 0.01))), step = Math.max(1, Math.floor(d.length / BARS)), bars: number[] = []
   for (let i = 0; i < BARS; i++) { let m = 0; for (let j = i * step; j < (i + 1) * step; j++) m = Math.max(m, Math.abs(d[j])); bars.push(m) }
   const top = Math.max(...bars) || 1
-  const out = { bars: bars.map((v) => v / top), dur: d.length / buf.sampleRate }
+  // in decibels: 0 at the loudest, nothing below the floor
+  const db = (v: number) => Math.max(0, 1 + (20 * Math.log10(Math.max(v, 1e-6) / top)) / FLOOR)
+  const out = { bars: bars.map(db), dur: d.length / buf.sampleRate }
   SHAPE.set(n, out)
   return out
 }
@@ -61,7 +66,8 @@ export function SoundPlayer({ sound, name, about, badge, theme = 'dark', width =
 
   const fmt = (s: number) => `0:${s.toFixed(2).padStart(5, '0')}`
   const play = () => {
-    setGo((n) => n + 1) // the Bot plays it, and squashes
+    sounds.play(sound, { force: true }) // right in the click: Safari only allows audio that starts here
+    setGo((n) => n + 1) // and the Bot squashes with it
     if (!shape || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const start = performance.now()
     cancelAnimationFrame(raf.current)
@@ -81,7 +87,7 @@ export function SoundPlayer({ sound, name, about, badge, theme = 'dark', width =
     <div className={`rounded-[32px] p-5 ${className}`} style={{ width, background: card, color: ink, fontFamily: FONT, boxShadow: dark ? '0 24px 48px -20px rgba(0,0,0,.45)' : '0 24px 48px -24px rgba(20,19,16,.25), 0 0 0 1px rgba(20,19,16,.05)' }}>
       {/* the Bot, the name, the timer and play */}
       <div className="flex items-center gap-4">
-        <SoundOrb sound={sound} size={58} playable={false} trigger={go} />
+        <SoundOrb sound={sound} size={58} playable={false} trigger={go} silentTrigger />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-[19px] font-semibold tracking-[-0.01em]">
             {name}
@@ -99,7 +105,7 @@ export function SoundPlayer({ sound, name, about, badge, theme = 'dark', width =
       <div className="mt-5 flex h-[72px] items-center justify-between gap-[3px] rounded-[20px] px-4" style={{ background: soft }}>
         {(shape?.bars ?? Array.from({ length: BARS }, () => 0)).map((v, i) => (
           <span key={i} ref={(el) => { bars.current[i] = el }} className="w-[4px] shrink-0 rounded-full transition-opacity duration-150"
-            style={{ height: v < 0.04 ? 4 : `${Math.max(12, v * 100)}%`, background: ink, opacity: 0.28 }} />
+            style={{ height: v < 0.05 ? 4 : `${Math.max(10, v * 72)}%`, background: ink, opacity: 0.28 }} />
         ))}
       </div>
 
