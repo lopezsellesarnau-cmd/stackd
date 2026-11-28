@@ -5,14 +5,13 @@ import { Bot } from './bot'
 import { JellySidebar, type SidebarItem } from './jelly-sidebar'
 import { StatCard } from './stat-card'
 import { DottedGlobe } from './dotted-globe'
-import { ActivityGrid } from './activity-grid'
 import { LiveChart } from './live-chart'
 import { LiveFeed } from './live-feed'
 
 /**
  * Live dashboard · StackD Kit
  * A whole dashboard that feels alive, put together from StackD pieces: the Jelly sidebar, live stat cards whose numbers
- * roll, a chart that draws itself, the Dotted globe with your users, a feed of what's happening and the activity grid.
+ * roll, a chart that draws itself, the Dotted globe with your users, a feed of what's happening and the week's deploys.
  * The layout is plain CSS grid, so you can swap any card for your own.
  *
  * React + Tailwind, needs the StackD pieces it shows.
@@ -93,22 +92,40 @@ function Card({ title, live, children, className = '', c }: { title?: string; li
   )
 }
 
-// the activity grid shows as many weeks as fit its space, so it lines up with the cards around it
-function Deploys({ theme }: { theme: 'light' | 'dark' }) {
-  const box = useRef<HTMLDivElement>(null)
-  const [weeks, setWeeks] = useState(0)
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    // the card is its weeks (18 px each) plus 78 px of padding
-    const ro = new ResizeObserver(([e]) => setWeeks(Math.max(8, Math.floor((e.contentRect.width - 78 + 4) / 18))))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+// Deploys over the period: bars that grow in with a small bounce, today's in ink, a value on the one you point at.
+// Drawn here (not a component of its own), so the template carries no other piece.
+function Deploys({ labels, k, c }: { labels: string[]; k: number; c: (typeof THEMES)['light'] }) {
+  const values = labels.map((_, i) => Math.round((18 + Math.sin(i * 1.7 + 0.4) * 7 + i * 1.5) * Math.max(1, k * 1.2)))
+  const total = values.reduce((a, b) => a + b, 0)
+  const most = Math.max(...values)
+  const [shown, setShown] = useState(false)
+  const [hover, setHover] = useState<number | null>(null)
+  useEffect(() => { setShown(false); const t = requestAnimationFrame(() => setShown(true)); return () => cancelAnimationFrame(t) }, [labels.join(), k])
   return (
-    <div ref={box} className="min-w-0 [&>*]:h-full [&>*]:!w-full">
-      {weeks ? <ActivityGrid key={weeks} weeks={weeks} theme={theme} title="Deploys" unit="deploys" /> : null}
-    </div>
+    <Card title="Deploys" live c={c}>
+      <p className="text-[32px] font-semibold tabular-nums tracking-[-0.02em]">{total.toLocaleString('en')}</p>
+      <div className="mt-4 flex min-h-[180px] flex-1 items-end gap-2" onPointerLeave={() => setHover(null)}>
+        {values.map((v, i) => {
+          const last = i === values.length - 1
+          const on = hover === i
+          return (
+            <div key={i} className="relative flex h-full flex-1 flex-col items-center justify-end gap-2" onPointerEnter={() => setHover(i)}>
+              {on ? <span className="absolute z-10 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums" style={{ background: c.ink, color: c.card, bottom: `calc(${(v / most) * 82}% + 30px)` }}>{v}</span> : null}
+              <div
+                className="w-full max-w-[34px] rounded-[9px] motion-reduce:transition-none"
+                style={{
+                  height: shown ? `${(v / most) * 82}%` : '0%',
+                  background: c.ink,
+                  opacity: last || on ? 1 : 0.18,
+                  transition: `height .7s cubic-bezier(.3,1.4,.5,1) ${i * 0.05}s, opacity .25s`,
+                }}
+              />
+              <span className="text-[11px]" style={{ color: c.mute }}>{labels[i].replace('Week ', 'W')}</span>
+            </div>
+          )
+        })}
+      </div>
+    </Card>
   )
 }
 
@@ -197,7 +214,7 @@ export function LiveDashboard({ name = 'Ada', theme = 'light', height = 820, cla
           <Card title="Activity" live c={c}>
             <LiveFeed theme={theme} max={6} />
           </Card>
-          <Deploys theme={theme} />
+          <Deploys labels={[...per.labels]} k={per.k} c={c} />
         </div>
       </main>
     </div>

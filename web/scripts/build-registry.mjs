@@ -58,6 +58,7 @@ const PRODUCT_IDS = {
   'dotted-globe': 'Jcb0Z3fVy0zhoVPwvzrSxw==',
   'bot-chat': 'O9nbayQJR4iqVurlneznXA==',
   'jelly-folder': 'J5kNwuxWWpTxnYRCNgi8Qw==',
+  'live-dashboard': 'GtnVdlK-lKZjxYGBb4ZVCA==',
 }
 
 // Release folders named differently from the registry (kit/release/stackd-<folder>)
@@ -110,6 +111,7 @@ const ITEMS = [
   ['dotted-globe', 'Dotted globe', 'DottedGlobe.tsx', true, 'dotted_globe', false, 'Where your users are, on a world of dots: the land rises into 3D hills where they gather; drag, pinch to zoom, click a city to turn to it. Map built in.'],
   ['bot-chat', 'Bot chat', 'BotChat.tsx', true, 'bot_chat', true, 'A chat where the Bot listens: it watches you type, looks up while it thinks, its mouth moves as the answer streams in and its face takes the mood. Plug in any AI with onSend.'],
   ['jelly-folder', 'Jelly folder', 'JellyFolder.tsx', true, 'jelly_folder', false, 'A soft folder for dashboards: drop files and they fly in along an arc, the flap opens and the folder squashes like a sponge; papers fan out on hover.'],
+  ['live-dashboard', 'Live dashboard', 'LiveDashboard.tsx', true, 'live_dashboard', true, 'A whole dashboard that feels alive: rolling stat cards, a streaming chart, the Dotted globe, a live feed, deploys by day and the Jelly sidebar; lays itself out from phone to desktop.'],
 ]
 
 const read = (f) => {
@@ -141,6 +143,12 @@ for (const [name, title, f, free, permalink, bot, description] of ITEMS) {
     files.push(file('route.ts', readFileSync(join(KIT, 'release/stackd-prompt-bar/app/api/chat/route.ts'), 'utf8'),
       { type: 'registry:file', target: 'app/api/chat/route.ts' }))
     item.dependencies.push('@anthropic-ai/sdk')
+  }
+  if (name === 'live-dashboard') {
+    // the template: its own chart and feed come with it, the other pieces are items of their own
+    files.push(file('LiveChart.tsx', read('LiveChart.tsx')), file('LiveFeed.tsx', read('LiveFeed.tsx')))
+    item.type = 'registry:block'
+    item.registryDependencies.push(...['stat-card', 'jelly-sidebar', 'dotted-globe'].map((n) => `${SITE}/r/${n}.json`))
   }
   writeFileSync(join(OUT, 'items', `${name}.json`), JSON.stringify(item, null, 2) + '\n')
   // The README from the release zip: how to use it and every prop (the MCP server sends it to agents)
