@@ -57,6 +57,7 @@ const PRODUCT_IDS = {
   'wheel-picker': 'BRxNsqRMJQgW3sV3T4paPQ==',
   'dotted-globe': 'Jcb0Z3fVy0zhoVPwvzrSxw==',
   'bot-chat': 'O9nbayQJR4iqVurlneznXA==',
+  'jelly-folder': 'J5kNwuxWWpTxnYRCNgi8Qw==',
 }
 
 // Release folders named differently from the registry (kit/release/stackd-<folder>)
@@ -108,6 +109,7 @@ const ITEMS = [
   ['wheel-picker', 'Wheel picker', 'WheelPicker.tsx', true, 'wheel_picker', false, 'A quiet picker wheel like iOS: only the choice at rest, the neighbours curve out as you spin; flick, soft landing, loops for hours and minutes, text or icons.'],
   ['dotted-globe', 'Dotted globe', 'DottedGlobe.tsx', true, 'dotted_globe', false, 'Where your users are, on a world of dots: the land rises into 3D hills where they gather; drag, pinch to zoom, click a city to turn to it. Map built in.'],
   ['bot-chat', 'Bot chat', 'BotChat.tsx', true, 'bot_chat', true, 'A chat where the Bot listens: it watches you type, looks up while it thinks, its mouth moves as the answer streams in and its face takes the mood. Plug in any AI with onSend.'],
+  ['jelly-folder', 'Jelly folder', 'JellyFolder.tsx', true, 'jelly_folder', false, 'A soft folder for dashboards: drop files and they fly in along an arc, the flap opens and the folder squashes like a sponge; papers fan out on hover.'],
 ]
 
 const read = (f) => {

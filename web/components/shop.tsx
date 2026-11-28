@@ -548,7 +548,7 @@ const GUMROAD: Record<Id, string> = {
   globe: 'https://arnolop.gumroad.com/l/dotted_globe?wanted=true',
   chat: 'https://arnolop.gumroad.com/l/bot_chat?wanted=true',
   dash: '',
-  folder: '',
+  folder: 'https://arnolop.gumroad.com/l/jelly_folder?wanted=true',
   filings: 'https://arnolop.gumroad.com/l/iron_filings?wanted=true',
   records: 'https://arnolop.gumroad.com/l/record_flow?wanted=true',
   acc: 'https://arnolop.gumroad.com/l/image_accordion?wanted=true',
