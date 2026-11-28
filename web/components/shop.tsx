@@ -57,6 +57,10 @@ import { DottedGlobe, GLOBE_ARCS } from './kit/dotted-globe'
 import { BotChat } from './kit/bot-chat'
 import { JellyFolder } from './kit/jelly-folder'
 import { LiveDashboard } from './kit/live-dashboard'
+import { SoundOrb } from './kit/sound-orb'
+import { SoundPlayer } from './kit/sound-player'
+import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
+import { SOUND_NAMES, type SoundName } from './kit/sounds'
 import { IronFilings } from './kit/iron-filings'
 import { RecordFlow, type FlowPicture } from './kit/record-flow'
 import { useLanguage } from './language-context'
@@ -166,6 +170,9 @@ const COPY = {
     folderIncludes: ['Figma file, light and dark', 'React + Tailwind code, no other libraries', 'Real files and photos, or your own add button', 'Drag and drop, mouse and touch'],
     dashAbout: 'A whole dashboard that feels alive, made of StackD pieces: the Jelly sidebar, stat cards whose numbers roll, a chart that draws itself, the Dotted globe with your users, a live feed of what\'s happening and the week\'s deploys. Switch the period, and it lays itself out for its own width: sidebar open, folded into a rail, or one column on a phone.',
     dashIncludes: ['Figma file, light and dark, desktop and phone', 'React + Tailwind code for every piece', 'Live chart and Live feed included', 'Lays itself out from phone to desktop'],
+    soundAbout: 'Made in the browser with Web Audio: no files to load, no licences, soft and tactile like the components. Off until the user turns sounds on; tune each one\'s pitch and volume where you use it.',
+    soundIncludes: ['The sound in code (sounds.ts, no audio files)', 'A WAV file of it', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
+    soundFree: 'Free',
     shapeWord: 'Word',
     sideAbout: 'An app side menu that moves like jelly. Fold it into a rail of icons or open it: the width springs a little. The black blob under the section you are on slides to the next one, stretching on the way. In the rail, pointing at an icon pops its name out; groups open with their items dropping in one by one. At the bottom, you, with the Bot as your avatar.',
     sideIncludes: ['Figma file, open and folded', 'React + Tailwind code, with the Bot', 'Your sections, groups, counts and icons', 'Mouse, touch and keyboard ( [ folds it )'],
@@ -244,7 +251,7 @@ const COPY = {
     setup: 'Set up once after buying',
     setupJson: 'Add the StackD registry to components.json:',
     setupKey: 'Put the licence key from your Gumroad receipt in .env.local. Bought more than one? Separate the keys with commas.',
-    cats: { templates: 'Templates', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' },
+    cats: { templates: 'Templates', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' , sounds: 'Sounds' },
   },
   es: {
     title: 'Componentes',
@@ -347,6 +354,9 @@ const COPY = {
     folderIncludes: ['Archivo de Figma, claro y oscuro', 'Código React + Tailwind, sin otras librerías', 'Archivos y fotos reales, o tu propio botón', 'Arrastrar y soltar, ratón y táctil'],
     dashAbout: 'Un panel entero que se siente vivo, hecho con piezas de StackD: el Jelly sidebar, tarjetas cuyos números ruedan, una gráfica que se dibuja sola, el Dotted globe con tus usuarios, un feed en directo de lo que pasa y los despliegues de la semana. Cambia el periodo, y se ordena según su propio ancho: barra abierta, plegada en iconos o en una columna en el móvil.',
     dashIncludes: ['Archivo de Figma, claro y oscuro, escritorio y móvil', 'Código React + Tailwind de cada pieza', 'Live chart y Live feed incluidos', 'Se ordena solo del móvil al escritorio'],
+    soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias, suave y táctil como los componentes. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen de cada uno donde lo uses.',
+    soundIncludes: ['El sonido en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
+    soundFree: 'Gratis',
     shapeWord: 'Palabra',
     sideAbout: 'El menú lateral de una app, en gelatina. Pliégalo en una barra de iconos o ábrelo: el ancho rebota un poco. El blob negro bajo la sección activa se desliza a la siguiente estirándose. En la barra, al señalar un icono sale su nombre al lado; los grupos se abren y sus elementos caen uno a uno. Abajo, tú, con el Bot de avatar.',
     sideIncludes: ['Archivo de Figma abierto y plegado', 'Código React + Tailwind, con el Bot', 'Tus secciones, grupos, contadores e iconos', 'Ratón, táctil y teclado ( [ pliega )'],
@@ -425,7 +435,7 @@ const COPY = {
     setup: 'Configúralo una vez tras comprar',
     setupJson: 'Añade el registro de StackD a components.json:',
     setupKey: 'Pon la clave de licencia del recibo de Gumroad en .env.local. ¿Compraste más de uno? Separa las claves con comas.',
-    cats: { templates: 'Plantillas', ai: 'IA', characters: 'Personajes', buttons: 'Botones', inputs: 'Campos', loaders: 'Cargas', cards: 'Tarjetas', notifications: 'Notificaciones', text: 'Texto', widgets: 'Widgets', navigation: 'Navegación', media: 'Imágenes', audio: 'Audio' },
+    cats: { templates: 'Plantillas', ai: 'IA', characters: 'Personajes', buttons: 'Botones', inputs: 'Campos', loaders: 'Cargas', cards: 'Tarjetas', notifications: 'Notificaciones', text: 'Texto', widgets: 'Widgets', navigation: 'Navegación', media: 'Imágenes', audio: 'Audio' , sounds: 'Sonidos' },
   },
 }
 
@@ -433,7 +443,8 @@ type Cat = keyof (typeof COPY)['en']['cats']
 const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
-type Id = 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type SndId = `snd-${SoundName}`
+type Id = SndId | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
@@ -483,11 +494,15 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'loader', cat: 'loaders' },
   { id: 'otp', cat: 'inputs' },
   { id: 'feedback', cat: 'inputs' },
+  // the sounds, last: in their own category
+  ...SOUND_NAMES.map((n) => ({ id: `snd-${n}` as SndId, cat: 'sounds' as Cat })),
 ]
 
 // The paid ones; everything else is free
 // Squeeze button and Split list are free, like the next new ones for now
-const PRICE: Partial<Record<Id, string>> = { flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7' }
+const PRICE: Partial<Record<Id, string>> = {
+  // a sound from the Pro set: €3 each (the free five have no price)
+  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€3'])), flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7' }
 
 // The desktop grid, row by row: 1 = a tile, 0 = an empty cell
 // About one empty cell in seven: still a rhythm, without spreading the components out
@@ -505,6 +520,8 @@ const COLORS = [
 
 // Where each component is delivered
 const GUMROAD: Record<Id, string> = {
+  // not on Gumroad yet: coming soon
+  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, ''])) as Record<SndId, string>),
   bot: 'https://arnolop.gumroad.com/l/stackd?wanted=true',
   prompt: 'https://arnolop.gumroad.com/l/prompt_bar?wanted=true',
   pay: 'https://arnolop.gumroad.com/l/slide_to_pay?wanted=true',
@@ -578,6 +595,7 @@ function Near({ children }: { children: React.ReactNode }) {
 
 // Each component's name in the shadcn registry (www.stackd.codes/r/{name}.json)
 const REGISTRY_NAME: Record<Id, string> = {
+  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, 'stackd-sounds'])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
   tape: 'tape-measure',
@@ -604,6 +622,7 @@ const REGISTRY_NAME: Record<Id, string> = {
 }
 // What the hero's Prompt bar searches: each component's name and the words it answers to (English and Spanish)
 const FIND: Record<Id, [string, string]> = {
+  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, [`${SOUND_INFO[n].label} sound`, `sound sounds audio sfx ui sound effect web audio ${n} ${SOUND_INFO[n].about.toLowerCase()} sonido sonidos efecto`]])) as Record<SndId, [string, string]>),
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
   heat: ['Heat word', 'heat text word glow hover cursor hero headline title thermal texto palabra calor titular'],
   records: ['Record flow', 'record flow cover carousel gallery pictures photos 3d albums slider coverflow discos carrusel galeria fotos portadas'],
@@ -811,7 +830,7 @@ export function Shop() {
             {cells.map((c) =>
               c.kind === 'item' ? (
                 <li key={c.key}>
-                  <Near>{c.item.id === 'records' ? <RecordsTile t={t} /> : c.item.id === 'filings' ? <FilingsTile t={t} /> : c.item.id === 'side' ? <SideTile t={t} /> : c.item.id === 'wheel' ? <WheelTile t={t} /> : c.item.id === 'globe' ? <GlobeTile t={t} /> : c.item.id === 'dash' ? <DashTile t={t} /> : c.item.id === 'chat' ? <ChatTile t={t} /> : c.item.id === 'folder' ? <FolderTile t={t} /> : c.item.id === 'flow' ? <FlowTile t={t} /> : c.item.id === 'hero' ? <HeroTile t={t} /> : c.item.id === 'hex' ? <HexTile t={t} /> : c.item.id === 'bot' ? <BotTile t={t} /> : c.item.id === 'prompt' ? <PromptTile t={t} /> : c.item.id === 'pay' ? <PayTile t={t} /> : c.item.id === 'stat' ? <StatTile t={t} /> : c.item.id === 'notify' ? <NotifyTile t={t} /> : c.item.id === 'flap' ? <FlapTile t={t} /> : c.item.id === 'dial' ? <DialTile t={t} /> : c.item.id === 'timer' ? <TimerTile t={t} /> : c.item.id === 'login' ? <LoginTile t={t} /> : c.item.id === 'tabs' ? <TabsTile t={t} /> : c.item.id === 'feedback' ? <FeedbackTile t={t} /> : c.item.id === 'palette' ? <PaletteTile t={t} /> : c.item.id === 'drop' ? <DropTile t={t} /> : c.item.id === 'loader' ? <LoaderTile t={t} /> : c.item.id === 'otp' ? <OtpTile t={t} /> : c.item.id === 'glass' ? <GlassTile t={t} /> : c.item.id === 'swap' ? <SwapTile t={t} /> : c.item.id === 'memo' ? <MemoTile t={t} /> : c.item.id === 'clock' ? <ClockTile t={t} /> : c.item.id === 'pull' ? <PullTile t={t} /> : c.item.id === 'activity' ? <ActivityTile t={t} /> : c.item.id === 'toast' ? <ToastTile t={t} /> : c.item.id === 'heat' ? <HeatTile t={t} /> : c.item.id === 'ring' ? <RingTile t={t} /> : c.item.id === 'bars' ? <BarsTile t={t} /> : c.item.id === 'morph' ? <MorphTile t={t} /> : c.item.id === 'squeeze' ? <SqueezeTile t={t} /> : c.item.id === 'split' ? <SplitTile t={t} /> : c.item.id === 'tape' ? <TapeTile t={t} /> : c.item.id === 'label' ? <LabelTile t={t} /> : c.item.id === 'ascii' ? <AsciiTile t={t} /> : c.item.id === 'radial' ? <RadialTile t={t} /> : c.item.id === 'gen' ? <GenTile t={t} /> : c.item.id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />}</Near>
+                  <Near>{c.item.id === 'records' ? <RecordsTile t={t} /> : c.item.id === 'filings' ? <FilingsTile t={t} /> : c.item.id === 'side' ? <SideTile t={t} /> : c.item.id === 'wheel' ? <WheelTile t={t} /> : c.item.id === 'globe' ? <GlobeTile t={t} /> : c.item.id.startsWith('snd-') ? <SoundTile t={t} sound={c.item.id.slice(4) as SoundName} /> : c.item.id === 'dash' ? <DashTile t={t} /> : c.item.id === 'chat' ? <ChatTile t={t} /> : c.item.id === 'folder' ? <FolderTile t={t} /> : c.item.id === 'flow' ? <FlowTile t={t} /> : c.item.id === 'hero' ? <HeroTile t={t} /> : c.item.id === 'hex' ? <HexTile t={t} /> : c.item.id === 'bot' ? <BotTile t={t} /> : c.item.id === 'prompt' ? <PromptTile t={t} /> : c.item.id === 'pay' ? <PayTile t={t} /> : c.item.id === 'stat' ? <StatTile t={t} /> : c.item.id === 'notify' ? <NotifyTile t={t} /> : c.item.id === 'flap' ? <FlapTile t={t} /> : c.item.id === 'dial' ? <DialTile t={t} /> : c.item.id === 'timer' ? <TimerTile t={t} /> : c.item.id === 'login' ? <LoginTile t={t} /> : c.item.id === 'tabs' ? <TabsTile t={t} /> : c.item.id === 'feedback' ? <FeedbackTile t={t} /> : c.item.id === 'palette' ? <PaletteTile t={t} /> : c.item.id === 'drop' ? <DropTile t={t} /> : c.item.id === 'loader' ? <LoaderTile t={t} /> : c.item.id === 'otp' ? <OtpTile t={t} /> : c.item.id === 'glass' ? <GlassTile t={t} /> : c.item.id === 'swap' ? <SwapTile t={t} /> : c.item.id === 'memo' ? <MemoTile t={t} /> : c.item.id === 'clock' ? <ClockTile t={t} /> : c.item.id === 'pull' ? <PullTile t={t} /> : c.item.id === 'activity' ? <ActivityTile t={t} /> : c.item.id === 'toast' ? <ToastTile t={t} /> : c.item.id === 'heat' ? <HeatTile t={t} /> : c.item.id === 'ring' ? <RingTile t={t} /> : c.item.id === 'bars' ? <BarsTile t={t} /> : c.item.id === 'morph' ? <MorphTile t={t} /> : c.item.id === 'squeeze' ? <SqueezeTile t={t} /> : c.item.id === 'split' ? <SplitTile t={t} /> : c.item.id === 'tape' ? <TapeTile t={t} /> : c.item.id === 'label' ? <LabelTile t={t} /> : c.item.id === 'ascii' ? <AsciiTile t={t} /> : c.item.id === 'radial' ? <RadialTile t={t} /> : c.item.id === 'gen' ? <GenTile t={t} /> : c.item.id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />}</Near>
                 </li>
               ) : c.kind === 'soon' ? (
                 <li key={c.key} aria-hidden className={`${tile} bg-ink`}>
@@ -4352,6 +4371,51 @@ function DashTile({ t }: { t: T }) {
           price={PRICE.dash}
           onClose={() => setOpen(false)}
           stage={<DashFit theme={theme} />}
+          options={
+            <Choice label={t.theme}>
+              <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+              <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+            </Choice>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// A sound: only its Bot in the grid (press it to hear it); Open shows the player
+function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
+  const [open, setOpen] = useState(false)
+  const [dark, setDark] = useState(false)
+  const [card, w] = useWidth<HTMLElement>()
+  const info = SOUND_INFO[sound]
+  const free = FREE_SOUNDS.includes(sound)
+  const id = `snd-${sound}` as SndId
+  return (
+    <>
+      <article ref={card} className={`group ${tile} bg-paper`}>
+        <div className="absolute inset-0 grid place-items-center">
+          <SoundOrb sound={sound} size={Math.round(w * 0.42)} />
+        </div>
+        <p className="pointer-events-none absolute left-4 top-3.5 flex items-center gap-2 text-[13px] font-medium text-ink">
+          {info.label}
+          <span className="rounded-full px-1.5 py-[1px] text-[10px] font-bold tracking-[0.04em]" style={free ? { background: 'rgba(20,19,16,0.07)', color: 'rgba(20,19,16,0.6)' } : { background: '#F3D86B', color: '#3D3108' }}>{free ? t.soundFree.toUpperCase() : PRICE[id]}</span>
+        </p>
+        <TileOpen t={t} dark={false} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          cat={t.cats.sounds}
+          name={`${info.label} sound`}
+          about={`${info.about}. ${t.soundAbout}`}
+          includes={t.soundIncludes}
+          usage={`import { sounds } from './sounds'\n\nsounds.setEnabled(true) // from your sound switch\nsounds.play('${sound}')`}
+          href={GUMROAD[id]}
+          price={PRICE[id]}
+          onClose={() => setOpen(false)}
+          stage={<div className="w-full max-w-[440px]"><SoundPlayer sound={sound} name={info.label} about={info.about} badge={free ? t.soundFree : PRICE[id]} theme={dark ? 'dark' : 'light'} width="100%" /></div>}
           options={
             <Choice label={t.theme}>
               <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
