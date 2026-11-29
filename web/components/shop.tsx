@@ -175,8 +175,12 @@ const COPY = {
     dashAbout: 'A whole dashboard that feels alive, made of StackD pieces: the Jelly sidebar, stat cards whose numbers roll, a chart that draws itself, the Dotted globe with your users, a live feed of what\'s happening and the week\'s deploys. Switch the period, and it lays itself out for its own width: sidebar open, folded into a rail, or one column on a phone.',
     dashIncludes: ['Figma file, light and dark, desktop and phone', 'React + Tailwind code for every piece', 'Live chart and Live feed included', 'Lays itself out from phone to desktop'],
     soundAbout: 'Made in the browser with Web Audio: no files to load, no licences, soft and tactile like the components. Off until the user turns sounds on; tune each one\'s pitch and volume where you use it.',
-    soundIncludes: ['The sound in code (sounds.ts, no audio files)', 'A WAV file of it', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
+    soundIncludes: ['All 14 sounds in code (sounds.ts, no audio files)', 'A WAV file of each', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
+    soundIncludesFree: ['The 5 free sounds in code (sounds.ts, no audio files)', 'One switch to turn sounds on and off', 'Pitch and volume per use', 'All 14 later by replacing one file'],
     soundFree: 'Free',
+    soundPack: 'Pack',
+    soundInPack: 'Part of the Sounds pack: all 14 sounds and a WAV file of each, for €7.',
+    soundInFree: 'One of the 5 free StackD sounds: tap, tick, pop, toggle on and off.',
     shapeWord: 'Word',
     sideAbout: 'An app side menu that moves like jelly. Fold it into a rail of icons or open it: the width springs a little. The black blob under the section you are on slides to the next one, stretching on the way. In the rail, pointing at an icon pops its name out; groups open with their items dropping in one by one. At the bottom, you, with the Bot as your avatar.',
     sideIncludes: ['Figma file, open and folded', 'React + Tailwind code, with the Bot', 'Your sections, groups, counts and icons', 'Mouse, touch and keyboard ( [ folds it )'],
@@ -362,8 +366,12 @@ const COPY = {
     dashAbout: 'Un panel entero que se siente vivo, hecho con piezas de StackD: el Jelly sidebar, tarjetas cuyos números ruedan, una gráfica que se dibuja sola, el Dotted globe con tus usuarios, un feed en directo de lo que pasa y los despliegues de la semana. Cambia el periodo, y se ordena según su propio ancho: barra abierta, plegada en iconos o en una columna en el móvil.',
     dashIncludes: ['Archivo de Figma, claro y oscuro, escritorio y móvil', 'Código React + Tailwind de cada pieza', 'Live chart y Live feed incluidos', 'Se ordena solo del móvil al escritorio'],
     soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias, suave y táctil como los componentes. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen de cada uno donde lo uses.',
-    soundIncludes: ['El sonido en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
+    soundIncludes: ['Los 14 sonidos en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV de cada uno', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
+    soundIncludesFree: ['Los 5 sonidos gratis en código (sounds.ts, sin archivos de audio)', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso', 'Los 14 después cambiando un archivo'],
     soundFree: 'Gratis',
+    soundPack: 'Pack',
+    soundInPack: 'Parte del pack de sonidos: los 14 sonidos y un WAV de cada uno, por 7 €.',
+    soundInFree: 'Uno de los 5 sonidos gratis de StackD: tap, tick, pop y el interruptor.',
     shapeWord: 'Palabra',
     sideAbout: 'El menú lateral de una app, en gelatina. Pliégalo en una barra de iconos o ábrelo: el ancho rebota un poco. El blob negro bajo la sección activa se desliza a la siguiente estirándose. En la barra, al señalar un icono sale su nombre al lado; los grupos se abren y sus elementos caen uno a uno. Abajo, tú, con el Bot de avatar.',
     sideIncludes: ['Archivo de Figma abierto y plegado', 'Código React + Tailwind, con el Bot', 'Tus secciones, grupos, contadores e iconos', 'Ratón, táctil y teclado ( [ pliega )'],
@@ -509,8 +517,8 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 // The paid ones; everything else is free
 // Squeeze button and Split list are free, like the next new ones for now
 const PRICE: Partial<Record<Id, string>> = {
-  // a sound from the Pro set: €3 each (the free five have no price)
-  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€3'])), flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7' }
+  // a sound from the pack: all 14 for €7 (the free five have no price)
+  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7' }
 
 
 // Body colour, and the eye colour that reads on it
@@ -525,8 +533,8 @@ const COLORS = [
 
 // Where each component is delivered
 const GUMROAD: Record<Id, string> = {
-  // not on Gumroad yet: coming soon
-  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, ''])) as Record<SndId, string>),
+  // the five free sounds are one free product, the other nine come in the €7 pack
+  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `https://arnolop.gumroad.com/l/${FREE_SOUNDS.includes(n) ? 'stackd_sounds_free' : 'stackd_sounds'}?wanted=true`])) as Record<SndId, string>),
   bot: 'https://arnolop.gumroad.com/l/stackd?wanted=true',
   prompt: 'https://arnolop.gumroad.com/l/prompt_bar?wanted=true',
   pay: 'https://arnolop.gumroad.com/l/slide_to_pay?wanted=true',
@@ -623,7 +631,7 @@ function Near({ children }: { children: React.ReactNode }) {
 // Each component's name in the shadcn registry (www.stackd.codes/r/{name}.json)
 const REGISTRY_NAME: Record<Id, string> = {
   promo: 'pixel-promo',
-  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, 'stackd-sounds'])) as Record<SndId, string>),
+  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, FREE_SOUNDS.includes(n) ? 'stackd-sounds-free' : 'stackd-sounds'])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
   tape: 'tape-measure',
@@ -4503,7 +4511,7 @@ function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
         </div>
         <p className="pointer-events-none absolute left-4 top-3.5 flex items-center gap-2 text-[13px] font-medium text-ink">
           {info.label}
-          <span className="rounded-full px-1.5 py-[1px] text-[10px] font-bold tracking-[0.04em]" style={free ? { background: 'rgba(20,19,16,0.07)', color: 'rgba(20,19,16,0.6)' } : { background: '#F3D86B', color: '#3D3108' }}>{free ? t.soundFree.toUpperCase() : PRICE[id]}</span>
+          <span className="rounded-full px-1.5 py-[1px] text-[10px] font-bold tracking-[0.04em]" style={free ? { background: 'rgba(20,19,16,0.07)', color: 'rgba(20,19,16,0.6)' } : { background: '#F3D86B', color: '#3D3108' }}>{free ? t.soundFree.toUpperCase() : t.soundPack.toUpperCase()}</span>
         </p>
         <TileOpen t={t} dark={false} onOpen={() => setOpen(true)} />
       </article>
@@ -4513,13 +4521,13 @@ function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
           dark={dark}
           cat={t.cats.sounds}
           name={`${info.label} sound`}
-          about={`${info.about}. ${t.soundAbout}`}
-          includes={t.soundIncludes}
+          about={`${info.about}. ${free ? t.soundInFree : t.soundInPack} ${t.soundAbout}`}
+          includes={free ? t.soundIncludesFree : t.soundIncludes}
           usage={`import { sounds } from './sounds'\n\nsounds.setEnabled(true) // from your sound switch\nsounds.play('${sound}')`}
           href={GUMROAD[id]}
           price={PRICE[id]}
           onClose={() => setOpen(false)}
-          stage={<div className="w-full max-w-[440px]"><SoundPlayer sound={sound} name={info.label} about={info.about} badge={free ? t.soundFree : PRICE[id]} theme={dark ? 'dark' : 'light'} width="100%" /></div>}
+          stage={<div className="w-full max-w-[440px]"><SoundPlayer sound={sound} name={info.label} about={info.about} badge={free ? t.soundFree : t.soundPack} theme={dark ? 'dark' : 'light'} width="100%" /></div>}
           options={
             <Choice label={t.theme}>
               <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>

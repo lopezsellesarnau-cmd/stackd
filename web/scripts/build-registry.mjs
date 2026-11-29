@@ -60,10 +60,12 @@ const PRODUCT_IDS = {
   'jelly-folder': 'J5kNwuxWWpTxnYRCNgi8Qw==',
   'live-dashboard': 'GtnVdlK-lKZjxYGBb4ZVCA==',
   'pixel-promo': 'OdZscCOCl16YNry7L2gibw==',
+  'stackd-sounds-free': 'LpSDpQTxBn2P0pPzjsF3pA==',
+  'stackd-sounds': 'xNQQwODvhtNt7ERmF3wt4Q==',
 }
 
 // Release folders named differently from the registry (kit/release/stackd-<folder>)
-const RELEASE_DIR = { 'activity-grid': 'activity' }
+const RELEASE_DIR = { 'activity-grid': 'activity', 'stackd-sounds': 'sounds', 'stackd-sounds-free': 'sounds-free' }
 
 // name · title · file · free? · Gumroad permalink · uses the Bot? · description
 const ITEMS = [
@@ -114,6 +116,8 @@ const ITEMS = [
   ['jelly-folder', 'Jelly folder', 'JellyFolder.tsx', true, 'jelly_folder', false, 'A soft folder for dashboards: drop files and they fly in along an arc, the flap opens and the folder squashes like a sponge; papers fan out on hover.'],
   ['live-dashboard', 'Live dashboard', 'LiveDashboard.tsx', true, 'live_dashboard', true, 'A whole dashboard that feels alive: rolling stat cards, a streaming chart, the Dotted globe, a live feed, deploys by day and the Jelly sidebar; lays itself out from phone to desktop.'],
   ['pixel-promo', 'Pixel promo', 'PixelPromo.tsx', true, 'pixel_promo', false, 'A discount badge made of pixels, each one filled with halftone dots: it builds itself row by row, and a halftone lens follows your cursor.'],
+  ['stackd-sounds-free', 'StackD Sounds (free)', 'soundsFree.ts', true, 'stackd_sounds_free', false, 'Five soft interface sounds made with Web Audio, no audio files: tap, tick, pop, toggle on and off. Off until the user turns them on; pitch and volume per use.'],
+  ['stackd-sounds', 'StackD Sounds pack', 'sounds.ts', false, 'stackd_sounds', false, 'All 14 StackD interface sounds made with Web Audio (tap, pop, jelly, swoosh, send, paper, success, error, notify and more), plus WAV files. Same API as the free five.'],
 ]
 
 const read = (f) => {
@@ -127,7 +131,8 @@ mkdirSync(join(OUT, 'items'), { recursive: true })
 
 const index = []
 for (const [name, title, f, free, permalink, bot, description] of ITEMS) {
-  const files = [file(f, read(f))]
+  // the free sounds install as sounds.ts too, so moving up to the pack is replacing one file
+  const files = [file(name === 'stackd-sounds-free' ? 'sounds.ts' : f, read(f))]
   const item = {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
     name,
