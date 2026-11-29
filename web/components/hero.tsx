@@ -31,7 +31,8 @@ const TEXT = {
     copied: 'Copied',
     paste: 'Paste into',
     keyNote: 'Free components work straight away. For paid ones, add your Gumroad licence key as a Bearer token.',
-    skill: 'New: the StackD skill teaches your agent the whole style',
+    skill: 'Skill for AI agents',
+    blog: 'Blog',
     none: "Nothing matches that yet. Try words like loader, chart, button, image, menu or Bot.",
     found: (names: string[]) =>
       names.length === 1 ? `${names[0]}. It's first in the grid below.` : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}. They're first in the grid below.`,
@@ -45,7 +46,8 @@ const TEXT = {
     copied: 'Copiado',
     paste: 'Pégalo en',
     keyNote: 'Los gratis funcionan al momento. Para los de pago, añade tu clave de licencia de Gumroad como token Bearer.',
-    skill: 'Nuevo: la skill de StackD enseña a tu agente todo el estilo',
+    skill: 'Skill para agentes de IA',
+    blog: 'Blog',
     none: 'Aún no hay nada así. Prueba con palabras como loader, gráfico, botón, imagen, menú o Bot.',
     found: (names: string[]) =>
       names.length === 1 ? `${names[0]}. Está el primero en la lista de abajo.` : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}. Están los primeros en la lista de abajo.`,
@@ -133,6 +135,14 @@ export function Hero<Id extends string>({
         </div>
       ) : null}
       <div className="relative mx-auto flex max-w-[640px] flex-col items-center text-center">
+        {/* the two other ways in: the skill for agents and the blog */}
+        <nav className="mb-5 flex gap-2 text-[12.5px]">
+          <a href="/skill" className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 font-medium transition-colors hover:bg-ink hover:text-paper">
+            <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">New</span>
+            {t.skill} ›
+          </a>
+          <a href="/blog" className="rounded-full bg-card px-3 py-1.5 font-medium transition-colors hover:bg-ink hover:text-paper">{t.blog} ›</a>
+        </nav>
         <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{t.title}</h2>
         <p className="mt-3 max-w-[52ch] text-[14px] text-fg-dim">{t.intro}</p>
 
@@ -165,7 +175,6 @@ export function Hero<Id extends string>({
             {'where' in current ? `${t.paste} ${current.where}. ` : ''}
             {t.keyNote}
           </p>
-          <a href="/skill" className="mt-2 inline-block text-[12px] font-medium text-ink underline-offset-4 hover:underline">{t.skill} ›</a>
         </div>
       </div>
     </section>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { CopyCommand } from './copy-command'
+import { SkillRing } from './ring'
 
 // /skill: the StackD skill for AI agents, free. Server-rendered so search engines and AI crawlers read all of it.
 const TITLE = 'StackD skill: teach your AI agent to design apps and SaaS screens'
@@ -43,8 +44,12 @@ export default function SkillPage() {
         <Link href="/" className="text-fg-dim transition-colors hover:text-ink">Components ›</Link>
       </header>
 
-      <main id="contenido" className="rounded-[28px] bg-paper px-5 py-14 sm:px-10 sm:py-20">
-        <div className="mx-auto max-w-[640px]">
+      <main id="contenido" className="overflow-hidden rounded-[28px] bg-paper">
+        {/* the hero: the ring of components turning behind, a soft white glow so the text reads on top */}
+        <div className="relative flex items-center px-5 pb-16 pt-[230px] sm:min-h-[min(100svh,880px)] sm:px-10 sm:py-20">
+          <SkillRing />
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[62%] h-[820px] sm:top-1/2 w-[min(1000px,140vw)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,#fff_58%,rgba(255,255,255,.88)_74%,rgba(255,255,255,0))]" />
+          <div className="relative mx-auto w-full max-w-[640px]">
           <p className="text-[12px] text-fg-dim">Skill for AI agents · Free</p>
           <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[34px]">Teach your agent the StackD style.</h1>
           <p className="mt-4 text-[15px] leading-[1.55] text-fg-muted">
@@ -64,6 +69,10 @@ export default function SkillPage() {
             <CopyCommand text={MCP} />
             <p className="mt-3 text-fg-dim">Already connected? Just ask your agent to <span className="text-ink">&ldquo;install the StackD skill&rdquo;</span>: the server hands it the files.</p>
           </section>
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-[640px] px-5 pb-20 pt-6 sm:px-0">
 
           <section className="mt-12" aria-labelledby="what">
             <h2 id="what" className="text-[15px] font-semibold">What your agent does with it</h2>
