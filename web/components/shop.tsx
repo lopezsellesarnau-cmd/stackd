@@ -792,6 +792,7 @@ export function Shop() {
           StackD
         </Link>
         <div className="flex items-center gap-4 text-fg-dim">
+          <Link href="/blog" className="transition-colors hover:text-ink">Blog</Link>
           <a href="https://arnau-lopez.com" target="_blank" rel="noopener noreferrer" className="hidden transition-colors hover:text-ink sm:inline">Portfolio ↗</a>
           <a href="https://www.linkedin.com/in/arnau-lopez-selles/" target="_blank" rel="noopener noreferrer" className="hidden transition-colors hover:text-ink sm:inline">LinkedIn ↗</a>
           <span className="flex gap-2">

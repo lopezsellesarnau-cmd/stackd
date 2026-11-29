@@ -62,6 +62,7 @@ export default function SkillPage() {
             </p>
             <p className="mt-6 mb-3 text-fg-dim">Then connect the StackD MCP server, so the agent can install the components:</p>
             <CopyCommand text={MCP} />
+            <p className="mt-3 text-fg-dim">Already connected? Just ask your agent to <span className="text-ink">&ldquo;install the StackD skill&rdquo;</span>: the server hands it the files.</p>
           </section>
 
           <section className="mt-12" aria-labelledby="what">

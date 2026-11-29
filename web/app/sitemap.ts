@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { POSTS, postUrl } from '@/lib/posts'
 
 /**
  * La landing es de una sola página; el sitemap tiene una entrada y ya. Está
@@ -18,5 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
+    { url: 'https://www.stackd.codes/blog', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
+    ...POSTS.map((p) => ({ url: postUrl(p.slug), lastModified: new Date(p.date), changeFrequency: 'yearly' as const, priority: 0.6 })),
   ]
 }

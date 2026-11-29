@@ -4,6 +4,7 @@
 // "Authorization: Bearer <key>[,<key>…]" (or X-License-Key), the same keys as the shadcn registry.
 import { REGISTRY, type RegistryEntry } from '@/registry'
 import { buyUrl, canGet, keysOf } from '@/lib/licence'
+import { SKILL_FILES } from '@/lib/skill-files'
 
 type Item = { dependencies?: string[]; registryDependencies?: string[]; files: { target: string; content: string }[] }
 type RpcId = string | number | null
@@ -19,7 +20,8 @@ const CORS = {
 const INSTRUCTIONS = `StackD interface components: React + Tailwind, no other libraries, every state included.
 Call list_components to see what exists, then get_component to get the files and where they go.
 Write each file at its path, install any npm dependencies listed, and import the component from there.
-Paid components need the user's Gumroad licence key, set when the server is added (Authorization: Bearer).`
+Paid components need the user's Gumroad licence key, set when the server is added (Authorization: Bearer).
+To design whole screens in the StackD style, install the StackD skill with get_skill (free).`
 
 const TOOLS = [
   {
@@ -39,6 +41,13 @@ const TOOLS = [
       required: ['name'],
       additionalProperties: false,
     },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'get_skill',
+    title: 'Get the StackD skill',
+    description: 'The StackD skill for AI agents (free): it teaches you to design app and SaaS screens in the StackD style and to pick and install StackD components for each part. Returns its files and where to write them.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
 ]
@@ -79,6 +88,14 @@ async function getText(name: string, keys: string[]) {
   ].join('\n\n'))
 }
 
+function skillText() {
+  return text([
+    'The StackD skill (free). Write these files into .claude/skills/stackd/ in the project, keeping the folders as they are. If the user wants it in every project, use ~/.claude/skills/stackd/ instead. Then use it: read SKILL.md before designing a screen.',
+    ...SKILL_FILES.map((f) => `File: .claude/skills/stackd/${f.path}\n\`\`\`\`markdown\n${f.content}\n\`\`\`\``),
+    'Same files as a zip: https://www.stackd.codes/skill/stackd-skill.zip',
+  ].join('\n\n'))
+}
+
 async function handle(msg: Rpc, req: Request) {
   const p = msg.params ?? {}
   switch (msg.method) {
@@ -99,6 +116,7 @@ async function handle(msg: Rpc, req: Request) {
       const args = (p.arguments ?? {}) as Record<string, unknown>
       if (p.name === 'list_components') return text(listText())
       if (p.name === 'get_component') return getText(String(args.name ?? ''), keysOf(req))
+      if (p.name === 'get_skill') return skillText()
       throw { code: -32602, message: `Unknown tool: ${String(p.name)}` }
     }
     default:
