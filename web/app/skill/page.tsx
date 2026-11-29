@@ -46,8 +46,11 @@ export default function SkillPage() {
 
       <main id="contenido" className="overflow-hidden rounded-[28px] bg-paper">
         {/* the hero: the ring of components turning behind, a soft white glow so the text reads on top */}
-        <div className="relative flex items-center px-5 pb-16 pt-[230px] sm:min-h-[min(100svh,880px)] sm:px-10 sm:py-20">
-          <SkillRing />
+        <div className="relative flex items-center overflow-hidden px-5 pb-16 pt-[230px] sm:min-h-[min(100svh,880px)] sm:px-10 sm:py-20">
+          {/* the ring fades out at the bottom instead of being cut by a straight line */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 [-webkit-mask-image:linear-gradient(to_bottom,black_72%,transparent)] [mask-image:linear-gradient(to_bottom,black_72%,transparent)]">
+            <SkillRing />
+          </div>
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-[62%] h-[820px] sm:top-1/2 w-[min(1000px,140vw)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,#fff_58%,rgba(255,255,255,.88)_74%,rgba(255,255,255,0))]" />
           <div className="relative mx-auto w-full max-w-[640px]">
           <p className="text-[12px] text-fg-dim">Skill for AI agents · Free</p>
