@@ -95,7 +95,8 @@ export function SoundPlayer({ sound, name, about, badge, theme = 'dark', width =
           </p>
           {about ? <p className="truncate text-[13.5px]" style={{ opacity: 0.55 }}>{about}</p> : null}
         </div>
-        <span ref={clock} className="text-[22px] tabular-nums" style={{ opacity: 0.5 }}>{fmt(0)}</span>
+        {/* no room for the timer next to the name on a phone */}
+        <span ref={clock} className="hidden shrink-0 text-[22px] tabular-nums sm:inline" style={{ opacity: 0.5 }}>{fmt(0)}</span>
         <button type="button" onClick={play} aria-label={`Play ${name}`} className="grid h-14 w-14 shrink-0 place-items-center rounded-full transition-transform hover:scale-105 active:scale-90" style={{ background: ink, color: card }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M8 5.2c0-1 1.1-1.6 1.9-1.1l10 6.3c.8.5.8 1.7 0 2.2l-10 6.3c-.8.5-1.9-.1-1.9-1.1V5.2Z" /></svg>
         </button>
@@ -104,7 +105,7 @@ export function SoundPlayer({ sound, name, about, badge, theme = 'dark', width =
       {/* the waveform: real bars, dots where it's quiet */}
       <div className="mt-5 flex h-[72px] items-center justify-between gap-[3px] rounded-[20px] px-4" style={{ background: soft }}>
         {(shape?.bars ?? Array.from({ length: BARS }, () => 0)).map((v, i) => (
-          <span key={i} ref={(el) => { bars.current[i] = el }} className="w-[4px] shrink-0 rounded-full transition-opacity duration-150"
+          <span key={i} ref={(el) => { bars.current[i] = el }} className="min-w-[2px] max-w-[4px] flex-1 rounded-full transition-opacity duration-150"
             style={{ height: v < 0.05 ? 4 : `${Math.max(10, v * 72)}%`, background: ink, opacity: 0.28 }} />
         ))}
       </div>
