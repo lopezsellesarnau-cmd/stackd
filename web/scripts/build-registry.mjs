@@ -59,6 +59,7 @@ const PRODUCT_IDS = {
   'bot-chat': 'O9nbayQJR4iqVurlneznXA==',
   'jelly-folder': 'J5kNwuxWWpTxnYRCNgi8Qw==',
   'live-dashboard': 'GtnVdlK-lKZjxYGBb4ZVCA==',
+  'pixel-promo': 'OdZscCOCl16YNry7L2gibw==',
 }
 
 // Release folders named differently from the registry (kit/release/stackd-<folder>)
@@ -112,6 +113,7 @@ const ITEMS = [
   ['bot-chat', 'Bot chat', 'BotChat.tsx', true, 'bot_chat', true, 'A chat where the Bot listens: it watches you type, looks up while it thinks, its mouth moves as the answer streams in and its face takes the mood. Plug in any AI with onSend.'],
   ['jelly-folder', 'Jelly folder', 'JellyFolder.tsx', true, 'jelly_folder', false, 'A soft folder for dashboards: drop files and they fly in along an arc, the flap opens and the folder squashes like a sponge; papers fan out on hover.'],
   ['live-dashboard', 'Live dashboard', 'LiveDashboard.tsx', true, 'live_dashboard', true, 'A whole dashboard that feels alive: rolling stat cards, a streaming chart, the Dotted globe, a live feed, deploys by day and the Jelly sidebar; lays itself out from phone to desktop.'],
+  ['pixel-promo', 'Pixel promo', 'PixelPromo.tsx', true, 'pixel_promo', false, 'A discount badge made of pixels, each one filled with halftone dots: it builds itself row by row, and a halftone lens follows your cursor.'],
 ]
 
 const read = (f) => {

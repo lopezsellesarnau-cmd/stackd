@@ -560,7 +560,6 @@ const GUMROAD: Record<Id, string> = {
   ascii: 'https://arnolop.gumroad.com/l/ascii_bot?wanted=true',
   radial: 'https://arnolop.gumroad.com/l/radial_menu?wanted=true',
   // Not on Gumroad yet: the button says Coming soon
-  promo: '',
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
   gen: 'https://arnolop.gumroad.com/l/generate?wanted=true',
   hex: 'https://arnolop.gumroad.com/l/hex_performance?wanted=true',
@@ -571,6 +570,7 @@ const GUMROAD: Record<Id, string> = {
   globe: 'https://arnolop.gumroad.com/l/dotted_globe?wanted=true',
   chat: 'https://arnolop.gumroad.com/l/bot_chat?wanted=true',
   dash: 'https://arnolop.gumroad.com/l/live_dashboard?wanted=true',
+  promo: 'https://arnolop.gumroad.com/l/pixel_promo?wanted=true',
   folder: 'https://arnolop.gumroad.com/l/jelly_folder?wanted=true',
   filings: 'https://arnolop.gumroad.com/l/iron_filings?wanted=true',
   records: 'https://arnolop.gumroad.com/l/record_flow?wanted=true',
