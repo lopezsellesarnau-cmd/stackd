@@ -31,6 +31,7 @@ const TEXT = {
     copied: 'Copied',
     paste: 'Paste into',
     keyNote: 'Free components work straight away. For paid ones, add your Gumroad licence key as a Bearer token.',
+    skill: 'New: the StackD skill teaches your agent the whole style',
     none: "Nothing matches that yet. Try words like loader, chart, button, image, menu or Bot.",
     found: (names: string[]) =>
       names.length === 1 ? `${names[0]}. It's first in the grid below.` : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}. They're first in the grid below.`,
@@ -44,6 +45,7 @@ const TEXT = {
     copied: 'Copiado',
     paste: 'Pégalo en',
     keyNote: 'Los gratis funcionan al momento. Para los de pago, añade tu clave de licencia de Gumroad como token Bearer.',
+    skill: 'Nuevo: la skill de StackD enseña a tu agente todo el estilo',
     none: 'Aún no hay nada así. Prueba con palabras como loader, gráfico, botón, imagen, menú o Bot.',
     found: (names: string[]) =>
       names.length === 1 ? `${names[0]}. Está el primero en la lista de abajo.` : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}. Están los primeros en la lista de abajo.`,
@@ -163,6 +165,7 @@ export function Hero<Id extends string>({
             {'where' in current ? `${t.paste} ${current.where}. ` : ''}
             {t.keyNote}
           </p>
+          <a href="/skill" className="mt-2 inline-block text-[12px] font-medium text-ink underline-offset-4 hover:underline">{t.skill} ›</a>
         </div>
       </div>
     </section>
