@@ -211,7 +211,7 @@ export function ActivityGrid({
             top: 22,
             width: W,
             height: H,
-            transformStyle: "preserve-3d",
+            transformStyle: three ? "preserve-3d" : "flat",
             transform: three ? `translateY(${ROOM * 0.55}px) rotateX(${rot.x}deg) rotateZ(${rot.z}deg) scale(.8)` : "none",
             transition: still || turn ? "none" : "transform .8s cubic-bezier(.3,1.2,.4,1)",
           }}
@@ -270,10 +270,10 @@ export function ActivityGrid({
               <div
                 key={c.key}
                 className="absolute"
-                style={{ left: x, top: y, width: CELL, height: CELL, transformStyle: "preserve-3d" }}
+                style={{ left: x, top: y, width: CELL, height: CELL, transformStyle: three ? "preserve-3d" : "flat" }}
                 onPointerEnter={() => !c.future && setHot(i)}
               >
-                {bar ? (
+                {bar && three ? (
                   // A bar: a box one pixel deep, stretched to its height with scaleZ
                   <div
                     className="absolute inset-0"
@@ -305,7 +305,8 @@ export function ActivityGrid({
                     className="absolute inset-0"
                     style={{
                       ...face,
-                      transform: `translateZ(${h}px)`,
+                      // flat: no 3D, or every cell becomes its own GPU layer (~1000); the same lift as translateZ under perspective 1100
+                      transform: h > 0.5 ? `scale(${(1100 / (1100 - h)).toFixed(4)})` : "none",
                       transition: `transform ${ease}, box-shadow ${ease}`,
                       boxShadow: [ring, lift].filter(Boolean).join(", ") || "none",
                     }}
