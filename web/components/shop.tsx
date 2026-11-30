@@ -12,7 +12,8 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Bot, EYES, SHAPES, type BotEyes, type BotShape } from './kit/bot'
 import { PromptBar } from './kit/prompt-bar'
 import { SlideToPay } from './kit/slide-to-pay'
@@ -178,7 +179,6 @@ const COPY = {
     soundIncludes: ['All 14 sounds in code (sounds.ts, no audio files)', 'A WAV file of each', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
     soundIncludesFree: ['The 5 free sounds in code (sounds.ts, no audio files)', 'One switch to turn sounds on and off', 'Pitch and volume per use', 'All 14 later by replacing one file'],
     soundFree: 'Free',
-    fullPage: 'Full page: props, install and more',
     soundPack: 'Pack',
     soundInPack: 'Part of the Sounds pack: all 14 sounds and a WAV file of each, for €7.',
     soundInFree: 'One of the 5 free StackD sounds: tap, tick, pop, toggle on and off.',
@@ -370,7 +370,6 @@ const COPY = {
     soundIncludes: ['Los 14 sonidos en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV de cada uno', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
     soundIncludesFree: ['Los 5 sonidos gratis en código (sounds.ts, sin archivos de audio)', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso', 'Los 14 después cambiando un archivo'],
     soundFree: 'Gratis',
-    fullPage: 'Página completa: props, instalación y más',
     soundPack: 'Pack',
     soundInPack: 'Parte del pack de sonidos: los 14 sonidos y un WAV de cada uno, por 7 €.',
     soundInFree: 'Uno de los 5 sonidos gratis de StackD: tap, tick, pop y el interruptor.',
@@ -714,6 +713,9 @@ const openFrom = (setOpen: (v: boolean) => void) => (e: React.MouseEvent) => {
   if (!(e.target as HTMLElement).closest('button, a, input, textarea, [role="slider"], [role="tab"], [role="spinbutton"]')) setOpen(true)
 }
 
+// true in the store's grid: opening a component goes to its page; false on that page, where Open shows the pop-up
+const OpenAsPage = createContext(false)
+
 const REGISTRY_BY_HREF: Record<string, string> = Object.fromEntries(
   (Object.keys(GUMROAD) as Id[]).map((id) => [GUMROAD[id], REGISTRY_NAME[id]]),
 )
@@ -813,6 +815,7 @@ export function Shop() {
         </div>
       </header>
 
+      <OpenAsPage.Provider value>
       <main id="contenido">
         <Hero lang={lang} index={FIND} onFind={(ids) => { setFound(ids); if (ids) setShelf('components') }} />
 
@@ -869,6 +872,7 @@ export function Shop() {
         </ul>
         </div>
       </main>
+      </OpenAsPage.Provider>
     </div>
   )
 }
@@ -953,9 +957,18 @@ function Detail({
   onClose: () => void
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  // In the store's grid, opening a component goes to its own page (/components/<name>) instead of the pop-up
+  const page = useContext(OpenAsPage) && href ? REGISTRY_BY_HREF[href] : undefined
+  const router = useRouter()
+  useEffect(() => {
+    if (!page) return
+    onClose()
+    router.push(`/components/${page}`)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A native dialog: it traps focus, closes on Escape, and the page behind stops scrolling
   useEffect(() => {
+    if (page) return
     ref.current?.showModal()
     // showModal focuses the first focusable thing (a dropzone, an input), which then shows its focus ring.
     // Focus the dialog itself instead; Tab still moves into it.
@@ -1018,7 +1031,6 @@ function Detail({
 
           {/* Only once it's on Gumroad (and so in the registry) */}
           {href && REGISTRY_BY_HREF[href] ? <Install t={t} name={REGISTRY_BY_HREF[href]} paid={!!price} /> : null}
-          {href && REGISTRY_BY_HREF[href] ? <a href={`/components/${REGISTRY_BY_HREF[href]}`} className="mt-3 inline-block text-[12.5px] font-medium text-ink underline-offset-4 hover:underline">{t.fullPage} ›</a> : null}
 
           <ul className="mt-5 space-y-1 text-fg-muted">
             {includes.map((i) => (
