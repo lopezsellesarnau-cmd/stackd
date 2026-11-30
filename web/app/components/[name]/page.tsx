@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BlogShell } from '@/components/post'
 import { CopyCommand } from '@/components/copy-command'
+import { LiveTile } from '@/components/live-tile'
 import { REGISTRY } from '@/registry'
 import { CATALOG, CAT_LABEL } from '@/lib/catalog'
 import { markdown, readmeParts } from '@/lib/markdown'
@@ -81,10 +82,13 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
         <h1 className="mt-3 text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[38px]">{e.title}</h1>
         <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.55] text-fg-muted">{e.description}</p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
-          <div className="overflow-hidden rounded-[22px] bg-card">
-            <Image src={`/components/${e.name}.webp`} alt={`${e.title}, the StackD component`} width={720} height={720} priority className="h-auto w-full" />
-          </div>
+        <div className={`mt-8 grid gap-6 ${place.wide ? '' : 'lg:grid-cols-[1.15fr_1fr]'}`}>
+          {/* live: the store's own tile (try it, or Open for every option); the picture until it loads */}
+          <LiveTile id={place.id}>
+            <div className="overflow-hidden rounded-[18px] bg-card">
+              <Image src={`/components/${e.name}.webp`} alt={`${e.title}, the StackD component`} width={720} height={720} priority className={`h-auto w-full ${place.wide ? 'max-h-[480px] object-cover' : ''}`} />
+            </div>
+          </LiveTile>
           <div className="flex flex-col">
             <dl className="grid grid-cols-[7rem_1fr] gap-y-2.5 text-[13.5px]">
               <dt className="text-fg-dim">Category</dt><dd>{CAT_LABEL[place.cat]}</dd>
@@ -97,7 +101,7 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
             </dl>
             <div className="mt-6 flex flex-wrap gap-2">
               <a href={buy(e.permalink)} className="rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper transition-transform hover:scale-[1.03]">{e.free ? 'Get it free' : 'Buy it · €7'}</a>
-              <Link href={`/#${place.id}`} className="rounded-full bg-card px-5 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-ink hover:text-paper">Try it live ›</Link>
+              <Link href={`/#${place.id}`} className="rounded-full bg-card px-5 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-ink hover:text-paper">See it in the store ›</Link>
             </div>
             <p className="mt-3 text-[12px] text-fg-faint">{e.free ? 'Free on Gumroad: the download arrives in your inbox.' : 'Pay once on Gumroad: the download, plus a licence key for the registry and the MCP server.'}</p>
           </div>

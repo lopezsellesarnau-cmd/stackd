@@ -5,20 +5,21 @@ export type CatKey = 'templates' | 'sounds' | 'ai' | 'characters' | 'buttons' | 
 
 export const CAT_LABEL: Record<CatKey, string> = { templates: 'Templates', sounds: 'Sounds', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' }
 
-export const CATALOG: Record<string, { id: string; cat: CatKey }> = {
+// wide: two columns in the store's grid; its product page gives it the full width
+export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }> = {
   'bot': { id: 'bot', cat: 'characters' },
-  'live-dashboard': { id: 'dash', cat: 'templates' },
+  'live-dashboard': { id: 'dash', cat: 'templates', wide: true },
   'pixel-promo': { id: 'promo', cat: 'text' },
   'heat-word': { id: 'heat', cat: 'text' },
   'iron-filings': { id: 'filings', cat: 'text' },
   'dotted-globe': { id: 'globe', cat: 'widgets' },
   'jelly-folder': { id: 'folder', cat: 'widgets' },
-  'record-flow': { id: 'records', cat: 'media' },
+  'record-flow': { id: 'records', cat: 'media', wide: true },
   'generate': { id: 'gen', cat: 'ai' },
   'bot-chat': { id: 'chat', cat: 'ai' },
   'hex-performance': { id: 'hex', cat: 'cards' },
   'hero-card': { id: 'hero', cat: 'cards' },
-  'workflow-canvas': { id: 'flow', cat: 'widgets' },
+  'workflow-canvas': { id: 'flow', cat: 'widgets', wide: true },
   'jelly-sidebar': { id: 'side', cat: 'navigation' },
   'wheel-picker': { id: 'wheel', cat: 'inputs' },
   'radial-menu': { id: 'radial', cat: 'navigation' },
