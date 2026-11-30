@@ -39,7 +39,7 @@ export function PostPage({ post, children }: { post: Post; children: React.React
   return (
     <BlogShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <article className="mx-auto max-w-[640px] text-[15px] leading-[1.65] text-fg-muted [&_code]:mono [&_code]:text-[13px] [&_h2]:mb-2 [&_h2]:mt-10 [&_h2]:text-[17px] [&_h2]:font-semibold [&_h2]:text-ink [&_p]:mt-4 [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:rounded-[12px] [&_pre]:bg-card [&_pre]:p-4 [&_pre]:text-[13px] [&_strong]:font-medium [&_strong]:text-ink">
+      <article className="mx-auto max-w-[640px] text-[15px] leading-[1.65] text-fg-muted [&_code]:mono [&_code]:text-[13px] [&_h2]:mb-2 [&_h2]:mt-10 [&_h2]:text-[17px] [&_h2]:font-semibold [&_h2]:text-ink [&_p]:mt-4 [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:rounded-[12px] [&_pre]:bg-card [&_pre]:p-4 [&_pre]:text-[13px] [&_strong]:font-medium [&_strong]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1.5 [&_a]:font-medium [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4">
         <p className="!mt-0 text-[12px] text-fg-dim"><time dateTime={post.date}>{day(post.date)}</time> · Arnau López</p>
         <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[34px]">{post.title}</h1>
         {children}

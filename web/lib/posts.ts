@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: 'stop-ai-slop-design',
+    title: 'How to stop AI slop design in your app',
+    description: 'Apps built with AI agents all start to look the same: purple gradients, glass cards, emoji icons. Why it happens, and how to give your agent a real style and real components so the UI looks like yours.',
+    date: '2026-11-30',
+  },
+  {
     slug: '3d-css-made-my-store-slow',
     title: 'How 3D CSS made my component store slow',
     description: 'The bottom of the StackD store used almost all the CPU. JavaScript was not the problem: one component made about 1,000 GPU layers with 3D CSS it was not even showing. How I found it and fixed it.',
