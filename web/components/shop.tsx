@@ -64,6 +64,7 @@ import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
 import { SOUND_NAMES, type SoundName } from './kit/sounds'
 import { IronFilings } from './kit/iron-filings'
 import { PixelPromo } from './kit/pixel-promo'
+import { BotPaywall, PAYWALL_DEMO } from './kit/bot-paywall'
 import { RecordFlow, type FlowPicture } from './kit/record-flow'
 import { useLanguage } from './language-context'
 import { Hero } from './hero'
@@ -174,6 +175,11 @@ const COPY = {
     folderAbout: 'A folder for a dashboard that feels soft. Drag files from your desktop and the flap opens to take them; each one flies in along an arc and the folder squashes like a sponge as it lands. Point at it and the papers inside peek out and fan open. Photos show as little prints, other files as sheets with their extension.',
     folderIncludes: ['Figma file, light and dark', 'React + Tailwind code, no other libraries', 'Real files and photos, or your own add button', 'Drag and drop, mouse and touch'],
     dashAbout: 'A whole dashboard that feels alive, made of StackD pieces: the Jelly sidebar, stat cards whose numbers roll, a chart that draws itself, the Dotted globe with your users, a live feed of what\'s happening and the week\'s deploys. Switch the period, and it lays itself out for its own width: sidebar open, folded into a rail, or one column on a phone.',
+    paywallAbout: 'A quiet paywall that feels alive. The plans are square picture cards in a flow: the chosen one sits in the middle and tilts toward your cursor. The ASCII Bot changes shape with the plan, prices roll when you switch to yearly, and each paid plan gets a Pixel promo stamp with what it saves. Two layouts to choose from: desktop in two halves, or mobile with cards you swipe. Soft sounds when the speaker is on.',
+    paywallIncludes: ['React + Tailwind, with the ASCII Bot, Pixel promo and the free sounds', 'Desktop and mobile layouts', 'Your plans, prices, pictures and button', 'Light and dark; respects reduced motion'],
+    layout: 'Layout',
+    desktop: 'Desktop',
+    mobile: 'Mobile',
     dashIncludes: ['Figma file, light and dark, desktop and phone', 'React + Tailwind code for every piece', 'Live chart and Live feed included', 'Lays itself out from phone to desktop'],
     soundAbout: 'Made in the browser with Web Audio: no files to load, no licences, soft and tactile like the components. Off until the user turns sounds on; tune each one\'s pitch and volume where you use it.',
     soundIncludes: ['All 14 sounds in code (sounds.ts, no audio files)', 'A WAV file of each', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
@@ -365,6 +371,11 @@ const COPY = {
     folderAbout: 'Una carpeta para un panel que se siente blanda. Arrastra archivos desde el escritorio y la solapa se abre para recibirlos; cada uno entra volando en arco y la carpeta se aplasta como una esponja al recibirlo. Pasa el ratón y los papeles asoman y se abren en abanico. Las fotos se ven como copias, el resto como hojas con su extensión.',
     folderIncludes: ['Archivo de Figma, claro y oscuro', 'Código React + Tailwind, sin otras librerías', 'Archivos y fotos reales, o tu propio botón', 'Arrastrar y soltar, ratón y táctil'],
     dashAbout: 'Un panel entero que se siente vivo, hecho con piezas de StackD: el Jelly sidebar, tarjetas cuyos números ruedan, una gráfica que se dibuja sola, el Dotted globe con tus usuarios, un feed en directo de lo que pasa y los despliegues de la semana. Cambia el periodo, y se ordena según su propio ancho: barra abierta, plegada en iconos o en una columna en el móvil.',
+    paywallAbout: 'Un paywall tranquilo que se siente vivo. Los planes son tarjetas cuadradas con imagen en un flujo: el elegido queda en el centro y se inclina hacia tu cursor. El ASCII Bot cambia de forma con el plan, los precios ruedan al pasar a anual y cada plan de pago recibe un sello de Pixel promo con lo que ahorra. Dos diseños a elegir: escritorio en dos mitades, o móvil con tarjetas que deslizas. Sonidos suaves con el altavoz encendido.',
+    paywallIncludes: ['React + Tailwind, con el ASCII Bot, Pixel promo y los sonidos gratis', 'Diseño de escritorio y de móvil', 'Tus planes, precios, imágenes y botón', 'Claro y oscuro; respeta reduced motion'],
+    layout: 'Diseño',
+    desktop: 'Escritorio',
+    mobile: 'Móvil',
     dashIncludes: ['Archivo de Figma, claro y oscuro, escritorio y móvil', 'Código React + Tailwind de cada pieza', 'Live chart y Live feed incluidos', 'Se ordena solo del móvil al escritorio'],
     soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias, suave y táctil como los componentes. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen de cada uno donde lo uses.',
     soundIncludes: ['Los 14 sonidos en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV de cada uno', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
@@ -460,12 +471,13 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'bot', cat: 'characters' },
   { id: 'dash', cat: 'templates' },
+  { id: 'paywall', cat: 'templates' },
   { id: 'promo', cat: 'text' },
   { id: 'heat', cat: 'text' },
   { id: 'filings', cat: 'text' },
@@ -569,6 +581,7 @@ const GUMROAD: Record<Id, string> = {
   ascii: 'https://arnolop.gumroad.com/l/ascii_bot?wanted=true',
   radial: 'https://arnolop.gumroad.com/l/radial_menu?wanted=true',
   // Not on Gumroad yet: the button says Coming soon
+  paywall: '',
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
   gen: 'https://arnolop.gumroad.com/l/generate?wanted=true',
   hex: 'https://arnolop.gumroad.com/l/hex_performance?wanted=true',
@@ -595,6 +608,7 @@ const tile = 'relative h-full min-h-[inherit] overflow-hidden rounded-[18px]'
 const SIZE: Partial<Record<Id, { cols?: number; rows?: number }>> = {
   flow: { cols: 2, rows: 4 }, // the canvas wants room for its nodes
   dash: { cols: 2, rows: 4 }, // the desktop layout
+  paywall: { cols: 2, rows: 5 }, // its two halves
   records: { cols: 2, rows: 4 }, // a long tray
   hex: { rows: 5 }, // the chart breathes above and below
   wheel: { rows: 3 }, // only the middle of the card matters
@@ -631,6 +645,7 @@ function Near({ children }: { children: React.ReactNode }) {
 
 // Each component's name in the shadcn registry (www.stackd.codes/r/{name}.json)
 const REGISTRY_NAME: Record<Id, string> = {
+  paywall: 'bot-paywall',
   promo: 'pixel-promo',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, FREE_SOUNDS.includes(n) ? 'stackd-sounds-free' : 'stackd-sounds'])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
@@ -661,6 +676,7 @@ const REGISTRY_NAME: Record<Id, string> = {
 const FIND: Record<Id, [string, string]> = {
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, [`${SOUND_INFO[n].label} sound`, `sound sounds audio sfx ui sound effect web audio ${n} ${SOUND_INFO[n].about.toLowerCase()} sonido sonidos efecto`]])) as Record<SndId, [string, string]>),
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
+  paywall: ['Bot paywall', 'paywall pricing plans subscription checkout upgrade pro monthly yearly billing cards saas precios planes suscripcion pago mensual anual'],
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
   heat: ['Heat word', 'heat text word glow hover cursor hero headline title thermal texto palabra calor titular'],
   records: ['Record flow', 'record flow cover carousel gallery pictures photos 3d albums slider coverflow discos carrusel galeria fotos portadas'],
@@ -882,7 +898,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -4207,6 +4223,89 @@ function WheelTile({ t }: { t: T }) {
               <Choice label={t.wheelTime + ' / ' + t.wheelBots}>
                 <Pick on={!bots} label={t.wheelTime} onClick={() => setBots(false)}><span className="px-1">{t.wheelTime}</span></Pick>
                 <Pick on={bots} label={t.wheelBots} onClick={() => setBots(true)}><span className="px-1">{t.wheelBots}</span></Pick>
+              </Choice>
+            </>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Bot paywall: the demo's paintings (Unsplash, the ones Glass tiles and Card swap use)
+const PAYWALL_PICS = ['/glass/abstract.jpg', '/glass/street.jpg', '/glass/autumn.jpg']
+const PAYWALL_PLANS = PAYWALL_DEMO.map((p, i) => ({ ...p, image: PAYWALL_PICS[i] }))
+const PAYWALL_SIZE = { desktop: { w: 920, h: 760 }, mobile: { w: 390, h: 900 } }
+
+/** Something drawn at its own width and scaled down to fit the width it's given (and maxH, if set); its height follows */
+function ScaleToWidth({ w, maxH, h: knownH, children }: { w: number; maxH?: number; h?: number; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState({ k: 0, h: 0 })
+  useEffect(() => {
+    const b = box.current, i = inner.current
+    if (!b || !i) return
+    // the height: the one given (known ahead, so the first fit is right) or the one measured
+    const fit = () => { const ih = knownH ?? i.offsetHeight; const k = Math.min(1, b.clientWidth / w, maxH && ih ? maxH / ih : 1); setSize({ k, h: ih * k }) }
+    const ro = new ResizeObserver(fit)
+    ro.observe(b); ro.observe(i)
+    return () => ro.disconnect()
+  }, [w, maxH, knownH])
+  return (
+    <div ref={box} className="flex w-full justify-center" style={{ height: size.h || undefined }}>
+      <div ref={inner} className="shrink-0 origin-top" style={{ width: w, transform: `scale(${size.k})`, visibility: size.k ? 'visible' : 'hidden' }}>{children}</div>
+    </div>
+  )
+}
+
+function PaywallTile({ t }: { t: T }) {
+  const [open, setOpen] = useState(false)
+  const [dark, setDark] = useState(false)
+  const [phone, setPhone] = useState(false) // the pop-up's layout; desktop by default
+  const [card, w, h] = useSize<HTMLElement>()
+  const theme = dark ? 'dark' : 'light'
+  // the tile: the desktop layout on a wide tile, the mobile one on a phone's square tile, scaled to fit
+  const wide = w > h * 1.2
+  const f = wide ? PAYWALL_SIZE.desktop : PAYWALL_SIZE.mobile
+  const k = Math.min((w - 24) / f.w, (h - 24) / f.h)
+  return (
+    <>
+      <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`}>
+        {open || !w ? null : (
+          <div className="absolute left-1/2 top-1/2" style={{ width: f.w, transform: `translate(-50%, -50%) scale(${k})` }}>
+            <BotPaywall key={`${theme}-${wide}`} layout={wide ? 'desktop' : 'mobile'} plans={PAYWALL_PLANS} theme={theme} width={f.w} onSelect={() => new Promise((r) => setTimeout(r, 900))} />
+          </div>
+        )}
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          cat={t.cats.templates}
+          name="Bot paywall"
+          about={t.paywallAbout}
+          includes={t.paywallIncludes}
+          usage={`<BotPaywall\n  layout="${phone ? 'mobile' : 'desktop'}"${dark ? '\n  theme="dark"' : ''}\n  plans={plans}\n  onSelect={async (plan, billing) => checkout(plan.id, billing)}\n/>`}
+          href={GUMROAD.paywall}
+          price={PRICE.paywall}
+          onClose={() => setOpen(false)}
+          stage={
+            phone ? (
+              <ScaleToWidth w={PAYWALL_SIZE.mobile.w} h={PAYWALL_SIZE.mobile.h} maxH={580}><BotPaywall key={`m-${theme}`} layout="mobile" plans={PAYWALL_PLANS} theme={theme} width={PAYWALL_SIZE.mobile.w} onSelect={() => new Promise((r) => setTimeout(r, 900))} /></ScaleToWidth>
+            ) : (
+              <ScaleToWidth w={PAYWALL_SIZE.desktop.w}><BotPaywall key={`d-${theme}`} layout="desktop" plans={PAYWALL_PLANS} theme={theme} width={PAYWALL_SIZE.desktop.w} onSelect={() => new Promise((r) => setTimeout(r, 900))} /></ScaleToWidth>
+            )
+          }
+          options={
+            <>
+              <Choice label={t.layout}>
+                <Pick on={!phone} label={t.desktop} onClick={() => setPhone(false)}><span className="px-1">{t.desktop}</span></Pick>
+                <Pick on={phone} label={t.mobile} onClick={() => setPhone(true)}><span className="px-1">{t.mobile}</span></Pick>
+              </Choice>
+              <Choice label={t.theme}>
+                <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+                <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
               </Choice>
             </>
           }
