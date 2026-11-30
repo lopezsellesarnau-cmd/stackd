@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { BlogShell } from '@/components/post'
 import { CopyCommand } from '@/components/copy-command'
 import { LiveTile } from '@/components/live-tile'
+import { BackButton } from '@/components/back-button'
 import { REGISTRY } from '@/registry'
 import { CATALOG, CAT_LABEL } from '@/lib/catalog'
 import { markdown, readmeParts } from '@/lib/markdown'
@@ -73,48 +74,57 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
   }
 
   return (
-    <BlogShell>
+    <BlogShell tight>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <div className="mx-auto max-w-[960px]">
-        <nav aria-label="Breadcrumb" className="text-[12px] text-fg-dim">
-          <Link href="/" className="hover:text-ink">Components</Link> <span className="text-fg-ghost">/</span> {CAT_LABEL[place.cat]} <span className="text-fg-ghost">/</span> <span className="text-ink">{e.title}</span>
-        </nav>
-        <h1 className="mt-3 text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[38px]">{e.title}</h1>
-        <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.55] text-fg-muted">{e.description}</p>
+      <div className="mx-auto max-w-[1040px]">
+        <div className="flex items-center justify-between gap-4">
+          <BackButton />
+          <nav aria-label="Breadcrumb" className="hidden text-[12px] text-fg-dim sm:block">
+            <Link href="/" className="hover:text-ink">Components</Link> <span className="text-fg-ghost">/</span> {CAT_LABEL[place.cat]} <span className="text-fg-ghost">/</span> <span className="text-ink">{e.title}</span>
+          </nav>
+        </div>
 
-        <div className={`mt-8 grid gap-6 ${place.wide ? '' : 'lg:grid-cols-[1.15fr_1fr]'}`}>
-          {/* live: the store's own tile (try it, or Open for every option); the picture until it loads */}
+        {/* the component first, live and centred (the store's own tile; Open shows every option) */}
+        <div className={`mx-auto mt-5 w-full rounded-[26px] bg-card p-2 sm:p-3 ${place.wide ? '' : 'max-w-[600px]'}`}>
           <LiveTile id={place.id}>
             <div className="overflow-hidden rounded-[18px] bg-card">
-              <Image src={`/components/${e.name}.webp`} alt={`${e.title}, the StackD component`} width={720} height={720} priority className={`h-auto w-full ${place.wide ? 'max-h-[480px] object-cover' : ''}`} />
+              <Image src={`/components/${e.name}.webp`} alt={`${e.title}, the StackD component`} width={720} height={720} priority className={`h-auto w-full ${place.wide ? 'max-h-[520px] object-cover' : ''}`} />
             </div>
           </LiveTile>
-          <div className="flex flex-col">
-            <dl className="grid grid-cols-[7rem_1fr] gap-y-2.5 text-[13.5px]">
+        </div>
+
+        {/* what it is, centred under it */}
+        <div className="mx-auto mt-8 max-w-[680px] text-center">
+          <p className="text-[12px] text-fg-dim">{CAT_LABEL[place.cat]} · {e.free ? 'Free' : '€7'}</p>
+          <h1 className="mt-2 text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[40px]">{e.title}</h1>
+          <p className="mx-auto mt-3 max-w-[56ch] text-[15px] leading-[1.55] text-fg-muted">{e.description}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
+            <a href={buy(e.permalink)} className="rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper transition-transform hover:scale-[1.03]">{e.free ? 'Get it free' : 'Buy it · €7'}</a>
+            <Link href={`/#${place.id}`} className="rounded-full bg-card px-5 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-ink hover:text-paper">See it in the store ›</Link>
+          </div>
+          <p className="mt-3 text-[12px] text-fg-faint">{e.free ? 'Free on Gumroad: the download arrives in your inbox.' : 'Pay once on Gumroad: the download, plus a licence key for the registry and the MCP server.'}</p>
+        </div>
+
+        {/* the details, in one centred reading column */}
+        <div className="mx-auto max-w-[680px]">
+          <Section title="Details">
+            <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-y-2.5 text-[14px]">
               <dt className="text-fg-dim">Category</dt><dd>{CAT_LABEL[place.cat]}</dd>
               <dt className="text-fg-dim">Plan</dt><dd>{e.free ? 'Free' : 'Paid, €7 once'}</dd>
               <dt className="text-fg-dim">Code</dt><dd>React + Tailwind, TypeScript · {lines.toLocaleString('en')} lines</dd>
-              <dt className="text-fg-dim">Files</dt><dd className="mono text-[12.5px]">{files.join(', ')}</dd>
+              <dt className="text-fg-dim">Files</dt><dd className="mono text-[12.5px] leading-[1.9]">{files.join(', ')}</dd>
               <dt className="text-fg-dim">Needs</dt>
               <dd>{[needsBot ? 'The Bot (installed with it)' : '', ...deps].filter(Boolean).join(', ') || 'React and Tailwind only'}</dd>
               <dt className="text-fg-dim">Agents</dt><dd>MCP server and shadcn registry</dd>
             </dl>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <a href={buy(e.permalink)} className="rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper transition-transform hover:scale-[1.03]">{e.free ? 'Get it free' : 'Buy it · €7'}</a>
-              <Link href={`/#${place.id}`} className="rounded-full bg-card px-5 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-ink hover:text-paper">See it in the store ›</Link>
-            </div>
-            <p className="mt-3 text-[12px] text-fg-faint">{e.free ? 'Free on Gumroad: the download arrives in your inbox.' : 'Pay once on Gumroad: the download, plus a licence key for the registry and the MCP server.'}</p>
-          </div>
-        </div>
-
-        <div className="max-w-[680px]">
+          </Section>
           {intro ? <Section title="About"><div className={PROSE} dangerouslySetInnerHTML={{ __html: markdown(intro) }} /></Section> : null}
 
           <Section title="Install">
             {e.free ? null : (
               <>
                 <p className="mb-3 mt-2 text-[14px] text-fg-muted">Once: add the StackD registry to <code className="mono text-[13px]">components.json</code>, with the licence key from your receipt in <code className="mono text-[13px]">STACKD_LICENSE_KEY</code> (in <code className="mono text-[13px]">.env.local</code>):</p>
-                <CopyCommand wrap text={'"registries": {\n  "@stackd": {\n    "url": "https://www.stackd.codes/r/{name}.json",\n    "headers": { "X-License-Key": "${STACKD_LICENSE_KEY}" }\n  }\n}'} />
+                <CopyCommand text={'"registries": {\n  "@stackd": {\n    "url": "https://www.stackd.codes/r/{name}.json",\n    "headers": { "X-License-Key": "${STACKD_LICENSE_KEY}" }\n  }\n}'} />
               </>
             )}
             <p className="mb-3 mt-5 text-[14px] text-fg-muted first:mt-2">With the shadcn CLI:</p>
@@ -136,7 +146,7 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
         </div>
 
         {related.length ? (
-          <Section title={`More in ${CAT_LABEL[place.cat]}`}>
+          <div className="mx-auto max-w-[680px]"><Section title={`More in ${CAT_LABEL[place.cat]}`}>
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {related.map(([n]) => (
                 <li key={n}>
@@ -148,17 +158,17 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
                 </li>
               ))}
             </ul>
-          </Section>
+          </Section></div>
         ) : null}
 
         {POSTS.length ? (
-          <Section title="From the blog">
+          <div className="mx-auto max-w-[680px]"><Section title="From the blog">
             <ul className="mt-3 flex flex-col gap-2">
               {POSTS.map((p) => (
                 <li key={p.slug}><Link href={`/blog/${p.slug}`} className="text-[14px] font-medium underline-offset-4 hover:underline">{p.title} ›</Link></li>
               ))}
             </ul>
-          </Section>
+          </Section></div>
         ) : null}
       </div>
     </BlogShell>

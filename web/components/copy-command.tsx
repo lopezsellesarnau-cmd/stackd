@@ -6,7 +6,7 @@ import { useState } from 'react'
 export function CopyCommand({ text, wrap = false }: { text: string; wrap?: boolean }) {
   const [done, setDone] = useState(false)
   return (
-    <div className="flex items-center gap-2 rounded-[12px] bg-card py-2 pl-4 pr-2">
+    <div className={`flex gap-2 rounded-[12px] bg-card py-2 pl-4 pr-2 ${text.includes('\n') || wrap ? 'items-start' : 'items-center'}`}>
       <pre className={`min-w-0 flex-1 py-1 text-[12px] leading-[1.6] text-fg-muted ${wrap ? 'whitespace-pre-wrap' : 'overflow-x-auto'}`}>
         <code>{text}</code>
       </pre>

@@ -7,7 +7,7 @@ import { postUrl } from '@/lib/posts'
 const SANS = '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
 const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export function BlogShell({ children }: { children: React.ReactNode }) {
+export function BlogShell({ children, tight = false }: { children: React.ReactNode; tight?: boolean }) {
   return (
     <div className="min-h-screen bg-card p-3 text-[13px] leading-[1.45] tracking-[-0.005em] text-ink" style={{ fontFamily: SANS }}>
       <header className="flex items-center justify-between gap-4 px-2 pb-3 pt-1">
@@ -20,7 +20,7 @@ export function BlogShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="transition-colors hover:text-ink">Components ›</Link>
         </nav>
       </header>
-      <main id="contenido" className="rounded-[28px] bg-paper px-5 py-14 sm:px-10 sm:py-20">{children}</main>
+      <main id="contenido" className={`rounded-[28px] bg-paper px-4 sm:px-10 ${tight ? 'py-5 sm:py-8' : 'py-14 sm:py-20'}`}>{children}</main>
     </div>
   )
 }
