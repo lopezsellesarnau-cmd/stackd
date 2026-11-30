@@ -3,11 +3,11 @@
 import { useState } from 'react'
 
 /** A command with a copy button */
-export function CopyCommand({ text }: { text: string }) {
+export function CopyCommand({ text, wrap = false }: { text: string; wrap?: boolean }) {
   const [done, setDone] = useState(false)
   return (
     <div className="flex items-center gap-2 rounded-[12px] bg-card py-2 pl-4 pr-2">
-      <pre className="min-w-0 flex-1 overflow-x-auto py-1 text-[12px] leading-[1.6] text-fg-muted">
+      <pre className={`min-w-0 flex-1 py-1 text-[12px] leading-[1.6] text-fg-muted ${wrap ? 'whitespace-pre-wrap' : 'overflow-x-auto'}`}>
         <code>{text}</code>
       </pre>
       <button

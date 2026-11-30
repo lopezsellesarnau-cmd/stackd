@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { CopyCommand } from './copy-command'
+import { CopyCommand } from '@/components/copy-command'
 import { SkillRing } from './ring'
 
 // /skill: the StackD skill for AI agents, free. Server-rendered so search engines and AI crawlers read all of it.

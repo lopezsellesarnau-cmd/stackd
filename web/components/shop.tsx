@@ -178,6 +178,7 @@ const COPY = {
     soundIncludes: ['All 14 sounds in code (sounds.ts, no audio files)', 'A WAV file of each', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
     soundIncludesFree: ['The 5 free sounds in code (sounds.ts, no audio files)', 'One switch to turn sounds on and off', 'Pitch and volume per use', 'All 14 later by replacing one file'],
     soundFree: 'Free',
+    fullPage: 'Full page: props, install and more',
     soundPack: 'Pack',
     soundInPack: 'Part of the Sounds pack: all 14 sounds and a WAV file of each, for €7.',
     soundInFree: 'One of the 5 free StackD sounds: tap, tick, pop, toggle on and off.',
@@ -369,6 +370,7 @@ const COPY = {
     soundIncludes: ['Los 14 sonidos en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV de cada uno', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
     soundIncludesFree: ['Los 5 sonidos gratis en código (sounds.ts, sin archivos de audio)', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso', 'Los 14 después cambiando un archivo'],
     soundFree: 'Gratis',
+    fullPage: 'Página completa: props, instalación y más',
     soundPack: 'Pack',
     soundInPack: 'Parte del pack de sonidos: los 14 sonidos y un WAV de cada uno, por 7 €.',
     soundInFree: 'Uno de los 5 sonidos gratis de StackD: tap, tick, pop y el interruptor.',
@@ -859,7 +861,7 @@ export function Shop() {
             const c = { item }
             const size = SIZE[item.id] ?? {}
             return (
-              <li key={item.id} data-id={item.id} className={size.cols === 2 ? 'sm:col-span-2' : ''} style={{ gridRow: `span ${size.rows ?? 4}` }}>
+              <li key={item.id} id={item.id} data-id={item.id} className={size.cols === 2 ? 'sm:col-span-2' : ''} style={{ gridRow: `span ${size.rows ?? 4}` }}>
                 <Near>{c.item.id === 'records' ? <RecordsTile t={t} /> : c.item.id === 'filings' ? <FilingsTile t={t} /> : c.item.id === 'promo' ? <PromoTile t={t} /> : c.item.id === 'side' ? <SideTile t={t} /> : c.item.id === 'wheel' ? <WheelTile t={t} /> : c.item.id === 'globe' ? <GlobeTile t={t} /> : c.item.id.startsWith('snd-') ? <SoundTile t={t} sound={c.item.id.slice(4) as SoundName} /> : c.item.id === 'dash' ? <DashTile t={t} /> : c.item.id === 'chat' ? <ChatTile t={t} /> : c.item.id === 'folder' ? <FolderTile t={t} /> : c.item.id === 'flow' ? <FlowTile t={t} /> : c.item.id === 'hero' ? <HeroTile t={t} /> : c.item.id === 'hex' ? <HexTile t={t} /> : c.item.id === 'bot' ? <BotTile t={t} /> : c.item.id === 'prompt' ? <PromptTile t={t} /> : c.item.id === 'pay' ? <PayTile t={t} /> : c.item.id === 'stat' ? <StatTile t={t} /> : c.item.id === 'notify' ? <NotifyTile t={t} /> : c.item.id === 'flap' ? <FlapTile t={t} /> : c.item.id === 'dial' ? <DialTile t={t} /> : c.item.id === 'timer' ? <TimerTile t={t} /> : c.item.id === 'login' ? <LoginTile t={t} /> : c.item.id === 'tabs' ? <TabsTile t={t} /> : c.item.id === 'feedback' ? <FeedbackTile t={t} /> : c.item.id === 'palette' ? <PaletteTile t={t} /> : c.item.id === 'drop' ? <DropTile t={t} /> : c.item.id === 'loader' ? <LoaderTile t={t} /> : c.item.id === 'otp' ? <OtpTile t={t} /> : c.item.id === 'glass' ? <GlassTile t={t} /> : c.item.id === 'swap' ? <SwapTile t={t} /> : c.item.id === 'memo' ? <MemoTile t={t} /> : c.item.id === 'clock' ? <ClockTile t={t} /> : c.item.id === 'pull' ? <PullTile t={t} /> : c.item.id === 'activity' ? <ActivityTile t={t} /> : c.item.id === 'toast' ? <ToastTile t={t} /> : c.item.id === 'heat' ? <HeatTile t={t} /> : c.item.id === 'ring' ? <RingTile t={t} /> : c.item.id === 'bars' ? <BarsTile t={t} /> : c.item.id === 'morph' ? <MorphTile t={t} /> : c.item.id === 'squeeze' ? <SqueezeTile t={t} /> : c.item.id === 'split' ? <SplitTile t={t} /> : c.item.id === 'tape' ? <TapeTile t={t} /> : c.item.id === 'label' ? <LabelTile t={t} /> : c.item.id === 'ascii' ? <AsciiTile t={t} /> : c.item.id === 'radial' ? <RadialTile t={t} /> : c.item.id === 'gen' ? <GenTile t={t} /> : c.item.id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />}</Near>
               </li>
             )
@@ -998,6 +1000,7 @@ function Detail({
 
           {/* Only once it's on Gumroad (and so in the registry) */}
           {href && REGISTRY_BY_HREF[href] ? <Install t={t} name={REGISTRY_BY_HREF[href]} paid={!!price} /> : null}
+          {href && REGISTRY_BY_HREF[href] ? <a href={`/components/${REGISTRY_BY_HREF[href]}`} className="mt-3 inline-block text-[12.5px] font-medium text-ink underline-offset-4 hover:underline">{t.fullPage} ›</a> : null}
 
           <ul className="mt-5 space-y-1 text-fg-muted">
             {includes.map((i) => (
