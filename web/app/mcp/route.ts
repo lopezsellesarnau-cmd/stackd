@@ -60,12 +60,20 @@ function listText() {
   return `${rows.length} StackD components (React + Tailwind):\n\n${rows.join('\n')}\n\nGet one with get_component { "name": "<name>" }.`
 }
 
-// The files of an item and, for the ones built on the Bot, the Bot too (its own free item)
-function files(entry: RegistryEntry) {
+// The files of an item and of every StackD item it's built on (the Bot, the ASCII Bot, Pixel promo, the sounds…),
+// each once: an agent gets everything the component imports in one answer
+function files(entry: RegistryEntry, seen = new Set<string>()): { files: Item['files']; deps: string[] } {
+  seen.add(entry.name)
   const item = entry.item as Item
-  const out = [...item.files]
-  if (item.registryDependencies?.some((d) => d.endsWith('/bot.json'))) out.unshift(...(REGISTRY.bot.item as Item).files)
-  return { files: out, deps: item.dependencies ?? [] }
+  const out: Item['files'] = [], deps = [...(item.dependencies ?? [])]
+  for (const d of item.registryDependencies ?? []) {
+    const name = d.split('/').pop()!.replace(/\.json$/, '')
+    if (!REGISTRY[name] || seen.has(name)) continue
+    const sub = files(REGISTRY[name], seen)
+    out.push(...sub.files); deps.push(...sub.deps)
+  }
+  out.push(...item.files)
+  return { files: out.filter((f, i) => out.findIndex((g) => g.target === f.target) === i), deps: Array.from(new Set(deps)) }
 }
 
 async function getText(name: string, keys: string[]) {

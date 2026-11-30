@@ -10,6 +10,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'bot': { id: 'bot', cat: 'characters' },
   'live-dashboard': { id: 'dash', cat: 'templates', wide: true },
   'pixel-promo': { id: 'promo', cat: 'text' },
+  'bot-paywall': { id: 'paywall', cat: 'templates', wide: true },
   'heat-word': { id: 'heat', cat: 'text' },
   'iron-filings': { id: 'filings', cat: 'text' },
   'dotted-globe': { id: 'globe', cat: 'widgets' },
