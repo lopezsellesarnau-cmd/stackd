@@ -132,6 +132,10 @@ const listeners = new Set<(on: boolean) => void>()
 
 const out = () => {
   if (!ctx) {
+    // Interface sounds follow the iPhone's silent switch and mix with the user's music ("ambient", Safari 16.4+).
+    // Without this, Safari can play Web Audio even in silent mode.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'ambient'
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
     ctx = new AC()
     // a gentle limiter, so stacked sounds never clip

@@ -4419,22 +4419,27 @@ const DASH_W = 1280, DASH_H = 800 // the pop-up: desktop layout
 const DASH_SQ = 960 // a square, where it lays itself out with the sidebar folded
 const DASH_WIDE = { w: 1280, h: 628 } // the tile: two columns wide, the desktop layout
 function DashFit({ theme }: { theme: 'light' | 'dark' }) {
-  // the dashboard keeps its desktop width and takes the stage's height, so it fills the stage edge to edge
+  // Wide stage: the desktop layout, scaled to the stage's width and filling its height.
+  // Narrow stage (a phone): the dashboard's own phone layout at real size, one column as tall as its content
+  // (scaling the desktop one down made a tiny dashboard with an endless empty bottom).
   const el = useRef<HTMLDivElement>(null)
-  const [box, setBox] = useState({ k: 0, h: DASH_H })
+  const [box, setBox] = useState({ w: 0, k: 0, h: DASH_H })
   useEffect(() => {
     const d = el.current
     if (!d) return
     const ro = new ResizeObserver(([e]) => {
-      const k = Math.min(1, e.contentRect.width / DASH_W)
-      setBox({ k, h: Math.max(560, Math.round(e.contentRect.height / k)) })
+      const w = e.contentRect.width, k = Math.min(1, w / DASH_W)
+      setBox({ w, k, h: Math.max(560, Math.round(e.contentRect.height / k)) })
     })
     ro.observe(d)
     return () => ro.disconnect()
   }, [])
+  const narrow = box.w > 0 && box.w < 720
   return (
-    <div ref={el} className="h-full min-h-[360px] w-full overflow-hidden">
-      {box.k ? (
+    <div ref={el} className={`w-full ${narrow ? 'pt-12' : 'h-full min-h-[360px] overflow-hidden'}`}>
+      {narrow ? (
+        <LiveDashboard key={`${theme}-narrow`} theme={theme} />
+      ) : box.k ? (
         <div className="origin-top-left" style={{ width: DASH_W, height: box.h, transform: `scale(${box.k})` }}>
           <LiveDashboard key={`${theme}-${box.h}`} theme={theme} height={box.h} />
         </div>
@@ -4458,11 +4463,13 @@ function DashTile({ t }: { t: T }) {
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setLive(true) }} onPointerLeave={() => setLive(false)}>
         <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Live dashboard`} className="absolute inset-0 z-[5] cursor-pointer" />
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        {/* the picture and the live dashboard sit in the same place at the same scale (top-left, k), so pointing
+            at the tile swaps one for the other without anything moving */}
+        <div className="pointer-events-none absolute inset-[10px] overflow-hidden rounded-[12px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/dash/${theme}${wide ? '-wide' : ''}.webp`} alt="" width={frame.w} height={frame.h} className="absolute inset-[10px] h-[calc(100%-20px)] w-[calc(100%-20px)] rounded-[12px] object-cover object-top" />
+          <img src={`/dash/${theme}${wide ? '-wide' : ''}.webp`} alt="" width={frame.w} height={frame.h} className="absolute left-0 top-0 block h-auto w-full" />
           {live && !open ? (
-            <div className="relative shrink-0" style={{ width: frame.w, height: frame.h, transform: `scale(${k})` }}>
+            <div className="absolute left-0 top-0 origin-top-left" style={{ width: frame.w, height: frame.h, transform: `scale(${k})` }}>
               <LiveDashboard key={`${theme}-${frame.w}`} theme={theme} height={frame.h} />
             </div>
           ) : null}
