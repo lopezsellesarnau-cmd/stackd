@@ -62,6 +62,7 @@ const PRODUCT_IDS = {
   'pixel-promo': 'OdZscCOCl16YNry7L2gibw==',
   'stackd-sounds-free': 'LpSDpQTxBn2P0pPzjsF3pA==',
   'stackd-sounds': 'xNQQwODvhtNt7ERmF3wt4Q==',
+  'bot-paywall': 'msCxGLa-UN-KdNX5aY0YCg==',
 }
 
 // Release folders named differently from the registry (kit/release/stackd-<folder>)
