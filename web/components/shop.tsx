@@ -4253,7 +4253,8 @@ function ScaleToWidth({ w, maxH, h: knownH, children }: { w: number; maxH?: numb
   }, [w, maxH, knownH])
   return (
     <div ref={box} className="flex w-full justify-center" style={{ height: size.h || undefined }}>
-      <div ref={inner} className="shrink-0 origin-top" style={{ width: w, transform: `scale(${size.k})`, visibility: size.k ? 'visible' : 'hidden' }}>{children}</div>
+      {/* self-start: as a flex item it would stretch to the box's height, and measuring that fed the box its own height back (it shrank in a loop) */}
+      <div ref={inner} className="shrink-0 self-start origin-top" style={{ width: w, transform: `scale(${size.k})`, visibility: size.k ? 'visible' : 'hidden' }}>{children}</div>
     </div>
   )
 }
