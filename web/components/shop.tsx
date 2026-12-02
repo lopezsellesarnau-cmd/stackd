@@ -58,6 +58,7 @@ import { DottedGlobe, GLOBE_ARCS } from './kit/dotted-globe'
 import { BotChat } from './kit/bot-chat'
 import { JellyFolder } from './kit/jelly-folder'
 import { LiveDashboard } from './kit/live-dashboard'
+import { HexDashboard } from './kit/hex-dashboard'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
 import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
@@ -203,6 +204,8 @@ const COPY = {
     heroIncludes: ['Figma file with the three arts', 'React + Tailwind code, no other libraries', 'Your texts, links and colours', 'Mouse, touch and keyboard'],
     artLabel: 'Art',
     hexAbout: 'A dashboard card with a honeycomb heatmap: the hotter the data, the warmer the colour. It bounces in from the centre. Point at a hexagon and it wobbles up while its neighbours give way; point at a stat in the legend and only its hexagons stay lit. Switch the range and the honeycomb squishes and recolours. More analysis opens the rows with the detail.',
+    hexdashAbout: 'A store\'s performance in ink and paper. A live funnel where shoppers flow through as little dots and the ones who leave fall away at each step; a hexagon radar of six metrics, this week over last, that you rearrange by dragging a metric onto a corner; traffic sources as lines of dots, sales by hour, and revenue by plan as pill bars. It lays itself out for its own width, from phone to desktop.',
+    hexdashIncludes: ['Figma file, light and dark, desktop and phone', 'React + Tailwind code, one file plus the sidebar and the Bot', 'Live funnel, drag-to-swap radar, three charts', 'Lays itself out from phone to desktop'],
     hexIncludes: ['Figma file with every state', 'React + Tailwind code, no other libraries', 'Your data: any number of hexagons and ranges', 'Mouse, touch and keyboard'],
     genAbout: "An empty frame with one pill in it. Press Generate and, while your model works, a soft haze drifts and the count crawls, with the Bot scanning the frame from the pill. When the picture arrives it forms the way a generated image does: a few soft masses under a liquid surface, then the forms find their edges, then the fine grain lands as ink dots and melts into the photo. The count climbs unevenly, like real work, and holds 100 for a beat. If it fails, the haze dries into ink dots, the Bot looks down and the pill says so, with Try again.",
     genIncludes: ['Figma file with every state', 'React + Tailwind code and the StackD Bot', 'Plugs into any model: resolve with the picture or throw', 'Light and dark, respects reduced motion'],
@@ -399,6 +402,8 @@ const COPY = {
     heroIncludes: ['Archivo de Figma con las tres artes', 'Código React + Tailwind, sin otras librerías', 'Tus textos, enlaces y colores', 'Ratón, táctil y teclado'],
     artLabel: 'Arte',
     hexAbout: 'Una tarjeta de panel con un panal de hexágonos: cuanto más caliente el dato, más cálido el color. Aparece con rebote desde el centro. Señala un hexágono y sube con un bamboleo mientras los vecinos ceden; señala un dato de la leyenda y solo sus hexágonos quedan encendidos. Cambia el rango y el panal se aplasta y cambia de color. More analysis abre las filas con el detalle.',
+    hexdashAbout: 'El rendimiento de una tienda en tinta y papel. Un embudo en directo por el que los clientes pasan como puntitos y los que se van caen en cada paso; un radar hexagonal de seis métricas, esta semana sobre la anterior, que reordenas arrastrando una métrica a una esquina; fuentes de tráfico como líneas de puntos, ventas por hora e ingresos por plan en barras píldora. Se ordena según su propio ancho, del móvil al escritorio.',
+    hexdashIncludes: ['Archivo de Figma, claro y oscuro, escritorio y móvil', 'Código React + Tailwind, un archivo más el sidebar y el Bot', 'Embudo en directo, radar que se reordena, tres gráficas', 'Se ordena solo del móvil al escritorio'],
     hexIncludes: ['Archivo de Figma con cada estado', 'Código React + Tailwind, sin otras librerías', 'Tus datos: cualquier número de hexágonos y rangos', 'Ratón, táctil y teclado'],
     genAbout: 'Un marco vacío con una píldora. Pulsa Generate y, mientras tu modelo trabaja, una neblina se mueve y el contador avanza, con el Bot escaneando el marco desde la píldora. Cuando llega la imagen se forma como una imagen generada: primero unas masas suaves bajo una superficie líquida, luego las formas encuentran sus bordes y al final el grano cae en puntos de tinta y se funde en la foto. El contador sube a trompicones, como un trabajo de verdad, y se queda un momento en 100. Si falla, la neblina se seca en puntos de tinta, el Bot mira abajo y la píldora lo dice, con Reintentar.',
     genIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind y el Bot de StackD', 'Se conecta a cualquier modelo: resuelve con la imagen o lanza un error', 'Claro y oscuro, respeta el movimiento reducido'],
@@ -471,12 +476,13 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'bot', cat: 'characters' },
   { id: 'dash', cat: 'templates' },
+  { id: 'hexdash', cat: 'templates' },
   { id: 'paywall', cat: 'templates' },
   { id: 'promo', cat: 'text' },
   { id: 'heat', cat: 'text' },
@@ -591,6 +597,7 @@ const GUMROAD: Record<Id, string> = {
   globe: 'https://arnolop.gumroad.com/l/dotted_globe?wanted=true',
   chat: 'https://arnolop.gumroad.com/l/bot_chat?wanted=true',
   dash: 'https://arnolop.gumroad.com/l/live_dashboard?wanted=true',
+  hexdash: 'https://arnolop.gumroad.com/l/hex_dashboard?wanted=true',
   promo: 'https://arnolop.gumroad.com/l/pixel_promo?wanted=true',
   paywall: 'https://arnolop.gumroad.com/l/bot_paywall?wanted=true',
   folder: 'https://arnolop.gumroad.com/l/jelly_folder?wanted=true',
@@ -608,6 +615,7 @@ const tile = 'relative h-full min-h-[inherit] overflow-hidden rounded-[18px]'
 const SIZE: Partial<Record<Id, { cols?: number; rows?: number }>> = {
   flow: { cols: 2, rows: 4 }, // the canvas wants room for its nodes
   dash: { cols: 2, rows: 4 }, // the desktop layout
+  hexdash: { cols: 2, rows: 4 },
   paywall: { cols: 2, rows: 5 }, // its two halves
   records: { cols: 2, rows: 4 }, // a long tray
   hex: { rows: 5 }, // the chart breathes above and below
@@ -663,6 +671,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   globe: 'dotted-globe',
   chat: 'bot-chat',
   dash: 'live-dashboard',
+  hexdash: 'hex-dashboard',
   folder: 'jelly-folder',
   filings: 'iron-filings',
   records: 'record-flow',
@@ -689,6 +698,7 @@ const FIND: Record<Id, [string, string]> = {
   side: ['Jelly sidebar', 'sidebar side menu navigation nav drawer rail collapse app dashboard saas menu lateral navegacion barra panel'],
   flow: ['Workflow canvas', 'workflow automation canvas nodes flow pipeline graph editor zap n8n run wires automatizacion lienzo nodos flujo cables editor'],
   hero: ['Hero card', 'hero mobile landing header section halo ring gradient pixel glass reeded menu nav card portada movil cabecera seccion anillo degradado pixel cristal menu tarjeta'],
+  hexdash: ['Hex dashboard', 'hex dashboard template admin saas store ecommerce analytics funnel radar hexagon spider chart conversion traffic sources sales by hour revenue plans plantilla panel tienda embudo radar hexagono conversion trafico ventas ingresos'],
   hex: ['Hex performance', 'hex hexagon honeycomb heatmap performance dashboard analytics chart email stats metrics card hexagono panal mapa calor rendimiento panel analitica grafico metricas tarjeta'],
   gen: ['Generate', 'generate ai image picture generation loading halftone model genera imagen ia foto carga'],
   radial: ['Radial menu', 'radial menu round circle navigation actions wheel pie nav menu redondo circular navegacion acciones'],
@@ -898,7 +908,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -4551,7 +4561,14 @@ function TileOpen({ t, dark, onOpen }: { t: T; dark: boolean; onOpen: () => void
 const DASH_W = 1280, DASH_H = 800 // the pop-up: desktop layout
 const DASH_SQ = 960 // a square, where it lays itself out with the sidebar folded
 const DASH_WIDE = { w: 1280, h: 628 } // the tile: two columns wide, the desktop layout
-function DashFit({ theme }: { theme: 'light' | 'dark' }) {
+// the two dashboard templates share the tile and the pop-up
+const DASHES = {
+  dash: { C: LiveDashboard, name: 'Live dashboard', img: 'dash', usage: (dark: boolean) => `<LiveDashboard${dark ? ' theme="dark"' : ''} name="Ada" height={820} />` },
+  hexdash: { C: HexDashboard, name: 'Hex dashboard', img: 'hexdash', usage: (dark: boolean) => `<HexDashboard${dark ? ' theme="dark"' : ''} name="Ada" />` },
+}
+type DashKind = keyof typeof DASHES
+function DashFit({ theme, kind = 'dash' }: { theme: 'light' | 'dark'; kind?: DashKind }) {
+  const LiveDashboard = DASHES[kind].C
   // Wide stage: the desktop layout, scaled to the stage's width and filling its height.
   // Narrow stage (a phone): the dashboard's own phone layout at real size, one column as tall as its content
   // (scaling the desktop one down made a tiny dashboard with an endless empty bottom).
@@ -4581,7 +4598,8 @@ function DashFit({ theme }: { theme: 'light' | 'dark' }) {
   )
 }
 
-function DashTile({ t }: { t: T }) {
+function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
+  const { C: LiveDashboard, name, img, usage } = DASHES[kind]
   const [open, setOpen] = useState(false)
   const [dark, setDark] = useState(false)
   // a whole live dashboard in a small tile was the heaviest thing on the page: it's a picture until you point at it
@@ -4595,12 +4613,12 @@ function DashTile({ t }: { t: T }) {
   return (
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setLive(true) }} onPointerLeave={() => setLive(false)}>
-        <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Live dashboard`} className="absolute inset-0 z-[5] cursor-pointer" />
+        <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} ${name}`} className="absolute inset-0 z-[5] cursor-pointer" />
         {/* the picture and the live dashboard sit in the same place at the same scale (top-left, k), so pointing
             at the tile swaps one for the other without anything moving */}
         <div className="pointer-events-none absolute inset-[10px] overflow-hidden rounded-[12px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/dash/${theme}${wide ? '-wide' : ''}.webp`} alt="" width={frame.w} height={frame.h} className="absolute left-0 top-0 block h-auto w-full" />
+          <img src={`/${img}/${theme}${wide ? '-wide' : ''}.webp`} alt="" width={frame.w} height={frame.h} className="absolute left-0 top-0 block h-auto w-full" />
           {live && !open ? (
             <div className="absolute left-0 top-0 origin-top-left" style={{ width: frame.w, height: frame.h, transform: `scale(${k})` }}>
               <LiveDashboard key={`${theme}-${frame.w}`} theme={theme} height={frame.h} />
@@ -4614,15 +4632,15 @@ function DashTile({ t }: { t: T }) {
           t={t}
           dark={dark}
           cat={t.cats.templates}
-          name="Live dashboard"
+          name={name}
           wide
-          about={t.dashAbout}
-          includes={t.dashIncludes}
-          usage={`<LiveDashboard${dark ? ' theme="dark"' : ''} name="Ada" height={820} />`}
-          href={GUMROAD.dash}
-          price={PRICE.dash}
+          about={kind === 'dash' ? t.dashAbout : t.hexdashAbout}
+          includes={kind === 'dash' ? t.dashIncludes : t.hexdashIncludes}
+          usage={usage(dark)}
+          href={GUMROAD[kind]}
+          price={PRICE[kind]}
           onClose={() => setOpen(false)}
-          stage={<DashFit theme={theme} />}
+          stage={<DashFit theme={theme} kind={kind} />}
           options={
             <Choice label={t.theme}>
               <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>

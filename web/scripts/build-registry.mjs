@@ -116,6 +116,7 @@ const ITEMS = [
   ['bot-chat', 'Bot chat', 'BotChat.tsx', true, 'bot_chat', true, 'A chat where the Bot listens: it watches you type, looks up while it thinks, its mouth moves as the answer streams in and its face takes the mood. Plug in any AI with onSend.'],
   ['jelly-folder', 'Jelly folder', 'JellyFolder.tsx', true, 'jelly_folder', false, 'A soft folder for dashboards: drop files and they fly in along an arc, the flap opens and the folder squashes like a sponge; papers fan out on hover.'],
   ['live-dashboard', 'Live dashboard', 'LiveDashboard.tsx', true, 'live_dashboard', true, 'A whole dashboard that feels alive: rolling stat cards, a streaming chart, the Dotted globe, a live feed, deploys by day and the Jelly sidebar; lays itself out from phone to desktop.'],
+  ['hex-dashboard', 'Hex dashboard', 'HexDashboard.tsx', true, 'hex_dashboard', true, 'A store dashboard in ink: a live funnel shoppers flow through, a hexagon radar you rearrange by drag, traffic sources, sales by hour and revenue by plan; lays itself out from phone to desktop.'],
   ['pixel-promo', 'Pixel promo', 'PixelPromo.tsx', true, 'pixel_promo', false, 'A discount badge made of pixels, each one filled with halftone dots: it builds itself row by row, and a halftone lens follows your cursor.'],
   ['stackd-sounds-free', 'StackD Sounds (free)', 'soundsFree.ts', true, 'stackd_sounds_free', false, 'Five soft interface sounds made with Web Audio, no audio files: tap, tick, pop, toggle on and off. Off until the user turns them on; pitch and volume per use.'],
   ['stackd-sounds', 'StackD Sounds pack', 'sounds.ts', false, 'stackd_sounds', false, 'All 14 StackD interface sounds made with Web Audio (tap, pop, jelly, swoosh, send, paper, success, error, notify and more), plus WAV files. Same API as the free five.'],
@@ -157,6 +158,11 @@ for (const [name, title, f, free, permalink, bot, description] of ITEMS) {
     // its pieces are items of their own: the ASCII Bot (and the Bot), Pixel promo and the free sounds
     item.type = 'registry:block'
     item.registryDependencies.push(...['ascii-bot', 'pixel-promo', 'stackd-sounds-free'].map((n) => `${SITE}/r/${n}.json`))
+  }
+  if (name === 'hex-dashboard') {
+    // the template: the sidebar is an item of its own (the Bot comes in with registryDependencies already)
+    item.type = 'registry:block'
+    item.registryDependencies.push(`${SITE}/r/jelly-sidebar.json`)
   }
   if (name === 'live-dashboard') {
     // the template: its own chart and feed come with it, the other pieces are items of their own
