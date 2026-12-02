@@ -59,6 +59,7 @@ const PRODUCT_IDS = {
   'bot-chat': 'O9nbayQJR4iqVurlneznXA==',
   'jelly-folder': 'J5kNwuxWWpTxnYRCNgi8Qw==',
   'live-dashboard': 'GtnVdlK-lKZjxYGBb4ZVCA==',
+  'hex-dashboard': 'bKUcNnP0MAMH8QZGzD014g==',
   'pixel-promo': 'OdZscCOCl16YNry7L2gibw==',
   'stackd-sounds-free': 'LpSDpQTxBn2P0pPzjsF3pA==',
   'stackd-sounds': 'xNQQwODvhtNt7ERmF3wt4Q==',
