@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: 'motion-design-ui-components',
+    title: 'Motion design for UI components: the rules I use',
+    description: 'Most interfaces either don\'t move or move everything. The motion rules behind StackD: move when something happens, springs, squash and stretch, start where the user is, let motion explain the data, keep it cheap, respect reduce motion.',
+    date: '2026-12-02',
+  },
+  {
     slug: 'stop-ai-slop-design',
     title: 'How to stop AI slop design in your app',
     description: 'Apps built with AI agents all start to look the same: purple gradients, glass cards, emoji icons. Why it happens, and how to give your agent a real style and real components so the UI looks like yours.',
