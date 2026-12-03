@@ -61,6 +61,7 @@ import { LiveDashboard } from './kit/live-dashboard'
 import { HexDashboard } from './kit/hex-dashboard'
 import { ChromeWord, type ChromeShape, type ChromeMaterial } from './kit/chrome-word'
 import { BotCookies } from './kit/bot-cookies'
+import { BotAvatar } from './kit/bot-avatar'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
 import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
@@ -149,6 +150,8 @@ const COPY = {
     heatAbout: 'A word in solid ink with liquid edges. Bring the cursor and heat pools under it: the strokes swell, run into each other and glow from the rim to an ink core. Leave and it cools back. Press it for the next shape: your word, the Bot (it watches you and blinks) or a field of dots.',
     chromeAbout: 'A shape in flat, dull grey, until the cursor comes. Around it the shape is painted in hard bands from the rim of every stroke to its core: polished chrome, or a colour map like a heat camera. Right under the pointer the cores open into rings and the strokes thin, like something melting. Press it for the next shape: the Bot (it watches you and blinks), your word, an asterisk, a flower or waves.',
     cookiesAbout: 'A cookie banner where the Bot holds the cookie, and the cookie is the consent: every kind you allow adds its chocolate chips, every one you turn off takes them away. Accept all and the Bot eats it, bite by bite. Only the necessary ones and it keeps a plain biscuit and nods. Customize opens a jelly switch for each kind. It remembers the choice and tells your code.',
+    avatarAbout: 'A profile picture uploader. Empty, it\'s the Bot in a dashed circle, watching your cursor; drag a photo over it and the circle swells and the Bot\'s eyes widen. Drop it and it lands with a jelly squash. Drag to move it, scroll or pinch to zoom, with the rest of the photo faded around the circle so you see what\'s cut. Save gives your code the cropped image.',
+    avatarIncludes: ['React + Tailwind code, needs the Bot', 'Drag and drop, crop, zoom, pinch', 'Gives you a square JPEG, WebP or PNG', 'Mouse, touch and keyboard'],
     cookiesIncludes: ['Figma file, at rest and customize, light and dark', 'React + Tailwind code, the Bot included', 'Remembers the choice (localStorage) and calls onChoice', 'Your words and your own categories', 'Real switches for screen readers, light and dark'],
     chromeIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Chrome and four colour maps in hard bands', 'The Bot, any word and three more shapes', 'Respects reduced motion'],
     heatIncludes: ['Figma file with every state', 'React + Tailwind code, one canvas, no other libraries', 'Any word, the Bot or dots', 'Three palettes or your own colours'],
@@ -351,6 +354,8 @@ const COPY = {
     heatAbout: 'Una palabra en tinta sólida con bordes líquidos. Acerca el cursor y el calor se acumula debajo: los trazos se hinchan, se funden y brillan del borde a un núcleo de tinta. Al salir se enfría. Púlsala para cambiar de forma: tu palabra, el Bot (te mira y parpadea) o un campo de puntos.',
     chromeAbout: 'Una forma en gris plano y apagado, hasta que llega el cursor. A su alrededor se pinta en bandas duras del borde de cada trazo a su núcleo: cromo pulido, o un mapa de color como una cámara térmica. Justo bajo el puntero los núcleos se abren en anillos y los trazos se adelgazan, como algo que se derrite. Púlsala para cambiar de forma: el Bot (te mira y parpadea), tu palabra, un asterisco, una flor u ondas.',
     cookiesAbout: 'Un banner de cookies donde el Bot sostiene la galleta, y la galleta es el consentimiento: cada tipo que permites añade sus pepitas de chocolate, cada uno que apagas se las quita. Acepta todo y el Bot se la come, mordisco a mordisco. Solo las necesarias y se queda una galleta sencilla y asiente. Personalizar abre un interruptor de gelatina para cada tipo. Recuerda la elección y se la cuenta a tu código.',
+    avatarAbout: 'Para subir la foto de perfil. Vacío, es el Bot en un círculo discontinuo que mira tu cursor; arrastra una foto encima y el círculo se hincha y al Bot se le abren los ojos. Suéltala y cae con un rebote de gelatina. Arrastra para moverla, rueda o pellizca para hacer zoom, con el resto de la foto difuminado alrededor para ver qué se recorta. Al guardar, tu código recibe la imagen recortada.',
+    avatarIncludes: ['Código en React + Tailwind, necesita el Bot', 'Arrastrar y soltar, recortar, zoom, pellizco', 'Te da una imagen cuadrada en JPEG, WebP o PNG', 'Ratón, táctil y teclado'],
     cookiesIncludes: ['Archivo de Figma, en reposo y personalizar, claro y oscuro', 'Código en React + Tailwind, con el Bot incluido', 'Recuerda la elección (localStorage) y llama a onChoice', 'Tus textos y tus propias categorías', 'Interruptores reales para lectores de pantalla, claro y oscuro'],
     chromeIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Cromo y cuatro mapas de color en bandas duras', 'El Bot, cualquier palabra y tres formas más', 'Respeta el movimiento reducido'],
     heatIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, un canvas, sin otras librerías', 'Cualquier palabra, el Bot o puntos', 'Tres paletas o tus propios colores'],
@@ -486,7 +491,7 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
@@ -496,6 +501,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'promo', cat: 'text' },
   { id: 'chrome', cat: 'text' },
   { id: 'cookies', cat: 'notifications' },
+  { id: 'avatar', cat: 'inputs' },
   { id: 'globe', cat: 'widgets' },
   { id: 'folder', cat: 'widgets' },
   { id: 'heat', cat: 'text' },
@@ -601,6 +607,7 @@ const GUMROAD: Record<Id, string> = {
   chrome: 'https://arnolop.gumroad.com/l/chrome_word?wanted=true',
   cookies: 'https://arnolop.gumroad.com/l/bot_cookies?wanted=true',
   // Not on Gumroad yet: the button says Coming soon
+  avatar: '',
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
   gen: 'https://arnolop.gumroad.com/l/generate?wanted=true',
   hex: 'https://arnolop.gumroad.com/l/hex_performance?wanted=true',
@@ -671,6 +678,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   promo: 'pixel-promo',
   chrome: 'chrome-word',
   cookies: 'bot-cookies',
+  avatar: 'bot-avatar',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, FREE_SOUNDS.includes(n) ? 'stackd-sounds-free' : 'stackd-sounds'])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
@@ -703,6 +711,7 @@ const FIND: Record<Id, [string, string]> = {
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
   paywall: ['Bot paywall', 'paywall pricing plans subscription checkout upgrade pro monthly yearly billing cards saas precios planes suscripcion pago mensual anual'],
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
+  avatar: ['Bot avatar', 'avatar profile picture photo upload crop cropper zoom drag drop image user account bot foto de perfil subir recortar imagen usuario'],
   cookies: ['Bot cookies', 'cookie banner consent gdpr privacy cookies popup bot accept reject preferences toggles banner galletas consentimiento privacidad aviso de cookies rgpd'],
   chrome: ['Chrome word', 'chrome metal liquid melt text word bot hexagon cursor hover hero headline heat map neon cromo metal liquido derretir texto palabra titular'],
   heat: ['Heat word', 'heat text word glow hover cursor hero headline title thermal texto palabra calor titular'],
@@ -926,7 +935,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -2949,6 +2958,45 @@ function ToastTile({ t }: { t: T }) {
               <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}>
                 <span className="px-1">{t.darkT}</span>
               </Pick>
+            </Choice>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Bot avatar: the uploader in the tile, live (drop a photo on it)
+function AvatarTile({ t }: { t: T }) {
+  const [open, setOpen] = useState(false)
+  const [dark, setDark] = useState(false)
+  const uploader = (key: string, size: number) => <BotAvatar key={key} size={size} theme={dark ? 'dark' : 'light'} />
+  return (
+    <>
+      <article className={`group ${tile} transition-colors duration-300 ${dark ? 'bg-ink' : 'bg-paper'}`}>
+        <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Bot avatar`} className="absolute inset-0 cursor-pointer" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="pointer-events-auto">{open ? null : uploader(`tile-${dark}`, 150)}</div>
+        </div>
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          cat={t.cats.inputs}
+          name="Bot avatar"
+          about={t.avatarAbout}
+          includes={t.avatarIncludes}
+          usage={`<BotAvatar${dark ? ' theme="dark"' : ''} onChange={(img) => upload(img?.blob)} />`}
+          href={GUMROAD.avatar}
+          price={PRICE.avatar}
+          onClose={() => setOpen(false)}
+          stage={<div className={`flex w-full items-center justify-center rounded-[24px] p-6 ${dark ? 'bg-ink' : 'bg-paper'}`}>{uploader(`pop-${dark}`, 180)}</div>}
+          options={
+            <Choice label={t.theme}>
+              <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+              <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
             </Choice>
           }
         />

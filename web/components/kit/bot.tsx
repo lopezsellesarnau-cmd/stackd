@@ -64,6 +64,8 @@ type Props = {
   turn?: number
   /** Only watch the cursor inside the nearest ancestor matching this selector (a card, say). Unset: the whole page. */
   within?: string
+  /** Make the eyes bigger (or smaller): 1 is the normal size, 1.3 is a third bigger. */
+  eyeScale?: number
   /** Click or tap it: it squashes, bounces back and smiles for a moment. Default true. */
   poke?: boolean
   /** Called when it's clicked or tapped. */
@@ -91,6 +93,7 @@ export function Bot({
   within,
   poke = true,
   onPoke,
+  eyeScale = 1,
   className = '',
 }: Props) {
   const ball = useRef<SVGSVGElement>(null)
@@ -106,8 +109,8 @@ export function Bot({
   // Where the face should point; the loop springs towards it
   const aim = useRef({ x: 0, y: 0, m: 0, o: 0 })
   const kick = useRef<() => void>(() => {})
-  const props = useRef({ follow, look, happy, mood, shape, eyeStyle, turn })
-  props.current = { follow, look, happy, mood, shape, eyeStyle, turn }
+  const props = useRef({ follow, look, happy, mood, shape, eyeStyle, turn, eyeScale })
+  props.current = { follow, look, happy, mood, shape, eyeStyle, turn, eyeScale }
 
   // A fixed look, a new shape or new eyes: redraw
   useEffect(() => {
@@ -135,14 +138,16 @@ export function Bot({
         const s = still || k >= 1 ? 0 : 0.2 * Math.exp(-3.5 * k) * Math.sin(k * Math.PI * 3.2)
         sq.setAttribute('transform', s ? `translate(50 98) scale(${(1 + s).toFixed(4)} ${(1 - s).toFixed(4)}) translate(-50 -98)` : '')
       }
-      const eye = EYES[props.current.eyeStyle]
+      const es = props.current.eyeScale
+      const e0 = EYES[props.current.eyeStyle]
+      const eye = { w: e0.w * es, h: e0.h * es, r: e0.r * es }
       const since = now - blinkAt
       const lid = since < 160 ? 1 - 0.9 * Math.sin((since / 160) * Math.PI) : 1
       const spin = props.current.turn
       const yaw = spin === undefined ? Math.asin(clamp(t.x, -0.92, 0.92)) : (spin * Math.PI) / 180
       const pitch = -Math.asin(clamp(t.y, -0.92, 0.92))
       const tilt = 60 * t.x * t.y // a diagonal look leans the pair
-      const g = SPACING / body.rx
+      const g = (SPACING * (1 + (es - 1) * 0.6)) / body.rx
       ;[-g, g].forEach((x0, i) => {
         const el = eyes.current[i]
         const grp = groups.current[i]
@@ -159,7 +164,7 @@ export function Bot({
         let w = eye.w * k * (0.7 + 0.3 * near)
         let h = Math.max(0.8, eye.h * k * lid)
         if (props.current.happy || now - pokedAt.current < POKE_SMILE) {
-          w = Math.max(w, 17 * k) * 1.1
+          w = Math.max(w, 17 * es * k) * 1.1
           h = 5
         }
         el.setAttribute('x', (-w / 2).toFixed(2))
