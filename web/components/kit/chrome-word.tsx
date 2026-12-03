@@ -45,7 +45,7 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const calm = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** One box blur pass along lines: `len` long, `step` apart inside a line, `next` between lines */
-function box(src: Float32Array, dst: Float32Array, lines: number, len: number, rad: number, next: number, step: number) {
+export function box(src: Float32Array, dst: Float32Array, lines: number, len: number, rad: number, next: number, step: number) {
   // Called as (w lines of h) or (h lines of w): a line starts at l * next, its pixels are `step` apart
   const k = 1 / (rad * 2 + 1)
   for (let l = 0; l < lines; l++) {
@@ -90,7 +90,8 @@ export const PALETTES: Record<ChromeMaterial, Stops> = {
   ],
 }
 const FLOOR = 34
-function table(stops: Stops, hard: boolean) {
+/** The 256-colour table for a paint (shared with the sound Bots) */
+export function table(stops: Stops, hard: boolean) {
   const t = new Uint8ClampedArray(256 * 4)
   for (let i = 0; i < 256; i++) {
     if (i < FLOOR) continue // nothing: the card shows through

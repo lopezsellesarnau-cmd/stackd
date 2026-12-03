@@ -1,42 +1,46 @@
 'use client'
 
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { SHAPES, type BotShape } from './bot'
 import { sounds, type SoundName } from './sounds'
+import { PALETTES, table, box, type ChromeMaterial } from './chrome-word'
 
 /**
- * Sound orb · StackD Kit
- * A sound as a little Bot: one of the Bot's bodies, filled with a soft mesh of colour (four patches that melt into each
- * other, each sound in its own colours), with its eyes. Press it to hear it: it squashes and springs like jelly as much
- * as the sound is loud at that moment (its real loudness, measured from the sound itself), the colours drift a little,
- * and it settles. Point at it and a soft light follows your cursor. At rest it's still, so a page full of them costs
- * nothing.
+ * A sound as a little Bot: one of the Bot's bodies, painted like the Chrome word, in hard bands from its rim to its
+ * core (chrome, or a colour map), with two long eyes that follow the cursor around the page. Point at it and the
+ * paint melts into rings under the pointer. Press it to hear it: the rings open from the middle as loud as the sound
+ * is, and the body squashes and springs like jelly.
  *
- * SVG. React + Tailwind, needs the Bot (for its shapes) and sounds.ts. Respects reduced motion.
+ * A canvas for the body (drawn again only while something moves) and an SVG for the eyes.
+ * React + Tailwind, needs the Bot (for its shapes), ChromeWord (for the paints) and sounds.ts. Respects reduced motion.
  */
 
-type Mesh = { shape: BotShape; base: string; blobs: [string, string, string, string] }
+type Look = { shape: BotShape; paint: ChromeMaterial }
 
-// each sound's body and colours: a light base, and four patches (deep, bright, and two that lean to a neighbour hue)
-export const SOUND_LOOK: Record<SoundName, Mesh> = {
-  tap: { shape: 'circle', base: '#EEE8FF', blobs: ['#6D4DF2', '#C084FC', '#60A5FA', '#F0ABFC'] },
-  tick: { shape: 'triangle', base: '#E6FBF4', blobs: ['#0D9488', '#5EEAD4', '#34D399', '#A7F3D0'] },
-  type: { shape: 'squircle', base: '#FBF3DF', blobs: ['#B45309', '#F59E0B', '#FCD34D', '#D6A85C'] },
-  pop: { shape: 'cloud', base: '#FFE7F1', blobs: ['#DB2777', '#F472B6', '#FB7185', '#F9A8D4'] },
-  toggleOn: { shape: 'pill', base: '#F0F9E1', blobs: ['#4D7C0F', '#84CC16', '#22C55E', '#BEF264'] },
-  toggleOff: { shape: 'pill', base: '#EEF1F5', blobs: ['#475569', '#94A3B8', '#64748B', '#CBD5E1'] },
-  jelly: { shape: 'drop', base: '#FCE8FD', blobs: ['#A21CAF', '#E879F9', '#8B5CF6', '#F0ABFC'] },
-  swoosh: { shape: 'arch', base: '#E6F3FF', blobs: ['#1D4ED8', '#38BDF8', '#0891B2', '#93C5FD'] },
-  send: { shape: 'hexagon', base: '#FFF2DC', blobs: ['#EA580C', '#FB923C', '#F59E0B', '#FDBA74'] },
-  thud: { shape: 'squircle', base: '#F6DEE1', blobs: ['#7F1D1D', '#BE123C', '#9F1239', '#FDA4AF'] },
-  paper: { shape: 'arch', base: '#FFFBF2', blobs: ['#A8916A', '#E7D8B8', '#C9AE7E', '#F5EBD7'] },
-  success: { shape: 'clover', base: '#E3F8E9', blobs: ['#15803D', '#4ADE80', '#10B981', '#BBF7D0'] },
-  error: { shape: 'triangle', base: '#FFE7DF', blobs: ['#DC2626', '#F87171', '#EA580C', '#FDBA74'] },
-  notify: { shape: 'hexagon', base: '#FFF6D6', blobs: ['#CA8A04', '#FACC15', '#F97316', '#FDE68A'] },
+// each sound's body and paint
+export const SOUND_LOOK: Record<SoundName, Look> = {
+  tap: { shape: 'circle', paint: 'metal' },
+  tick: { shape: 'triangle', paint: 'sea' },
+  type: { shape: 'squircle', paint: 'fire' },
+  pop: { shape: 'cloud', paint: 'neon' },
+  toggleOn: { shape: 'pill', paint: 'sea' },
+  toggleOff: { shape: 'pill', paint: 'metal' },
+  jelly: { shape: 'drop', paint: 'pop' },
+  swoosh: { shape: 'arch', paint: 'neon' },
+  send: { shape: 'hexagon', paint: 'metal' },
+  thud: { shape: 'squircle', paint: 'fire' },
+  paper: { shape: 'arch', paint: 'metal' },
+  success: { shape: 'clover', paint: 'sea' },
+  error: { shape: 'triangle', paint: 'fire' },
+  notify: { shape: 'hexagon', paint: 'neon' },
 }
 
-// where the four patches sit (in the Bot's 100-unit box) and how far they reach
-const PATCHES = [[20, 32, 52], [74, 22, 48], [56, 86, 58], [92, 66, 44]] as const
+const LUTS = new Map<string, Uint8ClampedArray>()
+const lutFor = (p: ChromeMaterial) => {
+  let t = LUTS.get(p)
+  if (!t) { t = table(PALETTES[p], p !== 'metal'); LUTS.set(p, t) }
+  return t
+}
 
 // how loud each sound is over time (100 steps a second), measured once from the sound itself
 const ENVELOPES = new Map<SoundName, Float32Array>()
@@ -68,63 +72,115 @@ type Props = {
   className?: string
 }
 
+const VB = 108 // the drawing box: the Bot's 100 units and a little room around them
+const EYE_W = 10, EYE_H = 27 // long, upright eyes
+
 export function SoundOrb({ sound, size = 160, playable = true, trigger, silentTrigger = false, onPlay, className = '' }: Props) {
-  const id = useId().replace(/:/g, '')
   const look = SOUND_LOOK[sound]
   const body = SHAPES[look.shape]
-  const root = useRef<SVGSVGElement>(null)
-  const squash = useRef<SVGGElement>(null)
-  const patches = useRef<(SVGCircleElement | null)[]>([])
-  const sheen = useRef<SVGCircleElement>(null)
+  const wrap = useRef<HTMLSpanElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const squash = useRef<HTMLSpanElement>(null)
   const eyes = useRef<(SVGRectElement | null)[]>([])
   const api = useRef<{ play: (withSound?: boolean) => void } | null>(null)
   const played = useRef(onPlay); played.current = onPlay
 
   useEffect(() => {
-    const svg = root.current
-    if (!svg) return
+    const c = canvas.current, el = wrap.current
+    if (!c || !el) return
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const r = Math.min(2, window.devicePixelRatio || 1)
+    const w = Math.round(size * r), h = w
+    c.width = w; c.height = h
+    const k = w / VB
+    // the field: the body, blurred, so the paint has a rim and a core
+    const tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h
+    const g = tmp.getContext('2d', { willReadFrequently: true })!
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h)
+    g.setTransform(k, 0, 0, k, 4 * k, 4 * k)
+    g.fillStyle = '#fff'; g.fill(new Path2D(body.d))
+    const px = g.getImageData(0, 0, w, h).data
+    // two blurs of the body: a small one for a clean outline (mask), a big one for the paint, so the bands run
+    // from the rim all the way to the core across the whole body (normalised: the deepest point is the core)
+    const f = new Float32Array(w * h), mask = new Float32Array(w * h), buf = new Float32Array(w * h)
+    for (let i = 0; i < w * h; i++) f[i] = mask[i] = px[i * 4] / 255
+    const small = Math.max(1, Math.round(w * 0.008)), big = Math.max(3, Math.round(w * 0.07))
+    for (let n = 0; n < 2; n++) { box(mask, buf, w, h, small, 1, w); box(buf, mask, h, w, small, w, 1) }
+    for (let n = 0; n < 3; n++) { box(f, buf, w, h, big, 1, w); box(buf, f, h, w, big, w, 1) }
+    let top = 0
+    for (let i = 0; i < w * h; i++) if (mask[i] > 0.5) top = Math.max(top, f[i])
+    // inside the outline: from the floor at the rim to 1 at the core
+    const lo = 34 / 255
+    for (let i = 0; i < w * h; i++) f[i] = mask[i] > 0.02 ? lo + (1 - lo) * Math.min(1, Math.max(0, f[i] / (top || 1) - 0.08) / 0.92) : 0
+
+    const out = c.getContext('2d')!
+    const img = out.createImageData(w, h)
+    const lut = lutFor(look.paint)
     let env: Float32Array | null = null
     envelope(sound).then((e) => { env = e })
-    const st = { amp: 0, s: 0, v: 0, start: -1, t: 0, raf: 0, last: performance.now() }
-    const foot = body.cy + 40 // it squashes towards its base
+    const st = { amp: 0, s: 0, v: 0, start: -1, raf: 0, last: performance.now(), hx: 0.5, hy: 0.5, hover: 0, want: 0, lx: 0, ly: 0, tlx: 0, tly: 0 }
+    const FLOOR = 34
 
     const paint = () => {
+      const d = img.data
+      const hx = st.hx * w, hy = st.hy * h, Rc = w * 0.42, Rc2 = Rc * Rc
+      const cool = st.hover * 0.6
+      const ring = st.amp * 0.75 // the sound opens rings from the middle
+      const cx = w / 2, cy = h / 2, Rs = w * 0.5, Rs2 = Rs * Rs
+      for (let y = 0, i = 0; y < h; y++) {
+        for (let x = 0; x < w; x++, i++) {
+          let v = f[i]
+          const o = i * 4
+          if (mask[i] < 0.02) { d[o + 3] = 0; continue }
+          if (cool > 0.002) {
+            const q = ((x - hx) * (x - hx) + (y - hy) * (y - hy)) / Rc2
+            if (q < 1) { const rr = Math.sqrt(q); v *= 1 - cool * (rr < 0.45 ? 1 - 0.4 * (rr / 0.45) : 0.6 * (1 - (rr - 0.45) / 0.55)) }
+          }
+          if (ring > 0.002) {
+            const q = ((x - cx) * (x - cx) + (y - cy) * (y - cy)) / Rs2
+            if (q < 1) v *= 1 - ring * (1 - q)
+          }
+          const li = Math.max(0, Math.min(255, Math.round(v * 255))) * 4
+          // the outline stays: pixels the cooling pushed under the floor keep the rim colour
+          const rim = li < FLOOR * 4
+          d[o] = lut[rim ? FLOOR * 4 : li]; d[o + 1] = lut[(rim ? FLOOR * 4 : li) + 1]; d[o + 2] = lut[(rim ? FLOOR * 4 : li) + 2]
+          d[o + 3] = Math.min(255, mask[i] * 2 * 255)
+        }
+      }
+      out.putImageData(img, 0, 0)
       // the body squashes and stretches on a spring (wider and lower as it's struck)
-      squash.current?.setAttribute('transform', `translate(50 ${foot}) scale(${1 + st.s * 0.08} ${1 - st.s * 0.1}) translate(-50 ${-foot})`)
-      // the colour drifts with the sound
-      patches.current.forEach((c, i) => {
-        if (!c) return
-        const [x, y] = PATCHES[i]
-        c.setAttribute('cx', (x + Math.sin(st.t * 3 + i * 1.7) * st.amp * 9).toFixed(2))
-        c.setAttribute('cy', (y + Math.cos(st.t * 2.6 + i * 2.1) * st.amp * 9).toFixed(2))
-      })
-      // the eyes narrow a little on the loudest moments
-      eyes.current.forEach((e) => {
+      if (squash.current) squash.current.style.transform = `scale(${1 + st.s * 0.08}, ${1 - st.s * 0.1})`
+      // the eyes: looking toward the cursor, a little narrower on the loudest moments
+      eyes.current.forEach((e, i) => {
         if (!e) return
-        const h = 14 * (1 - st.amp * 0.45)
-        e.setAttribute('height', h.toFixed(2)); e.setAttribute('y', (body.cy - h / 2).toFixed(2))
+        const eh = EYE_H * (1 - st.amp * 0.4)
+        e.setAttribute('x', (body.cx + (i ? 1 : -1) * 13 - EYE_W / 2 + st.lx * 7).toFixed(2))
+        e.setAttribute('y', (body.cy - eh / 2 + st.ly * 6).toFixed(2))
+        e.setAttribute('height', eh.toFixed(2))
       })
     }
+
     const frame = (now: number) => {
       st.raf = 0
       const dt = Math.min(48, now - st.last) / 1000
       st.last = now
       let target = 0
       if (st.start >= 0 && env) {
-        // the first frame can be stamped a moment before the press: never look before the start
         const i = Math.max(0, Math.floor((now - st.start) / 10))
         if (i < env.length) target = env[i]
         else st.start = -1
       }
       st.amp += (target - st.amp) * Math.min(1, dt * (target > st.amp ? 30 : 7))
-      st.t += dt
-      // the squash: pushed by the sound, a spring brings it back with a wobble
+      st.hover += (st.want - st.hover) * Math.min(1, dt * 8)
+      st.lx += (st.tlx - st.lx) * Math.min(1, dt * 10); st.ly += (st.tly - st.ly) * Math.min(1, dt * 10)
       st.v += ((st.amp - st.s) * 260 - st.v * 13) * dt
       st.s += st.v * dt
       paint()
-      if (st.start >= 0 || st.amp > 0.003 || Math.abs(st.s) > 0.002 || Math.abs(st.v) > 0.01) st.raf = requestAnimationFrame(frame)
+      const moving = st.start >= 0 || st.amp > 0.003 || Math.abs(st.s) > 0.002 || Math.abs(st.v) > 0.01 || Math.abs(st.want - st.hover) > 0.003 || Math.abs(st.tlx - st.lx) > 0.002 || Math.abs(st.tly - st.ly) > 0.002
+      if (moving) st.raf = requestAnimationFrame(frame)
     }
+    const run = () => { if (!st.raf) { st.last = performance.now(); st.raf = requestAnimationFrame(frame) } }
+
     api.current = {
       play: (withSound = true) => {
         if (withSound) sounds.play(sound, { force: true })
@@ -132,21 +188,24 @@ export function SoundOrb({ sound, size = 160, playable = true, trigger, silentTr
         if (still) return
         st.start = performance.now()
         st.v += 2.2 // the press itself gives it a little knock
-        if (!st.raf) { st.last = performance.now(); st.raf = requestAnimationFrame(frame) }
+        run()
       },
     }
-    // a soft light that follows the cursor
+    // the eyes follow the cursor anywhere on the page; the paint melts only while it's over the Bot
     const move = (e: PointerEvent) => {
-      const r = svg.getBoundingClientRect()
-      sheen.current?.setAttribute('cx', (((e.clientX - r.left) / r.width) * 108 - 4).toFixed(1))
-      sheen.current?.setAttribute('cy', (((e.clientY - r.top) / r.height) * 108 - 4).toFixed(1))
-      sheen.current?.setAttribute('opacity', '1')
+      const b = el.getBoundingClientRect()
+      const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height
+      const dx = x - 0.5, dy = y - 0.5, d = Math.hypot(dx, dy) || 1, reach = Math.min(1, d * 1.6)
+      st.tlx = (dx / d) * reach; st.tly = (dy / d) * reach
+      const over = x >= 0 && x <= 1 && y >= 0 && y <= 1
+      st.want = over && !still ? 1 : 0
+      if (over) { st.hx = x; st.hy = y }
+      run()
     }
-    const leave = () => sheen.current?.setAttribute('opacity', '0')
-    svg.addEventListener('pointermove', move)
-    svg.addEventListener('pointerleave', leave)
-    return () => { cancelAnimationFrame(st.raf); svg.removeEventListener('pointermove', move); svg.removeEventListener('pointerleave', leave); api.current = null }
-  }, [sound, body.cy])
+    window.addEventListener('pointermove', move, { passive: true })
+    paint()
+    return () => { cancelAnimationFrame(st.raf); window.removeEventListener('pointermove', move); api.current = null }
+  }, [sound, size, body, look.paint])
 
   // played from outside (a play button)
   const first = useRef(true)
@@ -157,37 +216,17 @@ export function SoundOrb({ sound, size = 160, playable = true, trigger, silentTr
 
   const label = sound.replace(/([A-Z])/g, ' $1').toLowerCase()
   const art = (
-    <svg ref={root} viewBox="-4 -4 108 108" width={size} height={size} role={playable ? undefined : 'img'} aria-label={playable ? undefined : `The ${label} sound`} className="block overflow-visible">
-      <defs>
-        <clipPath id={`${id}-body`}><path d={body.d} /></clipPath>
-        {look.blobs.map((c, i) => (
-          <radialGradient key={i} id={`${id}-p${i}`}>
-            {/* no hard centre: the patch is even in the middle and melts out slowly */}
-            <stop offset="0%" stopColor={c} stopOpacity="0.85" />
-            <stop offset="35%" stopColor={c} stopOpacity="0.7" />
-            <stop offset="70%" stopColor={c} stopOpacity="0.25" />
-            <stop offset="100%" stopColor={c} stopOpacity="0" />
-          </radialGradient>
-        ))}
-        <radialGradient id={`${id}-sheen`}>
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <g ref={squash}>
-        <g clipPath={`url(#${id}-body)`}>
-          <rect x="-5" y="-5" width="110" height="110" fill={look.base} />
-          {PATCHES.map(([x, y, r], i) => (
-            <circle key={i} ref={(el) => { patches.current[i] = el }} cx={x} cy={y} r={r} fill={`url(#${id}-p${i})`} />
+    <span ref={wrap} className="relative block" style={{ width: size, height: size }} role={playable ? undefined : 'img'} aria-label={playable ? undefined : `The ${label} sound`}>
+      {/* squashes toward its base */}
+      <span ref={squash} className="absolute inset-0 block" style={{ transformOrigin: `50% ${((body.cy + 44) / VB) * 100}%` }}>
+        <canvas ref={canvas} aria-hidden className="absolute inset-0 block" style={{ width: size, height: size }} />
+        <svg viewBox={`-4 -4 ${VB} ${VB}`} width={size} height={size} aria-hidden className="absolute inset-0 block overflow-visible">
+          {[-1, 1].map((s, i) => (
+            <rect key={s} ref={(el) => { eyes.current[i] = el }} x={body.cx + s * 13 - EYE_W / 2} y={body.cy - EYE_H / 2} width={EYE_W} height={EYE_H} rx={EYE_W / 2} fill="#FFFFFF" />
           ))}
-          <circle ref={sheen} cx="50" cy="50" r="42" fill={`url(#${id}-sheen)`} opacity="0" style={{ mixBlendMode: 'overlay', transition: 'opacity .3s' }} />
-        </g>
-        {/* the eyes, like the Bot's */}
-        {[-1, 1].map((s, i) => (
-          <rect key={s} ref={(el) => { eyes.current[i] = el }} x={body.cx + s * 13 - 7} y={body.cy - 7} width="14" height="14" rx="7" fill="#FFFFFF" />
-        ))}
-      </g>
-    </svg>
+        </svg>
+      </span>
+    </span>
   )
   return playable ? (
     <button type="button" onClick={() => api.current?.play()} aria-label={`Play the ${label} sound`} className={`block rounded-[40%] outline-none focus-visible:ring-2 focus-visible:ring-[#BE9344] ${className}`} style={{ width: size, height: size }}>
