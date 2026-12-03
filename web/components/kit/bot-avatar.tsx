@@ -21,6 +21,8 @@ type Props = {
   size?: number
   /** A picture to start with (a URL). */
   defaultSrc?: string
+  /** With defaultSrc: open it straight in the cropper (to edit a picture someone already has). */
+  editOnStart?: boolean
   /** Called with the cropped image when Save is pressed, or with null when the picture is removed. */
   onChange?: (result: AvatarResult | null) => void
   /** Size of the image you get, px (square). Default 512. */
@@ -41,7 +43,7 @@ const THEMES = {
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const MAX_ZOOM = 4
 
-export function BotAvatar({ size = 180, defaultSrc, onChange, output = 512, type = 'image/jpeg', maxMB = 10, theme = 'light', className = '' }: Props) {
+export function BotAvatar({ size = 180, defaultSrc, editOnStart = false, onChange, output = 512, type = 'image/jpeg', maxMB = 10, theme = 'light', className = '' }: Props) {
   const c = THEMES[theme]
   const [phase, setPhase] = useState<'empty' | 'crop' | 'done'>(defaultSrc ? 'done' : 'empty')
   const [src, setSrc] = useState<string | null>(null) // the photo being cropped
@@ -90,6 +92,9 @@ export function BotAvatar({ size = 180, defaultSrc, onChange, output = 512, type
     im.onload = () => { img.current = im; setNat({ w: im.naturalWidth, h: im.naturalHeight }); setZoom(1); setOff({ x: 0, y: 0 }); setSrc(done); setPhase('crop') }
     im.src = done
   }
+
+  // edit the starting picture right away
+  useEffect(() => { if (defaultSrc && editOnStart) reopen() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = async () => {
     const im = img.current

@@ -15,6 +15,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'heat-word': { id: 'heat', cat: 'text' },
   'chrome-word': { id: 'chrome', cat: 'text' },
   'bot-cookies': { id: 'cookies', cat: 'notifications' },
+  'bot-avatar': { id: 'avatar', cat: 'inputs' },
   'iron-filings': { id: 'filings', cat: 'text' },
   'dotted-globe': { id: 'globe', cat: 'widgets' },
   'jelly-folder': { id: 'folder', cat: 'widgets' },
