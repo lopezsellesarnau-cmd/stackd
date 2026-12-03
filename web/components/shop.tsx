@@ -491,21 +491,20 @@ type Id = SndId | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'bot', cat: 'characters' },
-  { id: 'dash', cat: 'templates' },
   { id: 'hexdash', cat: 'templates' },
   { id: 'paywall', cat: 'templates' },
   { id: 'promo', cat: 'text' },
-  { id: 'heat', cat: 'text' },
   { id: 'chrome', cat: 'text' },
   { id: 'cookies', cat: 'notifications' },
-  { id: 'filings', cat: 'text' },
   { id: 'globe', cat: 'widgets' },
   { id: 'folder', cat: 'widgets' },
+  { id: 'heat', cat: 'text' },
   { id: 'records', cat: 'media' },
   { id: 'gen', cat: 'ai' },
   { id: 'chat', cat: 'ai' },
   { id: 'hex', cat: 'cards' },
   { id: 'hero', cat: 'cards' },
+  { id: 'filings', cat: 'text' },
   { id: 'flow', cat: 'widgets' },
   { id: 'side', cat: 'navigation' },
   { id: 'wheel', cat: 'inputs' },
@@ -530,6 +529,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'flap', cat: 'text' },
   { id: 'dial', cat: 'inputs' },
   { id: 'glass', cat: 'media' },
+  { id: 'dash', cat: 'templates' },
   { id: 'drop', cat: 'inputs' },
   { id: 'tabs', cat: 'navigation' },
   { id: 'pay', cat: 'buttons' },
@@ -4408,16 +4408,15 @@ function PaywallTile({ t }: { t: T }) {
   const [phone, setPhone] = useState(false) // the pop-up's layout; desktop by default
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
-  // the tile: the desktop layout on a wide tile, the mobile one on a phone's square tile, scaled to fit
-  const wide = w > h * 1.2
-  const f = wide ? PAYWALL_SIZE.desktop : PAYWALL_SIZE.mobile
+  // the tile: always the desktop layout, scaled to fit (on a phone's square tile too: the tall mobile one read as a strip)
+  const f = PAYWALL_SIZE.desktop
   const k = Math.min((w - 24) / f.w, (h - 24) / f.h)
   return (
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`}>
         {open || !w ? null : (
           <div className="absolute left-1/2 top-1/2" style={{ width: f.w, transform: `translate(-50%, -50%) scale(${k})` }}>
-            <BotPaywall key={`${theme}-${wide}`} layout={wide ? 'desktop' : 'mobile'} plans={PAYWALL_PLANS} theme={theme} width={f.w} onSelect={() => new Promise((r) => setTimeout(r, 900))} />
+            <BotPaywall key={theme} layout="desktop" plans={PAYWALL_PLANS} theme={theme} width={f.w} onSelect={() => new Promise((r) => setTimeout(r, 900))} />
           </div>
         )}
         <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
