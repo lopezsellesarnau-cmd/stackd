@@ -13,6 +13,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'pixel-promo': { id: 'promo', cat: 'text' },
   'bot-paywall': { id: 'paywall', cat: 'templates', wide: true },
   'heat-word': { id: 'heat', cat: 'text' },
+  'chrome-word': { id: 'chrome', cat: 'text' },
   'iron-filings': { id: 'filings', cat: 'text' },
   'dotted-globe': { id: 'globe', cat: 'widgets' },
   'jelly-folder': { id: 'folder', cat: 'widgets' },
