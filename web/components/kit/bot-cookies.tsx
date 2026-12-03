@@ -39,6 +39,10 @@ type Props = {
   alwaysShow?: boolean
   /** Fixed in the bottom-left corner of the page (default), or in place. */
   floating?: boolean
+  /** Start with the switches open (Customize). */
+  defaultOpen?: boolean
+  /** The switches as they start, e.g. a saved choice on a settings page. Default: all on. */
+  defaultChoice?: Partial<Omit<CookieChoice, 'necessary'>>
   theme?: 'light' | 'dark'
   className?: string
 }
@@ -123,6 +127,8 @@ export function BotCookies({
   storageKey = 'stackd-cookies',
   alwaysShow = false,
   floating = true,
+  defaultOpen = false,
+  defaultChoice,
   theme = 'light',
   className = '',
 }: Props) {
@@ -131,8 +137,9 @@ export function BotCookies({
   // hidden until we know there's no choice kept (and on the server), so it never flashes
   const [shown, setShown] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const [open, setOpen] = useState(false) // Customize
-  const [choice, setChoice] = useState<CookieChoice>({ necessary: true, analytics: true, marketing: true, preferences: true })
+  const start = (): CookieChoice => ({ necessary: true, analytics: true, marketing: true, preferences: true, ...defaultChoice })
+  const [open, setOpen] = useState(defaultOpen) // Customize
+  const [choice, setChoice] = useState<CookieChoice>(start)
   const [bites, setBites] = useState(0)
   const [chew, setChew] = useState(0) // the Bot's mouth while it eats
   const [happy, setHappy] = useState(false)
@@ -155,7 +162,7 @@ export function BotCookies({
       onChoice?.(final)
       if (alwaysShow) {
         // a demo: come back after a moment, whole again
-        later(1600, () => { setBites(0); setHappy(false); setNod(false); setOpen(false); setBusy(false); setChoice({ necessary: true, analytics: true, marketing: true, preferences: true }); setLeaving(false) })
+        later(1600, () => { setBites(0); setHappy(false); setNod(false); setOpen(defaultOpen); setBusy(false); setChoice(start()); setLeaving(false) })
       } else setShown(false)
     })
   }
