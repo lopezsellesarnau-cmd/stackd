@@ -59,6 +59,7 @@ import { BotChat } from './kit/bot-chat'
 import { JellyFolder } from './kit/jelly-folder'
 import { LiveDashboard } from './kit/live-dashboard'
 import { HexDashboard } from './kit/hex-dashboard'
+import { ChromeWord, type ChromeShape, type ChromeMaterial } from './kit/chrome-word'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
 import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
@@ -145,6 +146,8 @@ const COPY = {
     toastAbout: 'Every toast is the Bot. It lands as a drop of ink and unrolls into a pill with your message. Saved: it turns olive and smiles. Failed: wine, droopy eyes and one shake. Loading: it turns round until your promise is done. Older toasts roll into small drops; hover them to see the list.',
     toastIncludes: ['Figma file with every state', 'React + Tailwind code, with the Bot', 'toast(), toast.success, toast.error and toast.promise', 'Undo buttons, pause on hover, screen reader support'],
     heatAbout: 'A word in solid ink with liquid edges. Bring the cursor and heat pools under it: the strokes swell, run into each other and glow from the rim to an ink core. Leave and it cools back. Press it for the next shape: your word, the Bot (it watches you and blinks) or a field of dots.',
+    chromeAbout: 'A shape in flat, dull grey, until the cursor comes. Around it the shape is painted in hard bands from the rim of every stroke to its core: polished chrome, or a colour map like a heat camera. Right under the pointer the cores open into rings and the strokes thin, like something melting. Press it for the next shape: the Bot (it watches you and blinks), your word, an asterisk, a flower or waves.',
+    chromeIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Chrome and four colour maps in hard bands', 'The Bot, any word and three more shapes', 'Respects reduced motion'],
     heatIncludes: ['Figma file with every state', 'React + Tailwind code, one canvas, no other libraries', 'Any word, the Bot or dots', 'Three palettes or your own colours'],
     splitAbout: 'A long list split down the middle: on each line one name ends at the centre and the next one starts there. Move over it and the lines part around the cursor like under a lens, and the same lens makes them bold: light far away, heavy where you are. It follows the cursor up and down.',
     splitIncludes: ['Figma file with every state', 'React + Tailwind code, no other libraries', 'Your list, your size and how far it opens', 'Mouse and touch, respects reduced motion'],
@@ -343,6 +346,8 @@ const COPY = {
     toastAbout: 'Cada aviso es el Bot. Cae como una gota de tinta y se desenrolla en una píldora con tu mensaje. Guardado: se vuelve oliva y sonríe. Error: vino, ojos caídos y una sacudida. Cargando: gira sobre sí mismo hasta que tu promesa termina. Los avisos anteriores se enrollan en gotas pequeñas; pasa por encima para ver la lista.',
     toastIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, con el Bot', 'toast(), toast.success, toast.error y toast.promise', 'Botón de deshacer, pausa al pasar por encima, lectores de pantalla'],
     heatAbout: 'Una palabra en tinta sólida con bordes líquidos. Acerca el cursor y el calor se acumula debajo: los trazos se hinchan, se funden y brillan del borde a un núcleo de tinta. Al salir se enfría. Púlsala para cambiar de forma: tu palabra, el Bot (te mira y parpadea) o un campo de puntos.',
+    chromeAbout: 'Una forma en gris plano y apagado, hasta que llega el cursor. A su alrededor se pinta en bandas duras del borde de cada trazo a su núcleo: cromo pulido, o un mapa de color como una cámara térmica. Justo bajo el puntero los núcleos se abren en anillos y los trazos se adelgazan, como algo que se derrite. Púlsala para cambiar de forma: el Bot (te mira y parpadea), tu palabra, un asterisco, una flor u ondas.',
+    chromeIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Cromo y cuatro mapas de color en bandas duras', 'El Bot, cualquier palabra y tres formas más', 'Respeta el movimiento reducido'],
     heatIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, un canvas, sin otras librerías', 'Cualquier palabra, el Bot o puntos', 'Tres paletas o tus propios colores'],
     splitAbout: 'Una lista larga partida por el centro: en cada línea un nombre termina en el centro y el siguiente empieza ahí. Pasa por encima y las líneas se separan alrededor del cursor como bajo una lupa, y la misma lupa las vuelve negritas: finas lejos, gruesas donde estás. Sigue al cursor arriba y abajo.',
     splitIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, sin otras librerías', 'Tu lista, tu tamaño y lo que se abre', 'Ratón y táctil, respeta el movimiento reducido'],
@@ -476,7 +481,7 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
@@ -486,6 +491,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'paywall', cat: 'templates' },
   { id: 'promo', cat: 'text' },
   { id: 'heat', cat: 'text' },
+  { id: 'chrome', cat: 'text' },
   { id: 'filings', cat: 'text' },
   { id: 'globe', cat: 'widgets' },
   { id: 'folder', cat: 'widgets' },
@@ -587,6 +593,7 @@ const GUMROAD: Record<Id, string> = {
   ascii: 'https://arnolop.gumroad.com/l/ascii_bot?wanted=true',
   radial: 'https://arnolop.gumroad.com/l/radial_menu?wanted=true',
   // Not on Gumroad yet: the button says Coming soon
+  chrome: '',
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
   gen: 'https://arnolop.gumroad.com/l/generate?wanted=true',
   hex: 'https://arnolop.gumroad.com/l/hex_performance?wanted=true',
@@ -655,6 +662,7 @@ function Near({ children }: { children: React.ReactNode }) {
 const REGISTRY_NAME: Record<Id, string> = {
   paywall: 'bot-paywall',
   promo: 'pixel-promo',
+  chrome: 'chrome-word',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, FREE_SOUNDS.includes(n) ? 'stackd-sounds-free' : 'stackd-sounds'])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
@@ -687,6 +695,7 @@ const FIND: Record<Id, [string, string]> = {
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
   paywall: ['Bot paywall', 'paywall pricing plans subscription checkout upgrade pro monthly yearly billing cards saas precios planes suscripcion pago mensual anual'],
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
+  chrome: ['Chrome word', 'chrome metal liquid melt text word bot hexagon cursor hover hero headline heat map neon cromo metal liquido derretir texto palabra titular'],
   heat: ['Heat word', 'heat text word glow hover cursor hero headline title thermal texto palabra calor titular'],
   records: ['Record flow', 'record flow cover carousel gallery pictures photos 3d albums slider coverflow discos carrusel galeria fotos portadas'],
   filings: ['Iron filings', 'iron filings magnet magnetic field needles word text hero visual generative canvas limaduras iman campo agujas palabra texto'],
@@ -908,7 +917,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -2932,6 +2941,71 @@ function ToastTile({ t }: { t: T }) {
                 <span className="px-1">{t.darkT}</span>
               </Pick>
             </Choice>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Chrome word: by default the Bot in chrome on ink
+const CHROME_SHAPES: ChromeShape[] = ['hexbot', 'word', 'asterisk', 'flower', 'waves']
+const CHROME_PAINTS: [ChromeMaterial, string][] = [['metal', '#B9BDC4'], ['neon', '#FF5ABE'], ['fire', '#FF8C1E'], ['sea', '#28D7C8'], ['pop', '#B46EFF']]
+function ChromeTile({ t }: { t: T }) {
+  const [open, setOpen] = useState(false)
+  const [dark, setDark] = useState(true)
+  const [shape, setShape] = useState<ChromeShape>('hexbot')
+  const [paint, setPaint] = useState<ChromeMaterial>('metal')
+  const box = useRef<HTMLElement>(null)
+  const [w, setW] = useState(280)
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setW(el.clientWidth))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const tw = Math.max(200, Math.round(w - 32))
+  const word = (width: number) => (
+    // a resting light in the middle, so the tile shows its chrome before anyone points at it
+    <ChromeWord text="Hello" shape={shape} onShapeChange={setShape} material={paint} theme={dark ? 'dark' : 'light'} width={width} height={Math.round(width * 0.5625)} glow={{ x: 0.56, y: 0.42 }} />
+  )
+  const label = (s: ChromeShape) => (s === 'hexbot' ? 'Bot' : s === 'word' ? t.shapeWord : s[0].toUpperCase() + s.slice(1))
+  return (
+    <>
+      <article ref={box} className={`group ${tile} transition-colors duration-300 ${dark ? 'bg-ink' : 'bg-paper'}`}>
+        <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Chrome word`} className="absolute inset-0 cursor-pointer" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div className="pointer-events-auto">{open ? null : word(tw)}</div>
+        </div>
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          cat={t.cats.text}
+          name="Chrome word"
+          about={t.chromeAbout}
+          includes={t.chromeIncludes}
+          usage={`<ChromeWord${shape === 'word' ? ' text="Hello"' : ` shape="${shape}"`}${paint === 'metal' ? '' : ` material="${paint}"`}${dark ? ' theme="dark"' : ''} />`}
+          href={GUMROAD.chrome}
+          price={PRICE.chrome}
+          onClose={() => setOpen(false)}
+          stage={<div className={`flex w-full max-w-[460px] items-center justify-center rounded-[24px] p-5 ${dark ? 'bg-ink' : 'bg-paper'}`}>{word(400)}</div>}
+          options={
+            <>
+              <Choice label={t.theme}>
+                <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+                <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+              </Choice>
+              <Choice label={t.shapeLabel}>
+                {CHROME_SHAPES.map((s) => <Pick key={s} on={shape === s} label={label(s)} onClick={() => setShape(s)}><span className="px-1">{label(s)}</span></Pick>)}
+              </Choice>
+              <Choice label={t.paletteLabel}>
+                {CHROME_PAINTS.map(([p, c]) => <Pick key={p} on={paint === p} label={p} onClick={() => setPaint(p)}><Swatch color={c} /></Pick>)}
+              </Choice>
+            </>
           }
         />
       ) : null}
