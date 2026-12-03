@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: 'react-app-to-figma-layers',
+    title: 'How I turned a running React app into editable Figma layers',
+    description: 'Screenshots are flat and redrawing 45 screens by hand takes days. Reading the layout from the running app and rebuilding it in Figma: flexbox to auto-layout, layers named after components, and what Figma can\'t rebuild.',
+    date: '2026-12-03',
+  },
+  {
     slug: 'motion-design-ui-components',
     title: 'Motion design for UI components: the rules I use',
     description: 'Most interfaces either don\'t move or move everything. The motion rules behind StackD: move when something happens, springs, squash and stretch, start where the user is, let motion explain the data, keep it cheap, respect reduce motion.',
