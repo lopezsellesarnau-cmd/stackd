@@ -1,12 +1,13 @@
 // Each registry item's place in the store: its id there (the store's tables, thumbnails and covers use it) and its
 // category. Server-safe (shop.tsx is a client file). When you add a component, add it here too; the product pages
 // (/components/<name>) and the sitemap read it.
-export type CatKey = 'templates' | 'sounds' | 'ai' | 'characters' | 'buttons' | 'inputs' | 'loaders' | 'cards' | 'notifications' | 'text' | 'widgets' | 'navigation' | 'media' | 'audio'
+export type CatKey = 'seasonal' | 'templates' | 'sounds' | 'ai' | 'characters' | 'buttons' | 'inputs' | 'loaders' | 'cards' | 'notifications' | 'text' | 'widgets' | 'navigation' | 'media' | 'audio'
 
-export const CAT_LABEL: Record<CatKey, string> = { templates: 'Templates', sounds: 'Sounds', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' }
+export const CAT_LABEL: Record<CatKey, string> = { seasonal: 'Seasonal', templates: 'Templates', sounds: 'Sounds', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' }
 
 // wide: two columns in the store's grid; its product page gives it the full width
 export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }> = {
+  'snow-layer': { id: 'snow', cat: 'seasonal' },
   'bot': { id: 'bot', cat: 'characters' },
   'live-dashboard': { id: 'dash', cat: 'templates', wide: true },
   'hex-dashboard': { id: 'hexdash', cat: 'templates', wide: true },

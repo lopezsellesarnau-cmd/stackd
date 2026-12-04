@@ -127,6 +127,7 @@ const ITEMS = [
   ['pixel-promo', 'Pixel promo', 'PixelPromo.tsx', true, 'pixel_promo', false, 'A discount badge made of pixels, each one filled with halftone dots: it builds itself row by row, and a halftone lens follows your cursor.'],
   ['stackd-sounds-free', 'StackD Sounds (free)', 'soundsFree.ts', true, 'stackd_sounds_free', false, 'Five soft interface sounds made with Web Audio, no audio files: tap, tick, pop, toggle on and off. Off until the user turns them on; pitch and volume per use.'],
   ['stackd-sounds', 'StackD Sounds pack', 'sounds.ts', false, 'stackd_sounds', false, 'All 14 StackD interface sounds made with Web Audio (tap, pop, jelly, swoosh, send, paper, success, error, notify and more), plus WAV files. Same API as the free five.'],
+  ['snow-layer', 'Snow', 'SnowLayer.tsx', false, 'snow', false, 'Snow that falls over the page and settles on your interface: mark any element with data-snow and a soft drift builds on its top edge, following its corners; move it fast and the snow slides off.'],
   ['bot-paywall', 'Bot paywall', 'BotPaywall.tsx', true, 'bot_paywall', false, 'A paywall with plans as square picture cards in a flow that tilt toward the cursor, an ASCII Bot that changes shape with the plan and Pixel promo savings. Desktop and mobile layouts.'],
 ]
 

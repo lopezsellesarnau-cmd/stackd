@@ -17,7 +17,8 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
   const [hasKey, setHasKey] = useState(false) // a key is saved in this browser
   const [pro, setPro] = useState(false) // and it is an active Pro key
   const [askKey, setAskKey] = useState(false)
-  const [busy, setBusy] = useState<'' | 'code' | 'figma' | 'key'>('')
+  const [busy, setBusy] = useState<'' | 'code' | 'figma' | 'snow-mac' | 'key'>('')
+  const mac = name === 'snow-layer' // Snow comes with its Mac app
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -52,14 +53,14 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
     if (!ok && free) setError('That key is not an active StackD Pro key.')
   }
 
-  async function download(what: 'code' | 'figma') {
+  async function download(what: 'code' | 'figma' | 'snow-mac') {
     if (!email) { setError('Please enter your email.'); return }
     setBusy(what); setError('')
     try {
       const res = await fetch('/api/download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: what === 'figma' ? 'figma' : name, email, key: what === 'figma' || !free ? key : undefined }),
+        body: JSON.stringify({ name: what === 'code' ? name : what, email, key: what !== 'code' || !free ? key : undefined }),
       })
       const data = await res.json()
       if (!res.ok) { setError(data.error ?? 'Something went wrong. Try again.'); return }
@@ -105,6 +106,13 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
         )}
       </div>
       )}
+      {mac ? (
+        pro ? (
+          <button type="button" onClick={() => download('snow-mac')} disabled={!!busy} className={`${secondary} w-full`}>{busy === 'snow-mac' ? 'Getting it…' : 'StackD Snow for Mac'}</button>
+        ) : (
+          checkout(<>StackD Snow for Mac <span className={tag}>Pro</span></>, `${secondary} w-full`)
+        )
+      ) : null}
 
       {askKey ? (
         <form onSubmit={addKey} className="flex gap-2">
