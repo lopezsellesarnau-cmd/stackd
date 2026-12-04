@@ -1,6 +1,8 @@
 'use client'
-// The download button of a component. Free: an email, then the zip. Paid: StackD Pro (Polar checkout, opened over
-// the page) or, with a Pro key, the zip. The email and the key are remembered in this browser.
+// The download buttons of a component: Code and Figma.
+// Code: free ones need an email; paid ones need StackD Pro (or an older Gumroad key for that component).
+// Figma: the StackD Kit plugin, with every component, for StackD Pro only. Once a Pro key is in, it shows as a download.
+// The email and the key are remembered in this browser.
 import Script from 'next/script'
 import { useEffect, useState } from 'react'
 import { PRO_PRICE, PRO_URL } from '@/lib/pro'
@@ -12,80 +14,116 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
   const [email, setEmail] = useState('')
   const [key, setKey] = useState('')
   const [saved, setSaved] = useState(false) // an email from an earlier download
-  const [hasKey, setHasKey] = useState(false)
+  const [hasKey, setHasKey] = useState(false) // a key is saved in this browser
+  const [pro, setPro] = useState(false) // and it is an active Pro key
   const [askKey, setAskKey] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'' | 'code' | 'figma' | 'key'>('')
   const [error, setError] = useState('')
-  const [done, setDone] = useState(false)
 
   useEffect(() => {
     const e = localStorage.getItem(EMAIL_KEY) ?? ''
     const k = localStorage.getItem(PRO_KEY) ?? ''
     setEmail(e); setSaved(!!e)
     setKey(k); setHasKey(!!k)
+    if (k) checkPro(k)
   }, [])
 
-  async function download(e: React.FormEvent) {
+  async function checkPro(k: string) {
+    try {
+      const res = await fetch('/api/pro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: k }) })
+      const ok = !!(await res.json()).pro
+      setPro(ok)
+      return ok
+    } catch {
+      return false
+    }
+  }
+
+  // A key pasted in "Already have Pro?"
+  async function addKey(e: React.FormEvent) {
     e.preventDefault()
-    setBusy(true); setError('')
+    const k = key.trim()
+    if (!k) return
+    setBusy('key'); setError('')
+    const ok = await checkPro(k)
+    setBusy('')
+    // an older Gumroad key isn't Pro but can still unlock this paid component: keep it and let the download check it
+    if (ok || !free) { localStorage.setItem(PRO_KEY, k); setHasKey(true); setAskKey(false) }
+    if (!ok && free) setError('That key is not an active StackD Pro key.')
+  }
+
+  async function download(what: 'code' | 'figma') {
+    if (!email) { setError('Please enter your email.'); return }
+    setBusy(what); setError('')
     try {
       const res = await fetch('/api/download', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, key: free ? undefined : key }),
+        body: JSON.stringify({ name: what === 'figma' ? 'figma' : name, email, key: what === 'figma' || !free ? key : undefined }),
       })
       const data = await res.json()
-      if (!res.ok) {
-        setError(data.error ?? 'Something went wrong. Try again.')
-        if (res.status === 403) { localStorage.removeItem(PRO_KEY); setHasKey(false); setAskKey(true) }
-        return
-      }
+      if (!res.ok) { setError(data.error ?? 'Something went wrong. Try again.'); return }
       localStorage.setItem(EMAIL_KEY, email); setSaved(true)
-      if (!free) { localStorage.setItem(PRO_KEY, key); setHasKey(true) }
       window.location.href = data.url
-      setDone(true)
     } catch {
       setError('Something went wrong. Try again.')
     } finally {
-      setBusy(false)
+      setBusy('')
     }
   }
 
   const field = `h-10 w-full rounded-full px-4 text-[13.5px] outline-none ${dark ? 'bg-white/10 text-paper placeholder:text-paper/40' : 'bg-card text-ink placeholder:text-fg-faint'}`
-  const primary = `flex h-10 w-full items-center justify-center rounded-full px-4 text-[13.5px] font-medium transition-opacity hover:opacity-85 disabled:opacity-50 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`
+  const primary = `flex h-10 flex-1 items-center justify-center rounded-full px-4 text-[13.5px] font-medium transition-opacity hover:opacity-85 disabled:opacity-50 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`
+  const secondary = `flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium transition-colors disabled:opacity-50 ${dark ? 'bg-white/10 text-paper hover:bg-white/20' : 'bg-card text-ink hover:bg-ink hover:text-paper'}`
   const small = `text-[12px] ${dark ? 'text-paper/50' : 'text-fg-faint'}`
+  const tag = `rounded-full px-1.5 py-px text-[10.5px] font-semibold ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`
 
-  // Paid and no key yet: StackD Pro first
-  if (!free && !hasKey && !askKey) {
-    return (
-      <div className="w-full">
-        <Script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js" strategy="lazyOnload" data-auto-init />
-        <a href={PRO_URL} data-polar-checkout data-polar-checkout-theme={dark ? 'dark' : 'light'} className={primary}>
-          Get StackD Pro · {PRO_PRICE}
-        </a>
-        <p className={`mt-2 ${small}`}>
-          Every component, new ones almost every day.{' '}
-          <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button>
-        </p>
-      </div>
-    )
-  }
+  const codeOpen = free || pro || hasKey // a paid one needs a key (Pro, or an older Gumroad one)
+  const checkout = (label: React.ReactNode, cls: string) => (
+    <a href={PRO_URL} data-polar-checkout data-polar-checkout-theme={dark ? 'dark' : 'light'} className={cls}>{label}</a>
+  )
 
   return (
-    <form onSubmit={download} className="w-full space-y-2">
-      {!saved && <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" autoComplete="email" className={field} />}
-      {!free && !hasKey && <input required value={key} onChange={(e) => setKey(e.target.value)} placeholder="Your StackD Pro key" spellCheck={false} autoComplete="off" className={field} />}
-      <button type="submit" disabled={busy} className={primary}>{busy ? 'Getting it…' : done ? 'Download again' : 'Download'}</button>
+    <div className="w-full space-y-2">
+      <Script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js" strategy="lazyOnload" data-auto-init />
+      {!saved && (codeOpen || pro) && (
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" autoComplete="email" className={field} />
+      )}
+
+      {!codeOpen && !pro ? (
+        // paid and no key: both would go to the same checkout, so one button
+        checkout(`Get StackD Pro · ${PRO_PRICE}`, `${primary} w-full`)
+      ) : (
+      <div className="flex gap-2">
+        {codeOpen ? (
+          <button type="button" onClick={() => download('code')} disabled={!!busy} className={primary}>{busy === 'code' ? 'Getting it…' : 'Code'}</button>
+        ) : null}
+        {pro ? (
+          <button type="button" onClick={() => download('figma')} disabled={!!busy} className={secondary}>{busy === 'figma' ? 'Getting it…' : 'Figma'}</button>
+        ) : (
+          checkout(<>Figma <span className={tag}>Pro</span></>, secondary)
+        )}
+      </div>
+      )}
+
+      {askKey ? (
+        <form onSubmit={addKey} className="flex gap-2">
+          <input autoFocus value={key} onChange={(e) => setKey(e.target.value)} placeholder="Your StackD Pro key" spellCheck={false} autoComplete="off" className={field} />
+          <button type="submit" disabled={busy === 'key'} className={`${primary} flex-none`}>{busy === 'key' ? '…' : 'Add'}</button>
+        </form>
+      ) : null}
+
       {error ? (
         <p className="text-[12px] text-[#c0392b]">{error}</p>
-      ) : saved ? (
-        <p className={small}>
-          As {email}.{' '}
-          <button type="button" onClick={() => { setSaved(false); setEmail('') }} className="underline underline-offset-2">Change</button>
-        </p>
       ) : (
-        <p className={small}>{free ? 'Free. We only use your email to tell you about new components.' : 'The key is in your StackD Pro receipt.'}</p>
+        <p className={small}>
+          {pro ? 'StackD Pro: code and Figma for every component.' : free ? 'Code is free. Figma comes with StackD Pro.' : 'Code and Figma for every component, new ones almost every day.'}{' '}
+          {saved && (codeOpen || pro) ? (
+            <>As {email}. <button type="button" onClick={() => { setSaved(false); setEmail('') }} className="underline underline-offset-2">Change</button></>
+          ) : null}
+          {!pro && !askKey ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
+        </p>
       )}
-    </form>
+    </div>
   )
 }
