@@ -226,8 +226,8 @@ export function LavaLines({ shape = 'word', text = 'LAVA', rows, paint = 'metal'
     const frame = (now: number) => {
       st.raf = 0
       if (!st.live || !st.seen) return
-      // 30 frames a second is plenty for lava
-      if (now - lastFrame < 31) { st.raf = requestAnimationFrame(frame); return }
+      // 20 frames a second is plenty for something this slow (and light on the laptop)
+      if (now - lastFrame < 48) { st.raf = requestAnimationFrame(frame); return }
       const dt = Math.min(0.05, (now - st.last) / 1000); st.last = now; lastFrame = now
       const e = 1 - Math.pow(0.004, dt)
       st.t += dt
