@@ -64,6 +64,7 @@ import { BotCookies } from './kit/bot-cookies'
 import { BotAvatar } from './kit/bot-avatar'
 import { SnowLayer } from './kit/snow-layer'
 import { LavaLines, type LavaPaint, type LavaShape } from './kit/lava-lines'
+import { BagDrop } from './kit/bag-drop'
 import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
@@ -157,6 +158,9 @@ const COPY = {
     avatarAbout: 'A profile picture uploader. Empty, it\'s the Bot in a dashed circle, watching your cursor; drag a photo over it and the circle swells and the Bot\'s eyes widen. Drop it and it lands with a jelly squash. Drag to move it, scroll or pinch to zoom, with the rest of the photo faded around the circle so you see what\'s cut. Save gives your code the cropped image.',
     snowAbout: 'Snow that falls over your page and settles on your interface. Mark any element with data-snow and a soft drift builds on its top edge, following its rounded corners. Drag it and the drift goes with it; shake it and the snow slides off. Comes with StackD Snow, the same snow for your Mac.',
     snowIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Works with any component: add data-snow', 'Clear, stop and full-page or in one box', 'StackD Snow for Mac: snow on your windows'],
+    bagdropAbout: 'A small shop in one piece. Your products stand in a row of cards in 3D; pick a size, then pick the picture up and carry it to the bag. The bag leans toward it, opens its mouth and squashes as it lands. Tap the bag and the receipt rises out of it; Pay tears off the stub as the order\'s pass.',
+    bagdropIncludes: ['React + Tailwind code and the StackD sounds', 'Drag to the bag or Add to bag, sizes, save', 'Receipt with − / +, Pay and the order pass', 'Side by side on desktop, stacked on a phone'],
+    accentLabel: 'Accent',
     lavaAbout: 'A word, a circle or a person drawn in rows of small rounded bars. The paint moves like lava under glass: soft blobs melt slowly into each other, every bar has a bright rim, and your cursor stirs it. Chrome, four colour maps, or flat ink.',
     lavaIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Any word, a circle or a person', 'Chrome, neon, fire, sea, pop or flat ink', 'Moves only on screen, still with reduced motion'],
     lavaShape: 'Shape',
@@ -296,7 +300,7 @@ const COPY = {
     setup: 'Set up once after buying',
     setupJson: 'Add the StackD registry to components.json:',
     setupKey: 'Put the key from your StackD Pro receipt in .env.local.',
-    cats: { seasonal: 'Seasonal', templates: 'Templates', sounds: 'Sounds', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' },
+    cats: { seasonal: 'Seasonal', templates: 'Templates', commerce: 'E-commerce', sounds: 'Sounds', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' },
   },
   es: {
     title: 'Componentes',
@@ -375,6 +379,9 @@ const COPY = {
     avatarAbout: 'Para subir la foto de perfil. Vacío, es el Bot en un círculo discontinuo que mira tu cursor; arrastra una foto encima y el círculo se hincha y al Bot se le abren los ojos. Suéltala y cae con un rebote de gelatina. Arrastra para moverla, rueda o pellizca para hacer zoom, con el resto de la foto difuminado alrededor para ver qué se recorta. Al guardar, tu código recibe la imagen recortada.',
     snowAbout: 'Nieve que cae sobre tu página y se posa en tu interfaz. Marca cualquier elemento con data-snow y en su borde de arriba se forma un montoncito que sigue sus esquinas redondeadas. Arrástralo y la nieve va con él; sacúdelo y se cae. Incluye StackD Snow, la misma nieve para tu Mac.',
     snowIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Funciona con cualquier componente: añade data-snow', 'Limpiar, parar, y en toda la página o en una caja', 'StackD Snow para Mac: nieve en tus ventanas'],
+    bagdropAbout: 'Una pequeña tienda en una pieza. Tus productos en una fila de tarjetas en 3D; elige la talla, coge la foto y llévala a la bolsa. La bolsa se inclina hacia ella, abre la boca y se aplasta al recibirla. Toca la bolsa y el recibo sale de ella; Pagar arranca el talón como pase del pedido.',
+    bagdropIncludes: ['Código en React + Tailwind y los sonidos de StackD', 'Arrastrar a la bolsa o Añadir, tallas, guardar', 'Recibo con − / +, Pagar y el pase del pedido', 'Lado a lado en escritorio, apilado en el móvil'],
+    accentLabel: 'Acento',
     lavaAbout: 'Una palabra, un círculo o una persona dibujados con filas de barritas redondeadas. La pintura se mueve como lava bajo cristal: manchas suaves que se funden despacio, cada barra con un borde brillante, y tu cursor la remueve. Cromo, cuatro mapas de color o tinta plana.',
     lavaIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Cualquier palabra, un círculo o una persona', 'Cromo, neón, fuego, mar, pop o tinta plana', 'Solo se mueve en pantalla, quieto con movimiento reducido'],
     lavaShape: 'Forma',
@@ -514,7 +521,7 @@ const COPY = {
     setup: 'Configúralo una vez tras comprar',
     setupJson: 'Añade el registro de StackD a components.json:',
     setupKey: 'Pon la clave del recibo de StackD Pro en .env.local.',
-    cats: { seasonal: 'Temporada', templates: 'Plantillas', sounds: 'Sonidos', ai: 'IA', characters: 'Personajes', buttons: 'Botones', inputs: 'Campos', loaders: 'Cargas', cards: 'Tarjetas', notifications: 'Notificaciones', text: 'Texto', widgets: 'Widgets', navigation: 'Navegación', media: 'Imágenes', audio: 'Audio' },
+    cats: { seasonal: 'Temporada', templates: 'Plantillas', commerce: 'E-commerce', sounds: 'Sonidos', ai: 'IA', characters: 'Personajes', buttons: 'Botones', inputs: 'Campos', loaders: 'Cargas', cards: 'Tarjetas', notifications: 'Notificaciones', text: 'Texto', widgets: 'Widgets', navigation: 'Navegación', media: 'Imágenes', audio: 'Audio' },
   },
 }
 
@@ -523,12 +530,13 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'bagdrop' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'snow', cat: 'seasonal' },
   { id: 'lava', cat: 'text' },
+  { id: 'bagdrop', cat: 'commerce' },
   { id: 'bot', cat: 'characters' },
   { id: 'hexdash', cat: 'templates' },
   { id: 'paywall', cat: 'templates' },
@@ -583,7 +591,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 // Squeeze button and Split list are free, like the next new ones for now
 const PRICE: Partial<Record<Id, string>> = {
   // a Pro sound (the free five have no price)
-  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro' }
+  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro' }
 
 
 // Body colour, and the eye colour that reads on it
@@ -638,6 +646,7 @@ const GUMROAD: Record<Id, string> = {
   avatar: 'https://arnolop.gumroad.com/l/bot_avatar?wanted=true',
   snow: '/components/snow-layer', // StackD Pro only: no Gumroad product
   lava: '/components/lava-lines', // free, downloaded from the site
+  bagdrop: '/components/bag-drop', // StackD Pro only: no Gumroad product
   // Not on Gumroad yet: the button says Coming soon
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
   gen: 'https://arnolop.gumroad.com/l/generate?wanted=true',
@@ -669,6 +678,7 @@ const SIZE: Partial<Record<Id, { cols?: number; rows?: number }>> = {
   dash: { cols: 2, rows: 4 }, // the desktop layout
   hexdash: { cols: 2, rows: 4 },
   paywall: { cols: 2, rows: 5 }, // its two halves
+  bagdrop: { cols: 2, rows: 4 }, // the products and the bag, side by side
   records: { cols: 2, rows: 4 }, // a long tray
   hex: { rows: 5 }, // the chart breathes above and below
   wheel: { rows: 3 }, // only the middle of the card matters
@@ -712,6 +722,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   avatar: 'bot-avatar',
   snow: 'snow-layer',
   lava: 'lava-lines',
+  bagdrop: 'bag-drop',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `sound-${n}`])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
@@ -744,6 +755,7 @@ const FIND: Record<Id, [string, string]> = {
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
   paywall: ['Bot paywall', 'paywall pricing plans subscription checkout upgrade pro monthly yearly billing cards saas precios planes suscripcion pago mensual anual'],
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
+  bagdrop: ['Bag drop', 'bag drop shop store ecommerce e-commerce cart basket shopping bag checkout product card drag drop add to cart receipt pay order tienda carrito cesta bolsa compra pagar pedido recibo producto'],
   lava: ['Lava lines', 'lava lines liquid chrome glass metal neon heat word text hero headline bars signal stripes circle person flowing melt lava liquido cromo cristal palabra titular barras lineas'],
   snow: ['Snow', 'snow christmas winter xmas holiday seasonal falling flakes settle drift canvas effect background nieve navidad invierno copos efecto fondo'],
   avatar: ['Bot avatar', 'avatar profile picture photo upload crop cropper zoom drag drop image user account bot foto de perfil subir recortar imagen usuario'],
@@ -983,7 +995,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -4721,6 +4733,70 @@ function PaywallTile({ t }: { t: T }) {
               <Choice label={t.theme}>
                 <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
                 <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+              </Choice>
+            </>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Bag drop: the desktop layout, live and scaled to the tile; the pop-up has the phone layout, the theme and the accent
+const BAGDROP_SIZE = { desktop: { w: 760, h: 410 }, mobile: { w: 390, h: 870 } }
+const BAGDROP_ACCENTS = ['#B9CCEC', '#CFE3B4', '#F4C9B8', '#E2CDF2', '#F5DE9A']
+function BagDropTile({ t }: { t: T }) {
+  const [open, setOpen] = useOpen()
+  const [dark, setDark] = useState(false)
+  const [phone, setPhone] = useState(false)
+  const [accent, setAccent] = useState(BAGDROP_ACCENTS[0])
+  const [card, w, h] = useSize<HTMLElement>()
+  const theme = dark ? 'dark' : 'light'
+  const f = BAGDROP_SIZE.desktop
+  const k = Math.min((w - 24) / f.w, (h - 24) / f.h)
+  return (
+    <>
+      <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`}>
+        {open || !w ? null : (
+          <div className="absolute left-1/2 top-1/2" style={{ width: f.w, transform: `translate(-50%, -50%) scale(${k})` }}>
+            <BagDrop key={`${theme}-${accent}`} width={f.w} theme={theme} accent={accent} />
+          </div>
+        )}
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          cat={t.cats.commerce}
+          name="Bag drop"
+          about={t.bagdropAbout}
+          includes={t.bagdropIncludes}
+          usage={`<BagDrop\n  products={products}${dark ? '\n  theme="dark"' : ''}${accent !== BAGDROP_ACCENTS[0] ? `\n  accent="${accent}"` : ''}\n  onCheckout={async (lines) => (await pay(lines)).orderId}\n/>`}
+          href={GUMROAD.bagdrop}
+          price={PRICE.bagdrop}
+          onClose={() => setOpen(false)}
+          stage={
+            phone ? (
+              <ScaleToWidth w={BAGDROP_SIZE.mobile.w} maxH={640}><BagDrop key={`m-${theme}-${accent}`} width={BAGDROP_SIZE.mobile.w} theme={theme} accent={accent} /></ScaleToWidth>
+            ) : (
+              <ScaleToWidth w={BAGDROP_SIZE.desktop.w}><BagDrop key={`d-${theme}-${accent}`} width={BAGDROP_SIZE.desktop.w} theme={theme} accent={accent} /></ScaleToWidth>
+            )
+          }
+          options={
+            <>
+              <Choice label={t.layout}>
+                <Pick on={!phone} label={t.desktop} onClick={() => setPhone(false)}><span className="px-1">{t.desktop}</span></Pick>
+                <Pick on={phone} label={t.mobile} onClick={() => setPhone(true)}><span className="px-1">{t.mobile}</span></Pick>
+              </Choice>
+              <Choice label={t.theme}>
+                <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+                <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+              </Choice>
+              <Choice label={t.accentLabel}>
+                {BAGDROP_ACCENTS.map((a) => (
+                  <Pick key={a} on={accent === a} label={a} onClick={() => setAccent(a)}><span className="block h-4 w-4 rounded-full" style={{ background: a }} /></Pick>
+                ))}
               </Choice>
             </>
           }

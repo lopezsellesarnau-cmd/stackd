@@ -130,6 +130,7 @@ const ITEMS = [
   ['stackd-sounds', 'StackD Sounds', 'sounds.ts', false, 'stackd_sounds', false, 'Every StackD interface sound made with Web Audio (boop, blob, yep, nope, whee, fly, oof, page, yay, hmm, psst, rainbow and more), plus WAV files. Same API as the free five.'],
   ['lava-lines', 'Lava lines', 'LavaLines.tsx', true, 'lava_lines', false, 'A word, a circle or a person in rows of small rounded bars, painted in liquid chrome or a colour map that moves like lava under glass; the cursor stirs it.'],
   ['snow-layer', 'Snow', 'SnowLayer.tsx', false, 'snow', false, 'Snow that falls over the page and settles on your interface: mark any element with data-snow and a soft drift builds on its top edge, following its corners; move it fast and the snow slides off.'],
+  ['bag-drop', 'Bag drop', 'BagDrop.tsx', false, 'bag_drop', false, 'A small shop: products in a row of 3D cards and a bag you drag their pictures into. The bag leans toward what you carry and squashes as it lands; the receipt rises out of it and Pay tears off the order pass.'],
   ['bot-paywall', 'Bot paywall', 'BotPaywall.tsx', true, 'bot_paywall', false, 'A paywall with plans as square picture cards in a flow that tilt toward the cursor, an ASCII Bot that changes shape with the plan and Pixel promo savings. Desktop and mobile layouts.'],
 ]
 
@@ -180,6 +181,10 @@ for (const [name, title, f, free, permalink, bot, description] of ITEMS) {
     // its pieces are items of their own: the ASCII Bot (and the Bot), Pixel promo and the free sounds
     item.type = 'registry:block'
     item.registryDependencies.push(...['ascii-bot', 'pixel-promo', 'stackd-sounds-free'].map((n) => `${SITE}/r/${n}.json`))
+  }
+  if (name === 'bag-drop') {
+    // it plays the StackD sounds: the file comes with it
+    files.push(file('sounds.ts', read('sounds.ts')))
   }
   if (name === 'lava-lines') {
     // it paints with Chrome word's tables, so Chrome word comes with it
