@@ -28,11 +28,9 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'jelly-sidebar': { id: 'side', cat: 'navigation' },
   'wheel-picker': { id: 'wheel', cat: 'inputs' },
   'radial-menu': { id: 'radial', cat: 'navigation' },
-  'card-swap': { id: 'swap', cat: 'media' },
+  // 'card-swap', 'image-accordion' and 'dot-morph': off the store for now (4 dec 2026), to be redesigned
   'ascii-bot': { id: 'ascii', cat: 'characters' },
-  'image-accordion': { id: 'acc', cat: 'media' },
   'voice-memo': { id: 'memo', cat: 'audio' },
-  'dot-morph': { id: 'morph', cat: 'media' },
   'pull-to-refresh': { id: 'pull', cat: 'loaders' },
   'toast': { id: 'toast', cat: 'notifications' },
   'command-palette': { id: 'palette', cat: 'navigation' },

@@ -515,11 +515,10 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'side', cat: 'navigation' },
   { id: 'wheel', cat: 'inputs' },
   { id: 'radial', cat: 'navigation' },
-  { id: 'swap', cat: 'media' },
+  // Card swap, Image accordion and Dot morph: off the store for now (4 dec 2026), too close to another store's;
+  // to be redesigned. Their registry entries stay, so whoever has them can still install them.
   { id: 'ascii', cat: 'characters' },
-  { id: 'acc', cat: 'media' },
   { id: 'memo', cat: 'audio' },
-  { id: 'morph', cat: 'media' },
   { id: 'pull', cat: 'loaders' },
   { id: 'toast', cat: 'notifications' },
   { id: 'palette', cat: 'navigation' },
@@ -766,6 +765,9 @@ const FIND: Record<Id, [string, string]> = {
   otp: ['OTP input', 'otp code verification 2fa pin input bot codigo verificacion'],
   feedback: ['Bot feedback', 'feedback rating review stars survey bot opinion valoracion encuesta'],
 }
+
+// Search only finds what's in the store
+const FIND_SHOWN = Object.fromEntries(Object.entries(FIND).filter(([id]) => ITEMS.some((it) => it.id === id))) as typeof FIND
 /** For a tile whose component covers it: a click on the component opens the details, except on its own controls */
 const openFrom = (setOpen: (v: boolean) => void) => (e: React.MouseEvent) => {
   if (!(e.target as HTMLElement).closest('button, a, input, textarea, [role="slider"], [role="tab"], [role="spinbutton"]')) setOpen(true)
@@ -875,7 +877,7 @@ export function Shop() {
 
       <OpenAsPage.Provider value>
       <main id="contenido">
-        <Hero lang={lang} index={FIND} count={COMPONENT_COUNT} free={FREE_COUNT} onFind={(ids) => { setFound(ids); if (ids) setShelf('components') }} />
+        <Hero lang={lang} index={FIND_SHOWN} count={COMPONENT_COUNT} free={FREE_COUNT} onFind={(ids) => { setFound(ids); if (ids) setShelf('components') }} />
 
         {/* the shelves, and the tags for the components */}
         <div className="mb-3 flex flex-col gap-3 px-1 lg:flex-row lg:items-center">

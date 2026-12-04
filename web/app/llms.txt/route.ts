@@ -1,11 +1,12 @@
 import { REGISTRY } from '@/registry'
+import { CATALOG } from '@/lib/catalog'
 import { POSTS, postUrl } from '@/lib/posts'
 
 // /llms.txt: a plain map of StackD for AI agents and crawlers (llmstxt.org)
 export const dynamic = 'force-static'
 
 export function GET() {
-  const comps = Object.values(REGISTRY).map((e) => `- [${e.title}](https://www.stackd.codes/components/${e.name}): ${e.description} (${e.free ? 'free' : 'paid, €7'}; code: https://www.stackd.codes/r/${e.name}.json)`)
+  const comps = Object.values(REGISTRY).filter((e) => CATALOG[e.name]).map((e) => `- [${e.title}](https://www.stackd.codes/components/${e.name}): ${e.description} (${e.free ? 'free' : 'paid, €7'}; code: https://www.stackd.codes/r/${e.name}.json)`)
   const posts = POSTS.map((p) => `- [${p.title}](${postUrl(p.slug)}): ${p.description}`)
   const body = `# StackD
 
