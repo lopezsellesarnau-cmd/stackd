@@ -13,25 +13,25 @@ import { sounds, type SoundName } from './sounds'
  */
 
 export const SOUND_INFO: Record<SoundName, { label: string; about: string }> = {
-  tap: { label: 'Tap', about: 'A soft click for buttons and taps' },
-  tick: { label: 'Tick', about: 'The tiniest tick for wheels and sliders' },
-  type: { label: 'Type', about: 'A little thock for every key' },
-  pop: { label: 'Pop', about: 'A bubble popping, for likes and chips' },
-  toggleOn: { label: 'Toggle on', about: 'Two notes going up, for a switch' },
-  toggleOff: { label: 'Toggle off', about: 'Two notes going down, for a switch' },
+  boop: { label: 'Boop', about: 'A tiny “oo” from the Bot, for buttons' },
+  blink: { label: 'Blink', about: 'The smallest “i”, for wheels and sliders' },
+  babble: { label: 'Babble', about: 'A different little syllable on every key' },
+  blob: { label: 'Blob', about: 'An ink blob landing, for likes and chips' },
+  yep: { label: 'Yep', about: '“Mm-hm”, for a switch turned on' },
+  nope: { label: 'Nope', about: '“Mm-mm”, for a switch turned off' },
   jelly: { label: 'Jelly', about: 'A low wobble for springy things' },
-  swoosh: { label: 'Swoosh', about: 'Air moving past, to dismiss or slide' },
-  send: { label: 'Send', about: 'A rising whoosh for a message sent' },
-  thud: { label: 'Thud', about: 'Something landing softly, like a file' },
-  paper: { label: 'Paper', about: 'Quick rustles for pages and cards' },
-  success: { label: 'Success', about: 'Two bright notes when it’s done' },
-  error: { label: 'Error', about: 'Two soft low notes, never harsh' },
-  notify: { label: 'Notify', about: 'A small bell, struck twice' },
+  whee: { label: 'Whee', about: 'The Bot sliding away, to dismiss or slide' },
+  fly: { label: 'Fly', about: '“Oo-ee” going up, for a message sent' },
+  oof: { label: 'Oof', about: 'Something heavy landing, like a file' },
+  page: { label: 'Page', about: 'One page flicked over, for pages and cards' },
+  yay: { label: 'Yay', about: '“Ya-ay!” when it worked' },
+  hmm: { label: 'Hmm', about: 'A puzzled “hmm”, never cross' },
+  psst: { label: 'Psst', about: '“Psst, hey”: something new' },
   rainbow: { label: 'Rainbow', about: 'Notes climbing into a glow, for paid and done' },
 }
 
 /** The five that come free; the rest are Pro. */
-export const FREE_SOUNDS: SoundName[] = ['tap', 'tick', 'pop', 'toggleOn', 'toggleOff']
+export const FREE_SOUNDS: SoundName[] = ['boop', 'blink', 'blob', 'yep', 'nope']
 
 const FONT = '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif'
 

@@ -19,20 +19,20 @@ type Look = { shape: BotShape; paint: ChromeMaterial }
 
 // each sound's body and paint
 export const SOUND_LOOK: Record<SoundName, Look> = {
-  tap: { shape: 'circle', paint: 'metal' },
-  tick: { shape: 'triangle', paint: 'sea' },
-  type: { shape: 'squircle', paint: 'fire' },
-  pop: { shape: 'cloud', paint: 'neon' },
-  toggleOn: { shape: 'pill', paint: 'sea' },
-  toggleOff: { shape: 'pill', paint: 'metal' },
+  boop: { shape: 'circle', paint: 'metal' },
+  blink: { shape: 'triangle', paint: 'sea' },
+  babble: { shape: 'squircle', paint: 'fire' },
+  blob: { shape: 'cloud', paint: 'neon' },
+  yep: { shape: 'pill', paint: 'sea' },
+  nope: { shape: 'pill', paint: 'metal' },
   jelly: { shape: 'drop', paint: 'pop' },
-  swoosh: { shape: 'circle', paint: 'neon' },
-  send: { shape: 'hexagon', paint: 'metal' },
-  thud: { shape: 'squircle', paint: 'fire' },
-  paper: { shape: 'arch', paint: 'metal' },
-  success: { shape: 'clover', paint: 'sea' },
-  error: { shape: 'triangle', paint: 'fire' },
-  notify: { shape: 'hexagon', paint: 'neon' },
+  whee: { shape: 'circle', paint: 'neon' },
+  fly: { shape: 'hexagon', paint: 'metal' },
+  oof: { shape: 'squircle', paint: 'metal' },
+  page: { shape: 'arch', paint: 'metal' },
+  yay: { shape: 'clover', paint: 'sea' },
+  hmm: { shape: 'triangle', paint: 'fire' },
+  psst: { shape: 'hexagon', paint: 'neon' },
   rainbow: { shape: 'arch', paint: 'neon' },
 }
 

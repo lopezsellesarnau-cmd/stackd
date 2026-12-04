@@ -5,11 +5,11 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 const DIR = join(homedir(), 'StackD/kit/src/components')
-const FREE = ['tap', 'tick', 'pop', 'toggleOn', 'toggleOff']
+const FREE = ['boop', 'blink', 'blob', 'yep', 'nope']
 let s = readFileSync(join(DIR, 'sounds.ts'), 'utf8')
 
 // the header and the type
-s = s.replace(' * StackD Sounds · StackD Kit\n', ' * StackD Sounds (free) · StackD Kit\n * The five free sounds: tap, tick, pop, toggleOn, toggleOff. The pack has all 15 (stackd.codes).\n *\n')
+s = s.replace(' * StackD Sounds · StackD Kit\n', ' * StackD Sounds (free) · StackD Kit\n * The five free sounds: boop, blink, blob, yep, nope. The pack has all 15 (stackd.codes).\n *\n')
 s = s.replace(/export type SoundName =[\s\S]*?\n\n/, `export type SoundName = ${FREE.map((n) => `'${n}'`).join(' | ')}\n\n`)
 
 // the sounds: keep the free entries (with the comment above each)

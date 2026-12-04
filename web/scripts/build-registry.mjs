@@ -125,12 +125,25 @@ const ITEMS = [
   ['chrome-word', 'Chrome word', 'ChromeWord.tsx', true, 'chrome_word', false, 'A shape in flat grey that melts into chrome or a heat map under the cursor, in hard bands from rim to core; the Bot, a word or three more shapes.'],
   ['hex-dashboard', 'Hex dashboard', 'HexDashboard.tsx', true, 'hex_dashboard', true, 'A store dashboard in ink: a live funnel shoppers flow through, a hexagon radar you rearrange by drag, traffic sources, sales by hour and revenue by plan; lays itself out from phone to desktop.'],
   ['pixel-promo', 'Pixel promo', 'PixelPromo.tsx', true, 'pixel_promo', false, 'A discount badge made of pixels, each one filled with halftone dots: it builds itself row by row, and a halftone lens follows your cursor.'],
-  ['stackd-sounds-free', 'StackD Sounds (free)', 'soundsFree.ts', true, 'stackd_sounds_free', false, 'Five soft interface sounds made with Web Audio, no audio files: tap, tick, pop, toggle on and off. Off until the user turns them on; pitch and volume per use.'],
-  ['stackd-sounds', 'StackD Sounds pack', 'sounds.ts', false, 'stackd_sounds', false, 'All 15 StackD interface sounds made with Web Audio (tap, pop, jelly, swoosh, send, paper, success, rainbow, error, notify and more), plus WAV files. Same API as the free five.'],
+  // the sounds in one file: no page of their own (each sound has one, below), but agents and the paywall install them
+  ['stackd-sounds-free', 'StackD Sounds (free)', 'soundsFree.ts', true, 'stackd_sounds_free', false, 'The five free StackD sounds made with Web Audio, no audio files: boop, blink, blob, yep and nope. Off until the user turns them on; pitch and volume per use.'],
+  ['stackd-sounds', 'StackD Sounds', 'sounds.ts', false, 'stackd_sounds', false, 'Every StackD interface sound made with Web Audio (boop, blob, yep, nope, whee, fly, oof, page, yay, hmm, psst, rainbow and more), plus WAV files. Same API as the free five.'],
   ['lava-lines', 'Lava lines', 'LavaLines.tsx', true, 'lava_lines', false, 'A word, a circle or a person in rows of small rounded bars, painted in liquid chrome or a colour map that moves like lava under glass; the cursor stirs it.'],
   ['snow-layer', 'Snow', 'SnowLayer.tsx', false, 'snow', false, 'Snow that falls over the page and settles on your interface: mark any element with data-snow and a soft drift builds on its top edge, following its corners; move it fast and the snow slides off.'],
   ['bot-paywall', 'Bot paywall', 'BotPaywall.tsx', true, 'bot_paywall', false, 'A paywall with plans as square picture cards in a flow that tilt toward the cursor, an ASCII Bot that changes shape with the plan and Pixel promo savings. Desktop and mobile layouts.'],
 ]
+
+// Every sound is an item of its own, with its page and download (README, sounds.ts and its WAV, from
+// kit/release/stackd-sound-<name>). They all install as sounds.ts: the free ones get the free five, the others
+// every sound. Older Gumroad keys for the sounds pack still unlock the paid ones.
+const FREE_SOUNDS = ['boop', 'blink', 'blob', 'yep', 'nope']
+const SOUND_INFO = [...readFileSync(join(KIT, 'src/components/SoundCard.tsx'), 'utf8').matchAll(/^  (\w+): \{ label: '([^']+)', about: '([^']+)' \},$/gm)]
+for (const [, n, label, about] of SOUND_INFO) {
+  const free = FREE_SOUNDS.includes(n)
+  ITEMS.push([`sound-${n}`, `${label} sound`, free ? 'soundsFree.ts' : 'sounds.ts', free, `sound_${n}`, false, `${about.replace(/^./, (c) => c.toUpperCase())}. A StackD interface sound made with Web Audio, no audio file to load, plus its WAV.`])
+  if (!free) PRODUCT_IDS[`sound-${n}`] = PRODUCT_IDS['stackd-sounds']
+}
+if (SOUND_INFO.length < 15) throw new Error(`only ${SOUND_INFO.length} sounds found in SoundCard.tsx`)
 
 const read = (f) => {
   const src = readFileSync(join(KIT, 'src/components', f), 'utf8')
@@ -143,8 +156,8 @@ mkdirSync(join(OUT, 'items'), { recursive: true })
 
 const index = []
 for (const [name, title, f, free, permalink, bot, description] of ITEMS) {
-  // the free sounds install as sounds.ts too, so moving up to the pack is replacing one file
-  const files = [file(name === 'stackd-sounds-free' ? 'sounds.ts' : f, read(f))]
+  // the free sounds install as sounds.ts too, so moving up to all of them is replacing one file
+  const files = [file(f === 'soundsFree.ts' ? 'sounds.ts' : f, read(f))]
   const item = {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
     name,

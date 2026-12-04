@@ -209,13 +209,13 @@ const COPY = {
     desktop: 'Desktop',
     mobile: 'Mobile',
     dashIncludes: ['Figma file, light and dark, desktop and phone', 'React + Tailwind code for every piece', 'Live chart and Live feed included', 'Lays itself out from phone to desktop'],
-    soundAbout: 'Made in the browser with Web Audio: no files to load, no licences, soft and tactile like the components. Off until the user turns sounds on; tune each one\'s pitch and volume where you use it.',
-    soundIncludes: ['All 15 sounds in code (sounds.ts, no audio files)', 'A WAV file of each', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
-    soundIncludesFree: ['The 5 free sounds in code (sounds.ts, no audio files)', 'One switch to turn sounds on and off', 'Pitch and volume per use', 'All 15 later by replacing one file'],
+    soundAbout: 'Made in the browser with Web Audio: no files to load, no licences. Most StackD sounds are the Bot saying something tiny. Off until the user turns sounds on; tune the pitch and volume where you use it.',
+    soundIncludes: ['The sound in code (sounds.ts, with every StackD sound)', 'A WAV file of it', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
+    soundIncludesFree: ['The sound in code (sounds.ts, with the 5 free sounds)', 'A WAV file of it', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
     soundFree: 'Free',
-    soundPack: 'Pack',
-    soundInPack: 'Part of the Sounds pack: all 15 sounds and a WAV file of each, in StackD Pro.',
-    soundInFree: 'One of the 5 free StackD sounds: tap, tick, pop, toggle on and off.',
+    soundPack: 'Pro',
+    soundInPack: 'Part of StackD Pro, with every other sound.',
+    soundInFree: 'One of the 5 free StackD sounds: boop, blink, blob, yep and nope.',
     shapeWord: 'Word',
     sideAbout: 'An app side menu that moves like jelly. Fold it into a rail of icons or open it: the width springs a little. The black blob under the section you are on slides to the next one, stretching on the way. In the rail, pointing at an icon pops its name out; groups open with their items dropping in one by one. At the bottom, you, with the Bot as your avatar.',
     sideIncludes: ['Figma file, open and folded', 'React + Tailwind code, with the Bot', 'Your sections, groups, counts and icons', 'Mouse, touch and keyboard ( [ folds it )'],
@@ -427,13 +427,13 @@ const COPY = {
     desktop: 'Escritorio',
     mobile: 'Móvil',
     dashIncludes: ['Archivo de Figma, claro y oscuro, escritorio y móvil', 'Código React + Tailwind de cada pieza', 'Live chart y Live feed incluidos', 'Se ordena solo del móvil al escritorio'],
-    soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias, suave y táctil como los componentes. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen de cada uno donde lo uses.',
-    soundIncludes: ['Los 15 sonidos en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV de cada uno', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
-    soundIncludesFree: ['Los 5 sonidos gratis en código (sounds.ts, sin archivos de audio)', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso', 'Los 15 después cambiando un archivo'],
+    soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias. Casi todos los sonidos de StackD son el Bot diciendo algo pequeñito. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen donde lo uses.',
+    soundIncludes: ['El sonido en código (sounds.ts, con todos los sonidos de StackD)', 'Un archivo WAV', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
+    soundIncludesFree: ['El sonido en código (sounds.ts, con los 5 sonidos gratis)', 'Un archivo WAV', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
     soundFree: 'Gratis',
-    soundPack: 'Pack',
-    soundInPack: 'Parte del pack de sonidos: los 15 sonidos y un WAV de cada uno, en StackD Pro.',
-    soundInFree: 'Uno de los 5 sonidos gratis de StackD: tap, tick, pop y el interruptor.',
+    soundPack: 'Pro',
+    soundInPack: 'Parte de StackD Pro, con todos los demás sonidos.',
+    soundInFree: 'Uno de los 5 sonidos gratis de StackD: boop, blink, blob, yep y nope.',
     shapeWord: 'Palabra',
     sideAbout: 'El menú lateral de una app, en gelatina. Pliégalo en una barra de iconos o ábrelo: el ancho rebota un poco. El blob negro bajo la sección activa se desliza a la siguiente estirándose. En la barra, al señalar un icono sale su nombre al lado; los grupos se abren y sus elementos caen uno a uno. Abajo, tú, con el Bot de avatar.',
     sideIncludes: ['Archivo de Figma abierto y plegado', 'Código React + Tailwind, con el Bot', 'Tus secciones, grupos, contadores e iconos', 'Ratón, táctil y teclado ( [ pliega )'],
@@ -581,7 +581,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 // The paid ones; everything else is free
 // Squeeze button and Split list are free, like the next new ones for now
 const PRICE: Partial<Record<Id, string>> = {
-  // a sound from the pack: all 15 for €7 (the free five have no price)
+  // a Pro sound (the free five have no price)
   ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro' }
 
 
@@ -598,7 +598,8 @@ const COLORS = [
 // Where each component is delivered
 const GUMROAD: Record<Id, string> = {
   // the five free sounds are one free product, the other nine come in the €7 pack
-  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `https://arnolop.gumroad.com/l/${FREE_SOUNDS.includes(n) ? 'stackd_sounds_free' : 'stackd_sounds'}?wanted=true`])) as Record<SndId, string>),
+  // sounds aren't on Gumroad: each one's page has its download (the link is only its key here)
+  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `https://www.stackd.codes/components/sound-${n}`])) as Record<SndId, string>),
   bot: 'https://arnolop.gumroad.com/l/stackd?wanted=true',
   prompt: 'https://arnolop.gumroad.com/l/prompt_bar?wanted=true',
   pay: 'https://arnolop.gumroad.com/l/slide_to_pay?wanted=true',
@@ -710,7 +711,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   avatar: 'bot-avatar',
   snow: 'snow-layer',
   lava: 'lava-lines',
-  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, FREE_SOUNDS.includes(n) ? 'stackd-sounds-free' : 'stackd-sounds'])) as Record<SndId, string>),
+  ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `sound-${n}`])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
   tape: 'tape-measure',

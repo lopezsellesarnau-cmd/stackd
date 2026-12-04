@@ -166,10 +166,10 @@ export function BotPaywall({
 
   useEffect(() => { setSoundOn(sounds.isEnabled()); return sounds.subscribe(setSoundOn) }, [])
   const first = useRef(true)
-  useEffect(() => { if (first.current) { first.current = false; return } sounds.play('tick') }, [active])
+  useEffect(() => { if (first.current) { first.current = false; return } sounds.play('blink') }, [active])
 
   const go = (i: number) => { const n = Math.max(0, Math.min(plans.length - 1, i)); if (n !== active) { setActive(n); setState('idle'); setTilt({ x: 0, y: 0 }) } }
-  const pickBilling = (b: Billing) => { if (b === billing) return; setBilling(b); sounds.play(b === 'year' ? 'toggleOn' : 'toggleOff') }
+  const pickBilling = (b: Billing) => { if (b === billing) return; setBilling(b); sounds.play(b === 'year' ? 'yep' : 'nope') }
 
   // scroll moves through the plans (desktop); the page only stops scrolling while there's a plan to move to
   useEffect(() => {
@@ -217,9 +217,9 @@ export function BotPaywall({
 
   const choose = async () => {
     if (state !== 'idle') return
-    sounds.play('tap')
+    sounds.play('boop')
     const r = onSelect?.(plan, billing)
-    const done = () => { setState('done'); sounds.play('pop') }
+    const done = () => { setState('done'); sounds.play('blob') }
     if (r && typeof (r as Promise<unknown>).then === 'function') {
       setState('busy')
       try { await r; done() } catch { setState('idle') }
@@ -260,7 +260,7 @@ export function BotPaywall({
       type="button"
       aria-label={soundOn ? 'Sound off' : 'Sound on'}
       aria-pressed={soundOn}
-      onClick={() => { const on = !soundOn; sounds.setEnabled(on); if (on) sounds.play('toggleOn', { force: true }) }}
+      onClick={() => { const on = !soundOn; sounds.setEnabled(on); if (on) sounds.play('yep', { force: true }) }}
       className="absolute right-4 top-4 z-20 grid h-9 w-9 place-items-center rounded-full transition-colors"
       style={{ background: c.page, boxShadow: `0 0 0 1px ${c.line}`, color: soundOn ? c.ink : c.mute }}
     >

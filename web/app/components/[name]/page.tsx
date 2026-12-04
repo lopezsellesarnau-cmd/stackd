@@ -27,7 +27,7 @@ const SITE = 'https://www.stackd.codes'
 export function generateMetadata({ params }: { params: { name: string } }): Metadata {
   const e = REGISTRY[params.name]
   if (!e) return {}
-  const title = `${e.title}: React + Tailwind component${e.free ? ', free' : ''} | StackD`
+  const title = `${e.title}: ${CATALOG[params.name]?.cat === 'sounds' ? 'UI sound for the web, Web Audio + WAV' : 'React + Tailwind component'}${e.free ? ', free' : ''} | StackD`
   return {
     title,
     description: e.description,
@@ -54,7 +54,8 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
   const place = CATALOG[params.name]
   if (!e || !place) notFound()
   const item = e.item as Item
-  const files = item.files.map((f) => f.path.split('/').pop()!)
+  const sound = place.cat === 'sounds' ? params.name.replace(/^sound-/, '') : ''
+  const files = [...item.files.map((f) => f.path.split('/').pop()!), ...(sound ? [`stackd-${sound}.wav`] : [])]
   const lines = item.files.reduce((n, f) => n + f.content.split('\n').length, 0)
   const needsBot = item.registryDependencies?.some((d) => d.endsWith('/bot.json'))
   const deps = item.dependencies ?? []
@@ -69,7 +70,7 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
     description: e.description,
     image: `${SITE}/components/${e.name}.webp`,
     url: `${SITE}/components/${e.name}`,
-    category: `${CAT_LABEL[place.cat]} · React component`,
+    category: `${CAT_LABEL[place.cat]} · ${sound ? 'UI sound' : 'React component'}`,
     brand: { '@type': 'Brand', name: 'StackD' },
     offers: { '@type': 'Offer', price: e.free ? '0' : '59', priceCurrency: 'EUR', url: e.free ? `${SITE}/components/${e.name}` : PRO_URL, availability: 'https://schema.org/InStock' },
   }
@@ -111,10 +112,10 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
             <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-y-2.5 text-[14px]">
               <dt className="text-fg-dim">Category</dt><dd>{CAT_LABEL[place.cat]}</dd>
               <dt className="text-fg-dim">Plan</dt><dd>{e.free ? 'Free' : 'StackD Pro'}</dd>
-              <dt className="text-fg-dim">Code</dt><dd>React + Tailwind, TypeScript · {lines.toLocaleString('en')} lines</dd>
+              <dt className="text-fg-dim">Code</dt><dd>{sound ? 'TypeScript, Web Audio' : 'React + Tailwind, TypeScript'} · {lines.toLocaleString('en')} lines</dd>
               <dt className="text-fg-dim">Files</dt><dd className="mono text-[12.5px] leading-[1.9]">{files.join(', ')}</dd>
               <dt className="text-fg-dim">Needs</dt>
-              <dd>{[needsBot ? 'The Bot (installed with it)' : '', ...deps].filter(Boolean).join(', ') || 'React and Tailwind only'}</dd>
+              <dd>{[needsBot ? 'The Bot (installed with it)' : '', ...deps].filter(Boolean).join(', ') || (sound ? 'Nothing: any web app' : 'React and Tailwind only')}</dd>
               <dt className="text-fg-dim">Agents</dt><dd>MCP server and shadcn registry</dd>
             </dl>
           </Section>
