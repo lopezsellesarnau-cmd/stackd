@@ -960,7 +960,29 @@ function renderTile(id: Id, t: T) {
  * One store tile on its own, live and interactive, with its Open pop-up: for the product pages (/components/<name>).
  * Same code as the grid, in English, at the tile's own shape (a square, or wide or short where the grid makes it so).
  */
+// Snow's page shows the full preview right away (Mac desktop or components), not the small tile
+function SnowStage() {
+  const t = COPY.en
+  const [mode, setMode] = useState<SnowMode>('mac')
+  const [falling, setFalling] = useState(true)
+  const [clear, setClear] = useState(0)
+  const pill = (on: boolean) => `rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${on ? 'bg-ink text-paper' : 'bg-paper text-fg-muted hover:text-ink'}`
+  return (
+    <div className="w-full">
+      <div className="aspect-[4/5] w-full sm:aspect-[16/10]"><SnowPreview mode={mode} falling={falling} clear={clear} /></div>
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" className={pill(mode === 'mac')} onClick={() => setMode('mac')}>{t.snowMac}</button>
+        <button type="button" className={pill(mode === 'web')} onClick={() => setMode('web')}>{t.snowWeb}</button>
+        <span className="mx-1 h-4 w-px bg-line" />
+        <button type="button" className={pill(false)} onClick={() => setFalling(!falling)}>{falling ? 'Stop snowing' : 'Let it snow'}</button>
+        <button type="button" className={pill(false)} onClick={() => setClear((c) => c + 1)}>{t.snowClear}</button>
+      </div>
+    </div>
+  )
+}
+
 export function StoreTile({ id }: { id: string }) {
+  if (id === 'snow') return <SnowStage />
   const size = SIZE[id as Id] ?? {}
   return (
     <div className="w-full" style={{ aspectRatio: `${(size.cols ?? 1) * 4} / ${size.rows ?? 4}` }}>
