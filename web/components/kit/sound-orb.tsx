@@ -26,13 +26,14 @@ export const SOUND_LOOK: Record<SoundName, Look> = {
   toggleOn: { shape: 'pill', paint: 'sea' },
   toggleOff: { shape: 'pill', paint: 'metal' },
   jelly: { shape: 'drop', paint: 'pop' },
-  swoosh: { shape: 'arch', paint: 'neon' },
+  swoosh: { shape: 'circle', paint: 'neon' },
   send: { shape: 'hexagon', paint: 'metal' },
   thud: { shape: 'squircle', paint: 'fire' },
   paper: { shape: 'arch', paint: 'metal' },
   success: { shape: 'clover', paint: 'sea' },
   error: { shape: 'triangle', paint: 'fire' },
   notify: { shape: 'hexagon', paint: 'neon' },
+  rainbow: { shape: 'arch', paint: 'neon' },
 }
 
 const LUTS = new Map<string, Uint8ClampedArray>()

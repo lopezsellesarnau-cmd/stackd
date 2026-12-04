@@ -1,4 +1,4 @@
-// The free StackD Sounds (5 of the 14): kit/src/components/soundsFree.ts, made from sounds.ts: node scripts/build-sounds-free.mjs
+// The free StackD Sounds (5 of the 15): kit/src/components/soundsFree.ts, made from sounds.ts: node scripts/build-sounds-free.mjs
 // Same API and the same file name once installed (sounds.ts), so moving up to the pack is just replacing the file.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -9,7 +9,7 @@ const FREE = ['tap', 'tick', 'pop', 'toggleOn', 'toggleOff']
 let s = readFileSync(join(DIR, 'sounds.ts'), 'utf8')
 
 // the header and the type
-s = s.replace(' * StackD Sounds · StackD Kit\n', ' * StackD Sounds (free) · StackD Kit\n * The five free sounds: tap, tick, pop, toggleOn, toggleOff. The pack has all 14 (stackd.codes).\n *\n')
+s = s.replace(' * StackD Sounds · StackD Kit\n', ' * StackD Sounds (free) · StackD Kit\n * The five free sounds: tap, tick, pop, toggleOn, toggleOff. The pack has all 15 (stackd.codes).\n *\n')
 s = s.replace(/export type SoundName =[\s\S]*?\n\n/, `export type SoundName = ${FREE.map((n) => `'${n}'`).join(' | ')}\n\n`)
 
 // the sounds: keep the free entries (with the comment above each)

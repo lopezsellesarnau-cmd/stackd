@@ -16,7 +16,7 @@
 
 export type SoundName =
   | 'tap' | 'tick' | 'type' | 'pop' | 'toggleOn' | 'toggleOff'
-  | 'jelly' | 'swoosh' | 'send' | 'thud' | 'paper' | 'success' | 'error' | 'notify'
+  | 'jelly' | 'swoosh' | 'send' | 'thud' | 'paper' | 'success' | 'error' | 'notify' | 'rainbow'
 
 export type PlayOptions = {
   /** 0 to 1, on top of the master volume. */
@@ -111,6 +111,23 @@ const SOUNDS: Record<SoundName, Make> = {
     }
     return 0.65
   },
+  // paid, sent, all done: seven notes climbing like the bands of a rainbow, then a warm chord that glows and fades
+  rainbow: (c, o, t, p) => {
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500; lp.Q.value = 0.5; lp.connect(o)
+    // C major pentatonic, two octaves up: each band a little brighter and a little longer than the last
+    ;[523.25, 659.25, 783.99, 880, 1046.5, 1318.5, 1568].forEach((f, i) => {
+      const d = i * 0.05
+      tone(c, lp, t + d, 'sine', f * p, f * p, 0, 0.13 - i * 0.008, 0.003, 0.3 + i * 0.05)
+      tone(c, lp, t + d, 'triangle', f * 2 * p, f * 2 * p, 0, 0.018, 0.002, 0.08) // a glassy edge on each note
+    })
+    // the glow: a soft major chord (with the ninth) swelling under the last notes, each voice doubled a hair apart
+    // so it shimmers
+    const glow = t + 0.26
+    for (const f of [261.63, 392, 523.25, 587.33, 659.25]) for (const k of [0.997, 1.003]) tone(c, lp, glow, 'sine', f * k * p, f * k * p, 0, 0.026, 0.09, 0.85)
+    // and a little air sparkling on top
+    noise(c, lp, t + 0.3, 'bandpass', 5000 * p, 3, 0.025, 0.04, 0.24, 8000 * p)
+    return 1.25
+  },
 }
 
 export const SOUND_NAMES = Object.keys(SOUNDS) as SoundName[]
@@ -119,7 +136,7 @@ export const SOUND_NAMES = Object.keys(SOUNDS) as SoundName[]
 // (tick, type) a little under the rest, nothing much louder than a tap.
 const LEVEL: Record<SoundName, number> = {
   tap: 1.3, tick: 1.6, type: 1.2, pop: 0.7, toggleOn: 1.18, toggleOff: 1.33, jelly: 0.63,
-  swoosh: 2.5, send: 1.38, thud: 0.44, paper: 2.4, success: 0.9, error: 0.9, notify: 0.87,
+  swoosh: 2.5, send: 1.38, thud: 0.44, paper: 2.4, success: 0.9, error: 0.9, notify: 0.87, rainbow: 1,
 }
 
 // ── the player ──

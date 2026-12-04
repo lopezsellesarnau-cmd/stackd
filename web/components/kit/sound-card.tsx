@@ -27,6 +27,7 @@ export const SOUND_INFO: Record<SoundName, { label: string; about: string }> = {
   success: { label: 'Success', about: 'Two bright notes when it’s done' },
   error: { label: 'Error', about: 'Two soft low notes, never harsh' },
   notify: { label: 'Notify', about: 'A small bell, struck twice' },
+  rainbow: { label: 'Rainbow', about: 'Notes climbing into a glow, for paid and done' },
 }
 
 /** The five that come free; the rest are Pro. */

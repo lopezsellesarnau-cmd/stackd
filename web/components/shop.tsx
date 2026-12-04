@@ -210,11 +210,11 @@ const COPY = {
     mobile: 'Mobile',
     dashIncludes: ['Figma file, light and dark, desktop and phone', 'React + Tailwind code for every piece', 'Live chart and Live feed included', 'Lays itself out from phone to desktop'],
     soundAbout: 'Made in the browser with Web Audio: no files to load, no licences, soft and tactile like the components. Off until the user turns sounds on; tune each one\'s pitch and volume where you use it.',
-    soundIncludes: ['All 14 sounds in code (sounds.ts, no audio files)', 'A WAV file of each', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
-    soundIncludesFree: ['The 5 free sounds in code (sounds.ts, no audio files)', 'One switch to turn sounds on and off', 'Pitch and volume per use', 'All 14 later by replacing one file'],
+    soundIncludes: ['All 15 sounds in code (sounds.ts, no audio files)', 'A WAV file of each', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
+    soundIncludesFree: ['The 5 free sounds in code (sounds.ts, no audio files)', 'One switch to turn sounds on and off', 'Pitch and volume per use', 'All 15 later by replacing one file'],
     soundFree: 'Free',
     soundPack: 'Pack',
-    soundInPack: 'Part of the Sounds pack: all 14 sounds and a WAV file of each, in StackD Pro.',
+    soundInPack: 'Part of the Sounds pack: all 15 sounds and a WAV file of each, in StackD Pro.',
     soundInFree: 'One of the 5 free StackD sounds: tap, tick, pop, toggle on and off.',
     shapeWord: 'Word',
     sideAbout: 'An app side menu that moves like jelly. Fold it into a rail of icons or open it: the width springs a little. The black blob under the section you are on slides to the next one, stretching on the way. In the rail, pointing at an icon pops its name out; groups open with their items dropping in one by one. At the bottom, you, with the Bot as your avatar.',
@@ -428,11 +428,11 @@ const COPY = {
     mobile: 'Móvil',
     dashIncludes: ['Archivo de Figma, claro y oscuro, escritorio y móvil', 'Código React + Tailwind de cada pieza', 'Live chart y Live feed incluidos', 'Se ordena solo del móvil al escritorio'],
     soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias, suave y táctil como los componentes. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen de cada uno donde lo uses.',
-    soundIncludes: ['Los 14 sonidos en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV de cada uno', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
-    soundIncludesFree: ['Los 5 sonidos gratis en código (sounds.ts, sin archivos de audio)', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso', 'Los 14 después cambiando un archivo'],
+    soundIncludes: ['Los 15 sonidos en código (sounds.ts, sin archivos de audio)', 'Un archivo WAV de cada uno', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
+    soundIncludesFree: ['Los 5 sonidos gratis en código (sounds.ts, sin archivos de audio)', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso', 'Los 15 después cambiando un archivo'],
     soundFree: 'Gratis',
     soundPack: 'Pack',
-    soundInPack: 'Parte del pack de sonidos: los 14 sonidos y un WAV de cada uno, en StackD Pro.',
+    soundInPack: 'Parte del pack de sonidos: los 15 sonidos y un WAV de cada uno, en StackD Pro.',
     soundInFree: 'Uno de los 5 sonidos gratis de StackD: tap, tick, pop y el interruptor.',
     shapeWord: 'Palabra',
     sideAbout: 'El menú lateral de una app, en gelatina. Pliégalo en una barra de iconos o ábrelo: el ancho rebota un poco. El blob negro bajo la sección activa se desliza a la siguiente estirándose. En la barra, al señalar un icono sale su nombre al lado; los grupos se abren y sus elementos caen uno a uno. Abajo, tú, con el Bot de avatar.',
@@ -581,7 +581,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 // The paid ones; everything else is free
 // Squeeze button and Split list are free, like the next new ones for now
 const PRICE: Partial<Record<Id, string>> = {
-  // a sound from the pack: all 14 for €7 (the free five have no price)
+  // a sound from the pack: all 15 for €7 (the free five have no price)
   ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', toast: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro' }
 
 
