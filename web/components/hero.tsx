@@ -92,18 +92,19 @@ export function Hero<Id extends string>({
   const [agent, setAgent] = useState<(typeof AGENTS)[number]['id']>('claude')
   const [copied, setCopied] = useState(false)
   const current = AGENTS.find((a) => a.id === agent)!
-  // The text on the left, the Chrome word Bot on the right (one column on a phone)
+  // The text on the left; the Bot in chrome, big, on the right side of the hero (wide screens only)
   const box = useRef<HTMLElement>(null)
-  const [w, setW] = useState(0)
+  const [size, setSize] = useState({ w: 0, h: 0 })
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
-    ro.observe(el)
+    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }))
+    ro.observe(el, { box: 'border-box' })
     return () => ro.disconnect()
   }, [])
-  const wide = w >= 900
-  const chromeW = wide ? Math.min(520, Math.round(w * 0.42)) : Math.max(260, w - 8)
+  const wide = size.w >= 980
+  // the Bot fills a little more than the hero's height; its canvas is 16:9, the Bot sits in its middle
+  const botH = Math.round(size.h * 1.25), botW = Math.round(botH * 16 / 9)
 
   const answer = async (prompt: string) => {
     const ids = findComponents(prompt, index)
@@ -122,8 +123,13 @@ export function Hero<Id extends string>({
 
   return (
     <section ref={box} className="relative mb-3 overflow-hidden rounded-[18px] bg-paper px-5 py-10 sm:px-10 sm:py-12">
-      <div className={`flex gap-8 ${wide ? 'items-center' : 'flex-col'}`}>
-        <div className="flex min-w-0 flex-1 flex-col items-start text-left">
+      {wide && size.h ? (
+        // the Bot in chrome, big, at the side: it melts under the cursor
+        <div className="absolute top-1/2 -translate-y-1/2" style={{ right: -botW * 0.2, width: botW, height: botH }}>
+          <ChromeWord shape="hexbot" cycle={false} width={botW} height={botH} glow={{ x: 0.5, y: 0.42 }} pull={0.75} />
+        </div>
+      ) : null}
+      <div className={`relative flex min-w-0 flex-col items-start text-left ${wide ? 'max-w-[600px]' : ''}`}>
         {/* the two other ways in: the skill for agents and the blog */}
           <nav className="mb-5 flex flex-wrap gap-2 text-[12.5px]">
             <a href="/skill" className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 font-medium transition-colors hover:bg-ink hover:text-paper">
@@ -165,14 +171,7 @@ export function Hero<Id extends string>({
               {t.keyNote}
             </p>
           </div>
-        </div>
-        {/* the Bot in chrome: it melts under the cursor */}
-        {w ? (
-          <div className="flex shrink-0 items-center justify-center rounded-[22px] bg-ink" style={{ width: chromeW, height: Math.round(chromeW * 0.72) }}>
-            <ChromeWord shape="hexbot" theme="dark" cycle={false} width={chromeW - 24} height={Math.round((chromeW - 24) * 0.5625 * 1.15)} glow={{ x: 0.56, y: 0.42 }} />
-          </div>
-        ) : null}
-      </div>
+</div>
     </section>
   )
 }
