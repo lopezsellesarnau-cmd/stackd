@@ -63,6 +63,7 @@ import { ChromeWord, type ChromeShape, type ChromeMaterial } from './kit/chrome-
 import { BotCookies } from './kit/bot-cookies'
 import { BotAvatar } from './kit/bot-avatar'
 import { SnowLayer } from './kit/snow-layer'
+import { LavaLines, type LavaPaint, type LavaShape } from './kit/lava-lines'
 import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
@@ -156,6 +157,13 @@ const COPY = {
     avatarAbout: 'A profile picture uploader. Empty, it\'s the Bot in a dashed circle, watching your cursor; drag a photo over it and the circle swells and the Bot\'s eyes widen. Drop it and it lands with a jelly squash. Drag to move it, scroll or pinch to zoom, with the rest of the photo faded around the circle so you see what\'s cut. Save gives your code the cropped image.',
     snowAbout: 'Snow that falls over your page and settles on your interface. Mark any element with data-snow and a soft drift builds on its top edge, following its rounded corners. Drag it and the drift goes with it; shake it and the snow slides off. Comes with StackD Snow, the same snow for your Mac.',
     snowIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Works with any component: add data-snow', 'Clear, stop and full-page or in one box', 'StackD Snow for Mac: snow on your windows'],
+    lavaAbout: 'A word, a circle or a person drawn in rows of small rounded bars. The paint moves like lava under glass: soft blobs melt slowly into each other, every bar has a bright rim, and your cursor stirs it. Chrome, four colour maps, or flat ink.',
+    lavaIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Any word, a circle or a person', 'Chrome, neon, fire, sea, pop or flat ink', 'Moves only on screen, still with reduced motion'],
+    lavaShape: 'Shape',
+    lavaWord: 'Word',
+    lavaCircle: 'Circle',
+    lavaPerson: 'Person',
+    lavaPaint: 'Paint',
     snowFalling: 'Snow',
     snowPreview: 'Preview',
     snowMac: 'Mac desktop',
@@ -367,6 +375,13 @@ const COPY = {
     avatarAbout: 'Para subir la foto de perfil. Vacío, es el Bot en un círculo discontinuo que mira tu cursor; arrastra una foto encima y el círculo se hincha y al Bot se le abren los ojos. Suéltala y cae con un rebote de gelatina. Arrastra para moverla, rueda o pellizca para hacer zoom, con el resto de la foto difuminado alrededor para ver qué se recorta. Al guardar, tu código recibe la imagen recortada.',
     snowAbout: 'Nieve que cae sobre tu página y se posa en tu interfaz. Marca cualquier elemento con data-snow y en su borde de arriba se forma un montoncito que sigue sus esquinas redondeadas. Arrástralo y la nieve va con él; sacúdelo y se cae. Incluye StackD Snow, la misma nieve para tu Mac.',
     snowIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Funciona con cualquier componente: añade data-snow', 'Limpiar, parar, y en toda la página o en una caja', 'StackD Snow para Mac: nieve en tus ventanas'],
+    lavaAbout: 'Una palabra, un círculo o una persona dibujados con filas de barritas redondeadas. La pintura se mueve como lava bajo cristal: manchas suaves que se funden despacio, cada barra con un borde brillante, y tu cursor la remueve. Cromo, cuatro mapas de color o tinta plana.',
+    lavaIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Cualquier palabra, un círculo o una persona', 'Cromo, neón, fuego, mar, pop o tinta plana', 'Solo se mueve en pantalla, quieto con movimiento reducido'],
+    lavaShape: 'Forma',
+    lavaWord: 'Palabra',
+    lavaCircle: 'Círculo',
+    lavaPerson: 'Persona',
+    lavaPaint: 'Pintura',
     snowFalling: 'Nieve',
     snowPreview: 'Vista',
     snowMac: 'Escritorio Mac',
@@ -508,11 +523,12 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'snow', cat: 'seasonal' },
+  { id: 'lava', cat: 'text' },
   { id: 'bot', cat: 'characters' },
   { id: 'hexdash', cat: 'templates' },
   { id: 'paywall', cat: 'templates' },
@@ -619,6 +635,7 @@ const GUMROAD: Record<Id, string> = {
   cookies: 'https://arnolop.gumroad.com/l/bot_cookies?wanted=true',
   avatar: 'https://arnolop.gumroad.com/l/bot_avatar?wanted=true',
   snow: '/components/snow-layer', // StackD Pro only: no Gumroad product
+  lava: '/components/lava-lines', // free, downloaded from the site
   // Not on Gumroad yet: the button says Coming soon
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
   gen: 'https://arnolop.gumroad.com/l/generate?wanted=true',
@@ -692,6 +709,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   cookies: 'bot-cookies',
   avatar: 'bot-avatar',
   snow: 'snow-layer',
+  lava: 'lava-lines',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, FREE_SOUNDS.includes(n) ? 'stackd-sounds-free' : 'stackd-sounds'])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
@@ -724,6 +742,7 @@ const FIND: Record<Id, [string, string]> = {
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
   paywall: ['Bot paywall', 'paywall pricing plans subscription checkout upgrade pro monthly yearly billing cards saas precios planes suscripcion pago mensual anual'],
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
+  lava: ['Lava lines', 'lava lines liquid chrome glass metal neon heat word text hero headline bars signal stripes circle person flowing melt lava liquido cromo cristal palabra titular barras lineas'],
   snow: ['Snow', 'snow christmas winter xmas holiday seasonal falling flakes settle drift canvas effect background nieve navidad invierno copos efecto fondo'],
   avatar: ['Bot avatar', 'avatar profile picture photo upload crop cropper zoom drag drop image user account bot foto de perfil subir recortar imagen usuario'],
   cookies: ['Bot cookies', 'cookie banner consent gdpr privacy cookies popup bot accept reject preferences toggles banner galletas consentimiento privacidad aviso de cookies rgpd'],
@@ -953,7 +972,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -2991,6 +3010,61 @@ function ToastTile({ t }: { t: T }) {
                 <span className="px-1">{t.darkT}</span>
               </Pick>
             </Choice>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Lava lines: the word in chrome on ink, live; the pop-up changes the shape, the word and the paint
+const LAVA_PAINTS: LavaPaint[] = ['metal', 'neon', 'fire', 'sea', 'pop', 'ink']
+function LavaTile({ t }: { t: T }) {
+  const [open, setOpen] = useState(false)
+  const [shape, setShape] = useState<LavaShape>('word')
+  const [paint, setPaint] = useState<LavaPaint>('metal')
+  const [text, setText] = useState('LAVA')
+  const [card, w] = useWidth<HTMLElement>()
+  const word = shape === 'word'
+  const props = { shape, paint, text: text || 'LAVA', theme: paint === 'ink' ? ('light' as const) : ('dark' as const) }
+  return (
+    <>
+      <article ref={card} className={`group ${tile} ${paint === 'ink' ? 'bg-paper' : 'bg-ink'}`}>
+        <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} Lava lines`} className="absolute inset-0 cursor-pointer" />
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          {open || !w ? null : <LavaLines key={`tile-${shape}`} {...props} width={Math.round(w * 0.86)} height={Math.round(w * (word ? 0.5 : 0.7))} />}
+        </div>
+        <TileOpen t={t} dark={paint !== 'ink'} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={paint !== 'ink'}
+          cat={t.cats.text}
+          name="Lava lines"
+          about={t.lavaAbout}
+          includes={t.lavaIncludes}
+          usage={`<LavaLines${word ? ` text="${props.text}"` : ` shape="${shape}"`}${paint !== 'metal' ? ` paint="${paint}"` : ''} />`}
+          href={GUMROAD.lava}
+          price={PRICE.lava}
+          onClose={() => setOpen(false)}
+          stage={<LavaLines key={`pop-${shape}-${props.text}`} {...props} width={word ? 560 : 400} height={word ? 260 : 400} />}
+          options={
+            <>
+              <Choice label={t.lavaShape}>
+                {(['word', 'circle', 'person'] as LavaShape[]).map((s) => (
+                  <Pick key={s} on={shape === s} label={s} onClick={() => setShape(s)}><span className="px-1">{s === 'word' ? t.lavaWord : s === 'circle' ? t.lavaCircle : t.lavaPerson}</span></Pick>
+                ))}
+              </Choice>
+              {word ? (
+                <input value={text} onChange={(e) => setText(e.target.value.toUpperCase().slice(0, 8))} aria-label={t.lavaWord} className="h-9 w-full rounded-full bg-card px-4 text-[13px] font-medium tracking-wide text-ink outline-none" />
+              ) : null}
+              <Choice label={t.lavaPaint}>
+                {LAVA_PAINTS.map((p) => (
+                  <Pick key={p} on={paint === p} label={p} onClick={() => setPaint(p)}><span className="px-1 capitalize">{p === 'metal' ? 'Chrome' : p}</span></Pick>
+                ))}
+              </Choice>
+            </>
           }
         />
       ) : null}

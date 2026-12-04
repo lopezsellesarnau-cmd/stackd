@@ -8,6 +8,7 @@ export const CAT_LABEL: Record<CatKey, string> = { seasonal: 'Seasonal', templat
 // wide: two columns in the store's grid; its product page gives it the full width
 export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }> = {
   'snow-layer': { id: 'snow', cat: 'seasonal', wide: true },
+  'lava-lines': { id: 'lava', cat: 'text' },
   'bot': { id: 'bot', cat: 'characters' },
   'live-dashboard': { id: 'dash', cat: 'templates', wide: true },
   'hex-dashboard': { id: 'hexdash', cat: 'templates', wide: true },
