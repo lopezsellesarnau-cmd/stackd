@@ -504,7 +504,6 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'avatar', cat: 'inputs' },
   { id: 'globe', cat: 'widgets' },
   { id: 'folder', cat: 'widgets' },
-  { id: 'heat', cat: 'text' },
   { id: 'records', cat: 'media' },
   { id: 'gen', cat: 'ai' },
   { id: 'chat', cat: 'ai' },
@@ -515,20 +514,15 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'side', cat: 'navigation' },
   { id: 'wheel', cat: 'inputs' },
   { id: 'radial', cat: 'navigation' },
-  // Card swap, Image accordion and Dot morph: off the store for now (4 dec 2026), too close to another store's;
-  // to be redesigned. Their registry entries stay, so whoever has them can still install them.
-  { id: 'ascii', cat: 'characters' },
-  { id: 'memo', cat: 'audio' },
+  // Off the store (4 dec 2026), too close to Bencho's blocks; to be redesigned in our own style: Card swap, Image
+  // accordion, Dot morph, Heat word, ASCII Bot, Voice memo, Before/after, Spending ring, Stacked bars.
   { id: 'pull', cat: 'loaders' },
   { id: 'toast', cat: 'notifications' },
   { id: 'palette', cat: 'navigation' },
   { id: 'prompt', cat: 'ai' },
-  { id: 'compare', cat: 'media' },
   { id: 'label', cat: 'inputs' },
   { id: 'tape', cat: 'inputs' },
   { id: 'split', cat: 'text' },
-  { id: 'ring', cat: 'cards' },
-  { id: 'bars', cat: 'cards' },
   { id: 'activity', cat: 'cards' },
   { id: 'clock', cat: 'widgets' },
   { id: 'flap', cat: 'text' },
