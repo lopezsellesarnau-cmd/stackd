@@ -56,6 +56,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'bot-feedback': { id: 'feedback', cat: 'inputs' },
   // every sound has its own page and download (the two all-in-one items, stackd-sounds and stackd-sounds-free,
   // stay in the registry for agents but have no page)
+  'sound-rainbow': { id: 'snd-rainbow', cat: 'sounds' },
   'sound-boop': { id: 'snd-boop', cat: 'sounds' },
   'sound-blink': { id: 'snd-blink', cat: 'sounds' },
   'sound-babble': { id: 'snd-babble', cat: 'sounds' },
@@ -70,5 +71,4 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'sound-yay': { id: 'snd-yay', cat: 'sounds' },
   'sound-hmm': { id: 'snd-hmm', cat: 'sounds' },
   'sound-psst': { id: 'snd-psst', cat: 'sounds' },
-  'sound-rainbow': { id: 'snd-rainbow', cat: 'sounds' },
 }

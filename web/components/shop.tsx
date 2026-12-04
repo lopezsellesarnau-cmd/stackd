@@ -575,7 +575,8 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'otp', cat: 'inputs' },
   { id: 'feedback', cat: 'inputs' },
   // the sounds, last: in their own category
-  ...SOUND_NAMES.map((n) => ({ id: `snd-${n}` as SndId, cat: 'sounds' as Cat })),
+  // Rainbow first: the newest, and the one for the best moment (paid, all done)
+  ...[...SOUND_NAMES].sort((a, b) => +(b === 'rainbow') - +(a === 'rainbow')).map((n) => ({ id: `snd-${n}` as SndId, cat: 'sounds' as Cat })),
 ]
 
 // The paid ones; everything else is free
