@@ -1,6 +1,6 @@
 // POST /api/download { name, email, key? } → { url }: a one-minute link to the component's zip.
 // Free components need an email; paid ones also need a StackD Pro key (or an older Gumroad key for that
-// component). name "pro" is the whole bundle and "figma" the StackD Kit plugin: Pro key only. Every download is logged with its email.
+// component). name "pro" is the whole bundle, "figma" the StackD Kit plugin and "snow-mac" the Mac app: Pro key only. Every download is logged with its email.
 import { REGISTRY } from '@/registry'
 import { canGet } from '@/lib/licence'
 import { isPro } from '@/lib/pro'
@@ -21,9 +21,9 @@ export async function POST(req: Request) {
 
   let file: string
   let pro = false
-  if (name === 'pro' || name === 'figma') {
-    // the whole bundle, or the StackD Kit plugin for Figma: Pro only
-    if (!(await isPro(key))) return no(name === 'figma' ? 'The Figma plugin comes with StackD Pro.' : 'That key is not an active StackD Pro key.', 403)
+  if (name === 'pro' || name === 'figma' || name === 'snow-mac') {
+    // the whole bundle, the StackD Kit plugin for Figma, or the StackD Snow app for Mac: Pro only
+    if (!(await isPro(key))) return no(name === 'figma' ? 'The Figma plugin comes with StackD Pro.' : name === 'snow-mac' ? 'StackD Snow for Mac comes with StackD Pro.' : 'That key is not an active StackD Pro key.', 403)
     file = `${name}.zip`; pro = true
   } else {
     const entry = REGISTRY[name]
