@@ -63,6 +63,7 @@ import { ChromeWord, type ChromeShape, type ChromeMaterial } from './kit/chrome-
 import { BotCookies } from './kit/bot-cookies'
 import { BotAvatar } from './kit/bot-avatar'
 import { SnowLayer } from './kit/snow-layer'
+import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
 import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
@@ -156,6 +157,9 @@ const COPY = {
     snowAbout: 'Snow that falls over your page and settles on your interface. Mark any element with data-snow and a soft drift builds on its top edge, following its rounded corners. Drag it and the drift goes with it; shake it and the snow slides off. Comes with StackD Snow, the same snow for your Mac.',
     snowIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Works with any component: add data-snow', 'Clear, stop and full-page or in one box', 'StackD Snow for Mac: snow on your windows'],
     snowFalling: 'Snow',
+    snowPreview: 'Preview',
+    snowMac: 'Mac desktop',
+    snowWeb: 'Components',
     snowClear: 'Clear snow',
     avatarIncludes: ['Figma file, every state, light and dark', 'React + Tailwind code, the Bot included', 'Drag and drop, crop, zoom, pinch', 'Gives you a square JPEG, WebP or PNG', 'Mouse, touch and keyboard'],
     cookiesIncludes: ['Figma file, at rest and customize, light and dark', 'React + Tailwind code, the Bot included', 'Remembers the choice (localStorage) and calls onChoice', 'Your words and your own categories', 'Real switches for screen readers, light and dark'],
@@ -364,6 +368,9 @@ const COPY = {
     snowAbout: 'Nieve que cae sobre tu página y se posa en tu interfaz. Marca cualquier elemento con data-snow y en su borde de arriba se forma un montoncito que sigue sus esquinas redondeadas. Arrástralo y la nieve va con él; sacúdelo y se cae. Incluye StackD Snow, la misma nieve para tu Mac.',
     snowIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Funciona con cualquier componente: añade data-snow', 'Limpiar, parar, y en toda la página o en una caja', 'StackD Snow para Mac: nieve en tus ventanas'],
     snowFalling: 'Nieve',
+    snowPreview: 'Vista',
+    snowMac: 'Escritorio Mac',
+    snowWeb: 'Componentes',
     snowClear: 'Limpiar nieve',
     avatarIncludes: ['Archivo de Figma, todos los estados, claro y oscuro', 'Código en React + Tailwind, con el Bot incluido', 'Arrastrar y soltar, recortar, zoom, pellizco', 'Te da una imagen cuadrada en JPEG, WebP o PNG', 'Ratón, táctil y teclado'],
     cookiesIncludes: ['Archivo de Figma, en reposo y personalizar, claro y oscuro', 'Código en React + Tailwind, con el Bot incluido', 'Recuerda la elección (localStorage) y llama a onChoice', 'Tus textos y tus propias categorías', 'Interruptores reales para lectores de pantalla, claro y oscuro'],
@@ -2992,6 +2999,7 @@ function SnowTile({ t }: { t: T }) {
   const [open, setOpen] = useState(false)
   const [falling, setFalling] = useState(true)
   const [clear, setClear] = useState(0)
+  const [mode, setMode] = useState<SnowMode>('mac')
   return (
     <>
       <article className={`group ${tile} bg-ink`}>
@@ -3011,13 +3019,19 @@ function SnowTile({ t }: { t: T }) {
           href={GUMROAD.snow}
           price={PRICE.snow}
           onClose={() => setOpen(false)}
-          stage={<div className="h-full min-h-[360px] w-full rounded-[18px]"><SnowScene big falling={falling} clear={clear} /></div>}
+          stage={<SnowPreview mode={mode} falling={falling} clear={clear} />}
           options={
+            <>
+            <Choice label={t.snowPreview}>
+              <Pick on={mode === 'mac'} label={t.snowMac} onClick={() => setMode('mac')}><span className="px-1">{t.snowMac}</span></Pick>
+              <Pick on={mode === 'web'} label={t.snowWeb} onClick={() => setMode('web')}><span className="px-1">{t.snowWeb}</span></Pick>
+            </Choice>
             <Choice label={t.snowFalling}>
               <Pick on={falling} label={t.on} onClick={() => setFalling(true)}><span className="px-1">{t.on}</span></Pick>
               <Pick on={!falling} label={t.off} onClick={() => setFalling(false)}><span className="px-1">{t.off}</span></Pick>
               <Pick on={false} label={t.snowClear} onClick={() => setClear((c) => c + 1)}><span className="px-1">{t.snowClear}</span></Pick>
             </Choice>
+            </>
           }
         />
       ) : null}

@@ -100,10 +100,10 @@ export function SnowLayer({ amount = 180, wind = 0.15, depth = 18, build = 2, gr
       const o = box ? box.getBoundingClientRect() : null
       for (const el of Array.from(els)) {
         const b = el.getBoundingClientRect()
-        const r = o ? { left: b.left - o.left, top: b.top - o.top, width: b.width } : b
+        const r = o ? { left: b.left - o.left, top: b.top - o.top, width: b.width, height: b.height } : b
         let p = piles.get(el)
         if (!p) {
-          const rad = radiusOf(el, r.width)
+          const rad = radiusOf(el, r.width, r.height)
           p = { el, h: new Float32Array(Math.ceil(r.width / STEP) + 1), x: r.left, y: r.top, w: r.width, vx: 0, vy: 0, seen: t, inset: 0, sweep: -1, base: new Float32Array(0), cap: new Float32Array(0) }
           shape(p, rad)
           piles.set(el, p)
@@ -112,16 +112,17 @@ export function SnowLayer({ amount = 180, wind = 0.15, depth = 18, build = 2, gr
         // eased speed, so one jumpy frame doesn't throw the snow
         p.vx += ((r.left - p.x) / dt - p.vx) * 0.5; p.vy += ((r.top - p.y) / dt - p.vy) * 0.5
         p.x = r.left; p.y = r.top; p.seen = t
-        if (Math.abs(r.width - p.w) > 1) { const h = new Float32Array(Math.ceil(r.width / STEP) + 1); h.set(p.h.subarray(0, Math.min(h.length, p.h.length))); p.h = h; p.w = r.width; shape(p, radiusOf(el, r.width)) }
+        if (Math.abs(r.width - p.w) > 1) { const h = new Float32Array(Math.ceil(r.width / STEP) + 1); h.set(p.h.subarray(0, Math.min(h.length, p.h.length))); p.h = h; p.w = r.width; shape(p, radiusOf(el, r.width, r.height)) }
       }
       for (const [el, p] of Array.from(piles)) if (!el.isConnected) { spill(p, 1); piles.delete(el) }
     }
     // snow leaves a drift as falling flakes (share of each column, 0..1)
     // The corner radius of the element, or of the card inside it (read again whenever its size changes: a component
     // can appear after the layer first sees its box, like a banner that shows a moment later)
-    const radiusOf = (el: Element, w: number) => {
+    // (never more than half the height: a pill's 9999px radius is a half-circle at each end, not one big arc)
+    const radiusOf = (el: Element, w: number, h: number) => {
       const cs = getComputedStyle(el), inner = el.firstElementChild ? getComputedStyle(el.firstElementChild) : null
-      return Math.min(w / 2, Math.max(parseFloat(cs.borderTopLeftRadius) || 0, inner ? parseFloat(inner.borderTopLeftRadius) || 0 : 0))
+      return Math.min(w / 2, h / 2, Math.max(parseFloat(cs.borderTopLeftRadius) || 0, inner ? parseFloat(inner.borderTopLeftRadius) || 0 : 0))
     }
     // The element's top edge, column by column (its rounded corners curve down), and how much snow each column can
     // hold: none where the corner is steep, most in the middle, with small natural bumps so a full drift isn't flat
