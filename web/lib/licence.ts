@@ -1,6 +1,8 @@
-// Gumroad licence keys: one per purchase, checked against the product's Gumroad ID.
+// Licence keys: a StackD Pro key (Polar) unlocks every paid component. Older Gumroad keys (one per purchase,
+// checked against the product's Gumroad ID) keep working for what they bought.
 // Shared by the shadcn registry (/r) and the MCP server (/mcp).
 import type { RegistryEntry } from '@/registry'
+import { isPro, PRO_URL } from '@/lib/pro'
 
 // A key that passed stays good for a while, so several installs don't call Gumroad each time
 const passed = new Map<string, number>()
@@ -33,11 +35,12 @@ export function keysOf(req: Request) {
   return raw.split(',').map((k) => k.trim()).filter(Boolean).slice(0, 20)
 }
 
-/** Free, or one of the keys is for this product */
+/** Free, a Pro key, or a Gumroad key for this product */
 export async function canGet(entry: RegistryEntry, keys: string[]) {
   if (entry.free) return true
-  for (const key of keys) if (await owns(entry.productId, key)) return true
+  for (const key of keys) if ((await isPro(key)) || (await owns(entry.productId, key))) return true
   return false
 }
 
-export const buyUrl = (entry: RegistryEntry) => `https://arnolop.gumroad.com/l/${entry.permalink}`
+/** Where to get a paid component: StackD Pro */
+export const buyUrl = (_entry: RegistryEntry) => PRO_URL

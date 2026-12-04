@@ -6,6 +6,8 @@ import { BlogShell } from '@/components/post'
 import { CopyCommand } from '@/components/copy-command'
 import { LiveTile } from '@/components/live-tile'
 import { BackButton } from '@/components/back-button'
+import { GetFiles } from '@/components/get-files'
+import { PRO_URL } from '@/lib/pro'
 import { REGISTRY } from '@/registry'
 import { CATALOG, CAT_LABEL } from '@/lib/catalog'
 import { markdown, readmeParts } from '@/lib/markdown'
@@ -21,7 +23,6 @@ export function generateStaticParams() {
 }
 
 const SITE = 'https://www.stackd.codes'
-const buy = (permalink: string) => `https://arnolop.gumroad.com/l/${permalink}?wanted=true`
 
 export function generateMetadata({ params }: { params: { name: string } }): Metadata {
   const e = REGISTRY[params.name]
@@ -70,7 +71,7 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
     url: `${SITE}/components/${e.name}`,
     category: `${CAT_LABEL[place.cat]} · React component`,
     brand: { '@type': 'Brand', name: 'StackD' },
-    offers: { '@type': 'Offer', price: e.free ? '0' : '7', priceCurrency: 'EUR', url: buy(e.permalink), availability: 'https://schema.org/InStock' },
+    offers: { '@type': 'Offer', price: e.free ? '0' : '59', priceCurrency: 'EUR', url: e.free ? `${SITE}/components/${e.name}` : PRO_URL, availability: 'https://schema.org/InStock' },
   }
 
   return (
@@ -95,14 +96,13 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
 
         {/* what it is, centred under it */}
         <div className="mx-auto mt-8 max-w-[680px] text-center">
-          <p className="text-[12px] text-fg-dim">{CAT_LABEL[place.cat]} · {e.free ? 'Free' : '€7'}</p>
+          <p className="text-[12px] text-fg-dim">{CAT_LABEL[place.cat]} · {e.free ? 'Free' : 'StackD Pro'}</p>
           <h1 className="mt-2 text-[30px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[40px]">{e.title}</h1>
           <p className="mx-auto mt-3 max-w-[56ch] text-[15px] leading-[1.55] text-fg-muted">{e.description}</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <a href={buy(e.permalink)} className="rounded-full bg-ink px-5 py-2.5 text-[13.5px] font-medium text-paper transition-transform hover:scale-[1.03]">{e.free ? 'Get it free' : 'Buy it · €7'}</a>
-            <Link href={`/#${place.id}`} className="rounded-full bg-card px-5 py-2.5 text-[13.5px] font-medium transition-colors hover:bg-ink hover:text-paper">See it in the store ›</Link>
+          <div className="mx-auto mt-6 max-w-[320px]">
+            <GetFiles name={e.name} free={e.free} />
           </div>
-          <p className="mt-3 text-[12px] text-fg-faint">{e.free ? 'Free on Gumroad: the download arrives in your inbox.' : 'Pay once on Gumroad: the download, plus a licence key for the registry and the MCP server.'}</p>
+          <Link href={`/#${place.id}`} className="mt-4 inline-block text-[13px] text-fg-muted underline-offset-4 hover:text-ink hover:underline">See it in the store ›</Link>
         </div>
 
         {/* the details, in one centred reading column */}
@@ -110,7 +110,7 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
           <Section title="Details">
             <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-y-2.5 text-[14px]">
               <dt className="text-fg-dim">Category</dt><dd>{CAT_LABEL[place.cat]}</dd>
-              <dt className="text-fg-dim">Plan</dt><dd>{e.free ? 'Free' : 'Paid, €7 once'}</dd>
+              <dt className="text-fg-dim">Plan</dt><dd>{e.free ? 'Free' : 'StackD Pro'}</dd>
               <dt className="text-fg-dim">Code</dt><dd>React + Tailwind, TypeScript · {lines.toLocaleString('en')} lines</dd>
               <dt className="text-fg-dim">Files</dt><dd className="mono text-[12.5px] leading-[1.9]">{files.join(', ')}</dd>
               <dt className="text-fg-dim">Needs</dt>
@@ -153,7 +153,7 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
                   <Link href={`/components/${n}`} className="group block">
                     <Image src={`/components/${n}.webp`} alt="" width={360} height={360} className="h-auto w-full rounded-[16px] bg-card transition-transform group-hover:scale-[1.02]" />
                     <p className="mt-2 text-[13.5px] font-medium">{REGISTRY[n].title}</p>
-                    <p className="text-[12px] text-fg-dim">{REGISTRY[n].free ? 'Free' : '€7'}</p>
+                    <p className="text-[12px] text-fg-dim">{REGISTRY[n].free ? 'Free' : 'Pro'}</p>
                   </Link>
                 </li>
               ))}

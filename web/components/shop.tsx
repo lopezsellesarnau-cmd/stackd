@@ -72,6 +72,7 @@ import { BotPaywall, PAYWALL_DEMO } from './kit/bot-paywall'
 import { RecordFlow, type FlowPicture } from './kit/record-flow'
 import { useLanguage } from './language-context'
 import { Hero } from './hero'
+import { GetFiles } from './get-files'
 
 const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif'
 
@@ -196,7 +197,7 @@ const COPY = {
     soundIncludesFree: ['The 5 free sounds in code (sounds.ts, no audio files)', 'One switch to turn sounds on and off', 'Pitch and volume per use', 'All 14 later by replacing one file'],
     soundFree: 'Free',
     soundPack: 'Pack',
-    soundInPack: 'Part of the Sounds pack: all 14 sounds and a WAV file of each, for €7.',
+    soundInPack: 'Part of the Sounds pack: all 14 sounds and a WAV file of each, in StackD Pro.',
     soundInFree: 'One of the 5 free StackD sounds: tap, tick, pop, toggle on and off.',
     shapeWord: 'Word',
     sideAbout: 'An app side menu that moves like jelly. Fold it into a rail of icons or open it: the width springs a little. The black blob under the section you are on slides to the next one, stretching on the way. In the rail, pointing at an icon pops its name out; groups open with their items dropping in one by one. At the bottom, you, with the Bot as your avatar.',
@@ -277,7 +278,7 @@ const COPY = {
     copied: 'Copied',
     setup: 'Set up once after buying',
     setupJson: 'Add the StackD registry to components.json:',
-    setupKey: 'Put the licence key from your Gumroad receipt in .env.local. Bought more than one? Separate the keys with commas.',
+    setupKey: 'Put the key from your StackD Pro receipt in .env.local.',
     cats: { templates: 'Templates', sounds: 'Sounds', ai: 'AI', characters: 'Characters', buttons: 'Buttons', inputs: 'Inputs', loaders: 'Loaders', cards: 'Cards', notifications: 'Notifications', text: 'Text', widgets: 'Widgets', navigation: 'Navigation', media: 'Images', audio: 'Audio' },
   },
   es: {
@@ -400,7 +401,7 @@ const COPY = {
     soundIncludesFree: ['Los 5 sonidos gratis en código (sounds.ts, sin archivos de audio)', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso', 'Los 14 después cambiando un archivo'],
     soundFree: 'Gratis',
     soundPack: 'Pack',
-    soundInPack: 'Parte del pack de sonidos: los 14 sonidos y un WAV de cada uno, por 7 €.',
+    soundInPack: 'Parte del pack de sonidos: los 14 sonidos y un WAV de cada uno, en StackD Pro.',
     soundInFree: 'Uno de los 5 sonidos gratis de StackD: tap, tick, pop y el interruptor.',
     shapeWord: 'Palabra',
     sideAbout: 'El menú lateral de una app, en gelatina. Pliégalo en una barra de iconos o ábrelo: el ancho rebota un poco. El blob negro bajo la sección activa se desliza a la siguiente estirándose. En la barra, al señalar un icono sale su nombre al lado; los grupos se abren y sus elementos caen uno a uno. Abajo, tú, con el Bot de avatar.',
@@ -481,7 +482,7 @@ const COPY = {
     copied: 'Copiado',
     setup: 'Configúralo una vez tras comprar',
     setupJson: 'Añade el registro de StackD a components.json:',
-    setupKey: 'Pon la clave de licencia del recibo de Gumroad en .env.local. ¿Compraste más de uno? Separa las claves con comas.',
+    setupKey: 'Pon la clave del recibo de StackD Pro en .env.local.',
     cats: { templates: 'Plantillas', sounds: 'Sonidos', ai: 'IA', characters: 'Personajes', buttons: 'Botones', inputs: 'Campos', loaders: 'Cargas', cards: 'Tarjetas', notifications: 'Notificaciones', text: 'Texto', widgets: 'Widgets', navigation: 'Navegación', media: 'Imágenes', audio: 'Audio' },
   },
 }
@@ -975,7 +976,7 @@ function BotTile({ t }: { t: T }) {
   )
 }
 
-/** The big pop-up: the live component on the left; details, options, code and the Gumroad button on the right. */
+/** The big pop-up: the live component on the left; details, options, code and the download on the right. */
 function Detail({
   t,
   cat,
@@ -1079,7 +1080,7 @@ function Detail({
             <code>{usage}</code>
           </pre>
 
-          {/* Only once it's on Gumroad (and so in the registry) */}
+          {/* Only once it's in the registry */}
           {href && REGISTRY_BY_HREF[href] ? <Install t={t} name={REGISTRY_BY_HREF[href]} paid={!!price} /> : null}
 
           <ul className="mt-5 space-y-1 text-fg-muted">
@@ -1092,20 +1093,12 @@ function Detail({
           </ul>
 
           <div className="mt-auto pt-6">
-            {/* Gumroad asks for the email and sends the files; it is also where paid components will sell */}
-            {href ? (
-              <a
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-10 w-full items-center justify-center rounded-full bg-ink px-4 font-medium text-paper transition-opacity hover:opacity-85"
-              >
-                {price ? `${t.buy} · ${price}` : t.get}
-              </a>
+            {/* Email for free ones; StackD Pro (or a Pro key) for paid ones. The files come straight from the site */}
+            {href && REGISTRY_BY_HREF[href] ? (
+              <GetFiles name={REGISTRY_BY_HREF[href]} free={!price} />
             ) : (
               <span className="flex h-10 w-full items-center justify-center rounded-full bg-card px-4 text-fg-dim">{t.soonGet}</span>
             )}
-            <p className="mt-2 text-[11px] text-fg-faint">{t.emailNote}</p>
           </div>
         </div>
       </div>

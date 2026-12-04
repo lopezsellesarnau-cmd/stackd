@@ -1,0 +1,41 @@
+// POST /api/download { name, email, key? } → { url }: a one-minute link to the component's zip.
+// Free components need an email; paid ones also need a StackD Pro key (or an older Gumroad key for that
+// component). name "pro" is the whole bundle, Pro key only. Every download is logged with its email.
+import { REGISTRY } from '@/registry'
+import { canGet } from '@/lib/licence'
+import { isPro } from '@/lib/pro'
+import { logDownload, signedZip, zipOf } from '@/lib/downloads'
+
+export const dynamic = 'force-dynamic'
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const no = (error: string, status: number) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
+
+export async function POST(req: Request) {
+  let body: { name?: unknown; email?: unknown; key?: unknown }
+  try { body = await req.json() } catch { return no('Bad request', 400) }
+  const name = typeof body.name === 'string' ? body.name : ''
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+  const key = typeof body.key === 'string' ? body.key.trim().slice(0, 200) : ''
+  if (!EMAIL.test(email) || email.length > 254) return no('Please enter a valid email.', 400)
+
+  let file: string
+  let pro = false
+  if (name === 'pro') {
+    if (!(await isPro(key))) return no('That key is not an active StackD Pro key.', 403)
+    file = 'pro.zip'; pro = true
+  } else {
+    const entry = REGISTRY[name]
+    if (!entry) return no('No such component.', 404)
+    if (!entry.free) {
+      if (!key || !(await canGet(entry, [key]))) return no('That key does not unlock this component.', 403)
+      pro = true
+    }
+    file = zipOf(name)
+  }
+
+  const url = await signedZip(file)
+  if (!url) return no('This download is not ready yet.', 404)
+  try { await logDownload(email, name, pro) } catch (e) { console.error(e) }
+  return Response.json({ url }, { headers: { 'Cache-Control': 'no-store' } })
+}

@@ -1,6 +1,6 @@
 // StackD's MCP server: https://www.stackd.codes/mcp (Streamable HTTP, stateless, JSON replies).
 // Lets AI agents (Claude, Codex, Grok, Le Chat…) list the components and get their code.
-// Free components are open; paid ones need the buyer's Gumroad licence key(s) as
+// Free components are open; paid ones need a StackD Pro key (or older Gumroad keys) as
 // "Authorization: Bearer <key>[,<key>…]" (or X-License-Key), the same keys as the shadcn registry.
 import { REGISTRY, type RegistryEntry } from '@/registry'
 import { buyUrl, canGet, keysOf } from '@/lib/licence'
@@ -20,7 +20,7 @@ const CORS = {
 const INSTRUCTIONS = `StackD interface components: React + Tailwind, no other libraries, every state included.
 Call list_components to see what exists, then get_component to get the files and where they go.
 Write each file at its path, install any npm dependencies listed, and import the component from there.
-Paid components need the user's Gumroad licence key, set when the server is added (Authorization: Bearer).
+Paid components need the user's StackD Pro licence key, set when the server is added (Authorization: Bearer).
 To design whole screens in the StackD style, install the StackD skill with get_skill (free).`
 
 const TOOLS = [
@@ -56,7 +56,7 @@ const text = (t: string, isError = false) => ({ content: [{ type: 'text', text: 
 
 function listText() {
   const rows = Object.values(REGISTRY).map((e) =>
-    `- ${e.name} · ${e.title} · ${e.free ? 'free' : `paid, €7 (${buyUrl(e)})`}\n  ${e.description}`)
+    `- ${e.name} · ${e.title} · ${e.free ? 'free' : `paid, in StackD Pro (${buyUrl(e)})`}\n  ${e.description}`)
   return `${rows.length} StackD components (React + Tailwind):\n\n${rows.join('\n')}\n\nGet one with get_component { "name": "<name>" }.`
 }
 
@@ -81,8 +81,8 @@ async function getText(name: string, keys: string[]) {
   if (!entry) return text(`No component called "${name}". Call list_components to see the names.`, true)
   if (!(await canGet(entry, keys))) {
     return text(keys.length
-      ? `None of the licence keys this server was added with is for ${entry.title}. Tell the user it costs €7 at ${buyUrl(entry)}; after buying, they add the key from their receipt to this server's Authorization header (several keys: comma-separated).`
-      : `${entry.title} is a paid component (€7). Tell the user to buy it at ${buyUrl(entry)}, then add this MCP server again with the licence key from their receipt as "Authorization: Bearer <key>".`, true)
+      ? `None of the licence keys this server was added with is for ${entry.title}. Tell the user it comes with StackD Pro (€59/year) at ${buyUrl(entry)}; after joining, they add the key from their receipt to this server's Authorization header (several keys: comma-separated).`
+      : `${entry.title} is a paid component, in StackD Pro (€59/year). Tell the user to join at ${buyUrl(entry)}, then add this MCP server again with the licence key from their receipt as "Authorization: Bearer <key>".`, true)
   }
   const { files: fs, deps } = files(entry)
   const lang = (p: string) => (p.endsWith('.ts') ? 'ts' : 'tsx')
