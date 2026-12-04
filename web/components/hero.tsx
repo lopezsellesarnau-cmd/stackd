@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { PromptBar } from './kit/prompt-bar'
-import { AsciiBot } from './kit/ascii-bot'
+import { Bot } from './kit/bot'
 
 /**
- * The top of the shop: what StackD is, a Prompt bar that finds components in the grid below, and the
- * one line that connects an AI agent to the MCP server (https://www.stackd.codes/mcp).
+ * The top of the shop, in StackD's own open style (redesign 4 dec 2026, to stop looking like other stores):
+ * on the left the line, what it is, the numbers and the Prompt bar that finds components in the grid below;
+ * on the right the Bot, big and live, the one thing that's only StackD. Connecting an AI agent to the MCP server
+ * (https://www.stackd.codes/mcp) is still here, folded into one line.
  */
 
 const MCP = 'https://www.stackd.codes/mcp'
-const FADE = 'linear-gradient(to right, black 0%, black 8%, transparent 27%, transparent 73%, black 92%, black 100%)'
+// Designers and engineers who've downloaded StackD components (Gumroad). Update it by hand.
+const PEOPLE = 25
 
 // What each agent needs to reach the MCP server
 const AGENTS = [
@@ -23,10 +26,13 @@ const AGENTS = [
 
 const TEXT = {
   en: {
-    title: 'Components your AI can install.',
-    intro: 'Interface components with the Figma file and the React code. Ask for one below, or connect your agent and let it add them for you.',
+    label: 'StackD · Interface components',
+    title: 'Small things you want to touch.',
+    intro: 'Interface components with a little life in them, each one with its React code and its Figma file. Your AI agent can install them too.',
+    stats: (n: number, free: number) => [`${n} components`, `${free} free`, `${PEOPLE} designers & engineers`],
+    born: 'The Bot · born in Hilo, Oct 2026',
     placeholder: 'Find a component: a loader with the Bot…',
-    connect: 'Connect your agent',
+    connect: 'Connect your AI agent',
     copy: 'Copy',
     copied: 'Copied',
     paste: 'Paste into',
@@ -38,10 +44,13 @@ const TEXT = {
       names.length === 1 ? `${names[0]}. It's first in the grid below.` : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}. They're first in the grid below.`,
   },
   es: {
-    title: 'Componentes que tu IA puede instalar.',
-    intro: 'Componentes de interfaz con el archivo de Figma y el código en React. Pide uno aquí abajo, o conecta tu agente y deja que los añada por ti.',
+    label: 'StackD · Componentes de interfaz',
+    title: 'Cosas pequeñas que dan ganas de tocar.',
+    intro: 'Componentes de interfaz con un poco de vida, cada uno con su código en React y su archivo de Figma. Tu agente de IA también puede instalarlos.',
+    stats: (n: number, free: number) => [`${n} componentes`, `${free} gratis`, `${PEOPLE} diseñadores e ingenieros`],
+    born: 'El Bot · nació en Hilo, oct 2026',
     placeholder: 'Busca un componente: un loader con el Bot…',
-    connect: 'Conecta tu agente',
+    connect: 'Conecta tu agente de IA',
     copy: 'Copiar',
     copied: 'Copiado',
     paste: 'Pégalo en',
@@ -84,25 +93,33 @@ export function Hero<Id extends string>({
   lang,
   index,
   onFind,
+  count,
+  free,
 }: {
   lang: 'en' | 'es'
   index: Record<Id, [string, string]>
   onFind: (ids: Id[] | null) => void
+  /** How many components, and how many of them are free */
+  count: number
+  free: number
 }) {
   const t = TEXT[lang]
   const [agent, setAgent] = useState<(typeof AGENTS)[number]['id']>('claude')
   const [copied, setCopied] = useState(false)
   const current = AGENTS.find((a) => a.id === agent)!
-  // The ASCII Bot behind it all: sized to the hero, bigger than it so the sphere fills the edges
+  const [connectOpen, setConnectOpen] = useState(false)
+  // the Bot's size follows the hero's width
   const box = useRef<HTMLElement>(null)
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  const [w, setW] = useState(1000)
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }))
-    ro.observe(el, { box: 'border-box' })
+    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    ro.observe(el)
     return () => ro.disconnect()
   }, [])
+  const wide = w >= 860
+  const botSize = wide ? Math.min(300, Math.round(w * 0.26)) : 132
 
   const answer = async (prompt: string) => {
     const ids = findComponents(prompt, index)
@@ -120,62 +137,62 @@ export function Hero<Id extends string>({
   }
 
   return (
-    <section ref={box} className="relative mb-3 overflow-hidden rounded-[18px] bg-paper px-5 py-10 sm:px-10 sm:py-14">
-      {size ? (
-        // Two ASCII Bots peeking in from the sides; they fade out before the text and the bar
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden text-ink opacity-70 lg:block" style={{ maskImage: FADE, WebkitMaskImage: FADE }}>
-          {(['hexagon', 'drop'] as const).map((shape, i) => {
-            const d = Math.round(size.h * 1.05)
-            return (
-              <div key={shape} className="absolute top-1/2 -translate-y-1/2" style={i ? { right: -d * 0.3 } : { left: -d * 0.3 }}>
-                <AsciiBot shape={shape} glyphs="binary" width={d} height={d} size={9} reach={70} />
-              </div>
-            )
-          })}
-        </div>
-      ) : null}
-      <div className="relative mx-auto flex max-w-[640px] flex-col items-center text-center">
-        {/* the two other ways in: the skill for agents and the blog */}
-        <nav className="mb-5 flex gap-2 text-[12.5px]">
-          <a href="/skill" className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 font-medium transition-colors hover:bg-ink hover:text-paper">
-            <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">New</span>
-            {t.skill} ›
-          </a>
-          <a href="/blog" className="rounded-full bg-card px-3 py-1.5 font-medium transition-colors hover:bg-ink hover:text-paper">{t.blog} ›</a>
-        </nav>
-        <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{t.title}</h2>
-        <p className="mt-3 max-w-[52ch] text-[14px] text-fg-dim">{t.intro}</p>
-
-        <div className="mt-7 w-full text-left">
-          <PromptBar compact bot={{ shape: 'drop' }} onSend={answer} placeholder={t.placeholder} />
-        </div>
-
-        <div className="mt-6 w-full text-left">
-          <p className="text-fg-faint">{t.connect}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5" role="tablist" aria-label={t.connect}>
-            {AGENTS.map((a) => (
-              <button
-                key={a.id}
-                role="tab"
-                aria-selected={agent === a.id}
-                onClick={() => { setAgent(a.id); setCopied(false) }}
-                className={`rounded-full px-3 py-1 transition-colors ${agent === a.id ? 'bg-ink text-paper' : 'bg-card text-fg-muted hover:text-ink'}`}
-              >
-                {a.label}
-              </button>
-            ))}
+    <section ref={box} className="relative mb-3 overflow-hidden rounded-[18px] bg-paper px-6 py-9 sm:px-12 sm:py-12">
+      <div className={`flex gap-10 ${wide ? 'items-center' : 'flex-col-reverse'}`}>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[11.5px] uppercase tracking-[0.14em] text-fg-faint">{t.label}</p>
+            {/* the two other ways in: the skill for agents and the blog */}
+            <nav className="flex gap-2 text-[12.5px]">
+              <a href="/skill" className="flex items-center gap-1.5 rounded-full bg-card py-1 pl-1.5 pr-3 font-medium transition-colors hover:bg-ink hover:text-paper">
+                <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">New</span>
+                {t.skill} ›
+              </a>
+              <a href="/blog" className="rounded-full bg-card px-3 py-1 font-medium transition-colors hover:bg-ink hover:text-paper">{t.blog} ›</a>
+            </nav>
           </div>
-          <div className="mt-2 flex items-start gap-3 rounded-[12px] bg-card px-3.5 py-3">
-            <pre className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[12px] leading-[1.6] text-ink">{current.code}</pre>
-            <button onClick={copy} className="shrink-0 rounded-full bg-paper px-3 py-1 text-[12px] font-medium transition-colors hover:bg-ink hover:text-paper">
-              {copied ? t.copied : t.copy}
+          <h2 className="mt-6 max-w-[14ch] text-[38px] font-medium leading-[1.02] tracking-[-0.035em] sm:text-[56px]">{t.title}</h2>
+          <p className="mt-4 max-w-[50ch] text-[15px] leading-[1.5] text-fg-dim">{t.intro}</p>
+          {/* the numbers, in mono like everywhere else in StackD */}
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[12.5px] text-fg-muted">
+            {t.stats(count, free).map((s) => <li key={s}>{s}</li>)}
+          </ul>
+
+          <div className="mt-7 max-w-[560px]">
+            <PromptBar compact bot={{ shape: 'drop' }} onSend={answer} placeholder={t.placeholder} />
+          </div>
+
+          {/* connecting an agent: one line, opens on demand */}
+          <div className="mt-4 max-w-[560px]">
+            <button type="button" aria-expanded={connectOpen} onClick={() => setConnectOpen((o) => !o)} className="flex items-center gap-1.5 text-[13px] font-medium text-fg-muted transition-colors hover:text-ink">
+              {t.connect}
+              <svg width="10" height="10" viewBox="0 0 12 12" aria-hidden className="transition-transform duration-300" style={{ transform: connectOpen ? 'rotate(90deg)' : undefined }}><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
+            {connectOpen ? (
+              <div className="mt-3">
+                <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={t.connect}>
+                  {AGENTS.map((a) => (
+                    <button key={a.id} role="tab" aria-selected={agent === a.id} onClick={() => { setAgent(a.id); setCopied(false) }}
+                      className={`rounded-full px-3 py-1 text-[12.5px] transition-colors ${agent === a.id ? 'bg-ink text-paper' : 'bg-card text-fg-muted hover:text-ink'}`}>
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-2 flex items-start gap-3 rounded-[12px] bg-card px-3.5 py-3">
+                  <pre className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[12px] leading-[1.6] text-ink">{current.code}</pre>
+                  <button onClick={copy} className="shrink-0 rounded-full bg-paper px-3 py-1 text-[12px] font-medium transition-colors hover:bg-ink hover:text-paper">{copied ? t.copied : t.copy}</button>
+                </div>
+                <p className="mt-2 text-[12px] text-fg-faint">{'where' in current ? `${t.paste} ${current.where}. ` : ''}{t.keyNote}</p>
+              </div>
+            ) : null}
           </div>
-          <p className="mt-2 text-[12px] text-fg-faint">
-            {'where' in current ? `${t.paste} ${current.where}. ` : ''}
-            {t.keyNote}
-          </p>
         </div>
+
+        {/* the Bot: big, live, watching the cursor; where it comes from, in small caps */}
+        <figure className={`flex shrink-0 flex-col items-center gap-4 ${wide ? 'pr-4' : ''}`}>
+          <Bot size={botSize} shape="hexagon" eyes="tall" follow={0.9} />
+          {wide ? <figcaption className="text-[11px] uppercase tracking-[0.14em] text-fg-faint">{t.born}</figcaption> : null}
+        </figure>
       </div>
     </section>
   )

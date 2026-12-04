@@ -69,12 +69,20 @@ export function PromptBar({
   const stop = useRef<AbortController | null>(null);
   const end = useRef<HTMLDivElement>(null);
 
-  // The field grows with the text, up to a point
+  // The field grows with the text, up to a point; measured again when its width changes (a narrow first layout
+  // would otherwise leave it stuck tall)
   useEffect(() => {
     const el = input.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+    };
+    fit();
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; fit(); } });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [text]);
 
   // Keep the latest words in view

@@ -627,6 +627,11 @@ const GUMROAD: Record<Id, string> = {
   acc: 'https://arnolop.gumroad.com/l/image_accordion?wanted=true',
 }
 
+// The hero's numbers: components (sounds aside) and how many of them have no price
+const COMPONENTS_ONLY = ITEMS.filter((it) => !it.id.startsWith('snd-'))
+const COMPONENT_COUNT = COMPONENTS_ONLY.length
+const FREE_COUNT = COMPONENTS_ONLY.filter((it) => !PRICE[it.id]).length
+
 const tile = 'relative h-full min-h-[inherit] overflow-hidden rounded-[18px]'
 
 /**
@@ -870,7 +875,7 @@ export function Shop() {
 
       <OpenAsPage.Provider value>
       <main id="contenido">
-        <Hero lang={lang} index={FIND} onFind={(ids) => { setFound(ids); if (ids) setShelf('components') }} />
+        <Hero lang={lang} index={FIND} count={COMPONENT_COUNT} free={FREE_COUNT} onFind={(ids) => { setFound(ids); if (ids) setShelf('components') }} />
 
         {/* the shelves, and the tags for the components */}
         <div className="mb-3 flex flex-col gap-3 px-1 lg:flex-row lg:items-center">

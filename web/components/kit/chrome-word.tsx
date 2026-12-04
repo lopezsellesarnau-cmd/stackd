@@ -153,7 +153,8 @@ export function ChromeWord({
     const st = s.current
     const c = canvas.current
     if (!c) return
-    const r = Math.min(2, window.devicePixelRatio || 1)
+    // sharp, but never more than ~700k pixels to paint each frame (a big canvas on a Retina screen would stutter)
+    const r = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(700000 / (width * height)))
     const w = Math.round(width * r), h = Math.round(height * r)
     c.width = w; c.height = h
     st.fw = w; st.fh = h
@@ -163,6 +164,9 @@ export function ChromeWord({
     // Blur radius of each pass, px. Letters get less, so the holes in e, a and o stay open
     const rad = Math.max(2, Math.round((shape === 'word' || shape === 'hexbot' ? 4.5 : 7) * r * u0))
     const buf = new Float32Array(w * h)
+    // the Bot: its body blurred once, and one blurred eye (see draw)
+    let bodyF: Float32Array | null = null
+    let eyeT: { eh: number; w: number; h: number; data: Float32Array } | null = null
     const out = c.getContext('2d')!
     const img = out.createImageData(w, h)
     let lut = new Uint8ClampedArray(0), lutKey = ''
@@ -185,17 +189,48 @@ export function ChromeWord({
         g.textAlign = 'center'; g.textBaseline = 'middle'
         g.fillText(text, w / 2, h / 2 + size * 0.05)
       } else if (shape === 'hexbot') {
-        // The Bot, hexagon body (the same outline as Bot.tsx), its two tall eyes cut out and looking toward the hand
-        const k = 160 * u / 100, ox = w / 2 - 50 * k, oy = h / 2 - 50 * k
-        g.save(); g.translate(ox, oy); g.scale(k, k); g.fill(new Path2D(HEX)); g.restore()
-        g.globalCompositeOperation = 'destination-out'
-        const lx = (st.x - 0.5) * 22 * u, ly = (st.y - 0.5) * 16 * u
-        const ew = 12 * k, eh = 24 * k * (1 - 0.85 * st.blink)
-        for (const side of [-1, 1]) {
-          const cx = w / 2 + side * 17 * k + lx, cy = h / 2 + ly
-          g.beginPath(); g.roundRect(cx - ew / 2, cy - eh / 2, ew, eh, Math.min(ew, eh) / 2); g.fill()
+        // The Bot, hexagon body (the same outline as Bot.tsx), its two tall eyes cut out and looking toward the hand.
+        // Blurring is linear: the blurred Bot = the blurred body minus a blurred eye where each eye is. So the body is
+        // blurred once, one eye once (again only when it blinks), and each frame just takes the eye away at its place.
+        const k = 160 * u / 100
+        if (!bodyF) {
+          const ox = w / 2 - 50 * k, oy = h / 2 - 50 * k
+          g.save(); g.translate(ox, oy); g.scale(k, k); g.fill(new Path2D(HEX)); g.restore()
+          const d = g.getImageData(0, 0, w, h).data
+          bodyF = new Float32Array(w * h)
+          for (let i = 0; i < w * h; i++) bodyF[i] = d[i * 4] / 255
+          for (let n = 0; n < 3; n++) { box(bodyF, buf, w, h, rad, 1, w); box(buf, bodyF, h, w, rad, w, 1) }
         }
-        g.globalCompositeOperation = 'source-over'
+        const ew = 12 * k, eh = Math.max(2, Math.round(24 * k * (1 - 0.85 * st.blink)))
+        if (!eyeT || eyeT.eh !== eh) {
+          const P = rad * 3 + 2, tw = Math.ceil(ew) + P * 2, th = eh + P * 2
+          const c = document.createElement('canvas'); c.width = tw; c.height = th
+          const eg = c.getContext('2d', { willReadFrequently: true })!
+          eg.fillStyle = '#fff'; eg.beginPath(); eg.roundRect(P, P, ew, eh, Math.min(ew, eh) / 2); eg.fill()
+          const ed = eg.getImageData(0, 0, tw, th).data
+          const t = new Float32Array(tw * th), tb = new Float32Array(tw * th)
+          for (let i = 0; i < tw * th; i++) t[i] = ed[i * 4] / 255
+          for (let n = 0; n < 3; n++) { box(t, tb, tw, th, rad, 1, tw); box(tb, t, th, tw, rad, tw, 1) }
+          eyeT = { eh, w: tw, h: th, data: t }
+        }
+        const f = st.field && st.field.length === w * h ? st.field : new Float32Array(w * h)
+        f.set(bodyF)
+        const lx = (st.x - 0.5) * 22 * u, ly = (st.y - 0.5) * 16 * u
+        for (const side of [-1, 1]) {
+          const x0 = Math.round(w / 2 + side * 17 * k + lx - eyeT.w / 2), y0 = Math.round(h / 2 + ly - eyeT.h / 2)
+          for (let y = 0; y < eyeT.h; y++) {
+            const fy = y0 + y
+            if (fy < 0 || fy >= h) continue
+            for (let x = 0; x < eyeT.w; x++) {
+              const fx = x0 + x
+              if (fx < 0 || fx >= w) continue
+              const i = fy * w + fx
+              f[i] = Math.max(0, f[i] - eyeT.data[y * eyeT.w + x])
+            }
+          }
+        }
+        st.field = f
+        return
       } else if (shape === 'asterisk') {
         // fat bars crossing at the centre: where they meet, the paint pools
         g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 30 * u
