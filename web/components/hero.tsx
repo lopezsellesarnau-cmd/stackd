@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { PromptBar } from './kit/prompt-bar'
-import { AsciiBot } from './kit/ascii-bot'
+import { ChromeWord } from './kit/chrome-word'
 
 /**
  * The top of the shop: what StackD is, a Prompt bar that finds components in the grid below, and the
@@ -10,7 +10,6 @@ import { AsciiBot } from './kit/ascii-bot'
  */
 
 const MCP = 'https://www.stackd.codes/mcp'
-const FADE = 'linear-gradient(to right, black 0%, black 8%, transparent 27%, transparent 73%, black 92%, black 100%)'
 
 // What each agent needs to reach the MCP server
 const AGENTS = [
@@ -93,16 +92,18 @@ export function Hero<Id extends string>({
   const [agent, setAgent] = useState<(typeof AGENTS)[number]['id']>('claude')
   const [copied, setCopied] = useState(false)
   const current = AGENTS.find((a) => a.id === agent)!
-  // The ASCII Bot behind it all: sized to the hero, bigger than it so the sphere fills the edges
+  // The text on the left, the Chrome word Bot on the right (one column on a phone)
   const box = useRef<HTMLElement>(null)
-  const [size, setSize] = useState<{ w: number; h: number } | null>(null)
+  const [w, setW] = useState(0)
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }))
-    ro.observe(el, { box: 'border-box' })
+    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    ro.observe(el)
     return () => ro.disconnect()
   }, [])
+  const wide = w >= 900
+  const chromeW = wide ? Math.min(520, Math.round(w * 0.42)) : Math.max(260, w - 8)
 
   const answer = async (prompt: string) => {
     const ids = findComponents(prompt, index)
@@ -120,62 +121,57 @@ export function Hero<Id extends string>({
   }
 
   return (
-    <section ref={box} className="relative mb-3 overflow-hidden rounded-[18px] bg-paper px-5 py-10 sm:px-10 sm:py-14">
-      {size ? (
-        // Two ASCII Bots peeking in from the sides; they fade out before the text and the bar
-        <div aria-hidden className="pointer-events-none absolute inset-0 hidden text-ink opacity-70 lg:block" style={{ maskImage: FADE, WebkitMaskImage: FADE }}>
-          {(['hexagon', 'drop'] as const).map((shape, i) => {
-            const d = Math.round(size.h * 1.05)
-            return (
-              <div key={shape} className="absolute top-1/2 -translate-y-1/2" style={i ? { right: -d * 0.3 } : { left: -d * 0.3 }}>
-                <AsciiBot shape={shape} glyphs="binary" width={d} height={d} size={9} reach={70} />
-              </div>
-            )
-          })}
-        </div>
-      ) : null}
-      <div className="relative mx-auto flex max-w-[640px] flex-col items-center text-center">
+    <section ref={box} className="relative mb-3 overflow-hidden rounded-[18px] bg-paper px-5 py-10 sm:px-10 sm:py-12">
+      <div className={`flex gap-8 ${wide ? 'items-center' : 'flex-col'}`}>
+        <div className="flex min-w-0 flex-1 flex-col items-start text-left">
         {/* the two other ways in: the skill for agents and the blog */}
-        <nav className="mb-5 flex gap-2 text-[12.5px]">
-          <a href="/skill" className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 font-medium transition-colors hover:bg-ink hover:text-paper">
-            <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">New</span>
-            {t.skill} ›
-          </a>
-          <a href="/blog" className="rounded-full bg-card px-3 py-1.5 font-medium transition-colors hover:bg-ink hover:text-paper">{t.blog} ›</a>
-        </nav>
-        <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{t.title}</h2>
-        <p className="mt-3 max-w-[52ch] text-[14px] text-fg-dim">{t.intro}</p>
+          <nav className="mb-5 flex flex-wrap gap-2 text-[12.5px]">
+            <a href="/skill" className="flex items-center gap-1.5 rounded-full bg-card py-1.5 pl-1.5 pr-3 font-medium transition-colors hover:bg-ink hover:text-paper">
+              <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">New</span>
+              {t.skill} ›
+            </a>
+            <a href="/blog" className="rounded-full bg-card px-3 py-1.5 font-medium transition-colors hover:bg-ink hover:text-paper">{t.blog} ›</a>
+          </nav>
+          <h2 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] sm:text-[40px]">{t.title}</h2>
+          <p className="mt-3 max-w-[48ch] text-[14px] text-fg-dim">{t.intro}</p>
 
-        <div className="mt-7 w-full text-left">
-          <PromptBar compact bot={{ shape: 'drop' }} onSend={answer} placeholder={t.placeholder} />
-        </div>
+          <div className="mt-7 w-full text-left">
+            <PromptBar compact bot={{ shape: 'drop' }} onSend={answer} placeholder={t.placeholder} />
+          </div>
 
-        <div className="mt-6 w-full text-left">
-          <p className="text-fg-faint">{t.connect}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5" role="tablist" aria-label={t.connect}>
-            {AGENTS.map((a) => (
-              <button
-                key={a.id}
-                role="tab"
-                aria-selected={agent === a.id}
-                onClick={() => { setAgent(a.id); setCopied(false) }}
-                className={`rounded-full px-3 py-1 transition-colors ${agent === a.id ? 'bg-ink text-paper' : 'bg-card text-fg-muted hover:text-ink'}`}
-              >
-                {a.label}
+          <div className="mt-6 w-full text-left">
+            <p className="text-fg-faint">{t.connect}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5" role="tablist" aria-label={t.connect}>
+              {AGENTS.map((a) => (
+                <button
+                  key={a.id}
+                  role="tab"
+                  aria-selected={agent === a.id}
+                  onClick={() => { setAgent(a.id); setCopied(false) }}
+                  className={`rounded-full px-3 py-1 transition-colors ${agent === a.id ? 'bg-ink text-paper' : 'bg-card text-fg-muted hover:text-ink'}`}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex items-start gap-3 rounded-[12px] bg-card px-3.5 py-3">
+              <pre className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[12px] leading-[1.6] text-ink">{current.code}</pre>
+              <button onClick={copy} className="shrink-0 rounded-full bg-paper px-3 py-1 text-[12px] font-medium transition-colors hover:bg-ink hover:text-paper">
+                {copied ? t.copied : t.copy}
               </button>
-            ))}
+            </div>
+            <p className="mt-2 text-[12px] text-fg-faint">
+              {'where' in current ? `${t.paste} ${current.where}. ` : ''}
+              {t.keyNote}
+            </p>
           </div>
-          <div className="mt-2 flex items-start gap-3 rounded-[12px] bg-card px-3.5 py-3">
-            <pre className="min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[12px] leading-[1.6] text-ink">{current.code}</pre>
-            <button onClick={copy} className="shrink-0 rounded-full bg-paper px-3 py-1 text-[12px] font-medium transition-colors hover:bg-ink hover:text-paper">
-              {copied ? t.copied : t.copy}
-            </button>
-          </div>
-          <p className="mt-2 text-[12px] text-fg-faint">
-            {'where' in current ? `${t.paste} ${current.where}. ` : ''}
-            {t.keyNote}
-          </p>
         </div>
+        {/* the Bot in chrome: it melts under the cursor */}
+        {w ? (
+          <div className="flex shrink-0 items-center justify-center rounded-[22px] bg-ink" style={{ width: chromeW, height: Math.round(chromeW * 0.72) }}>
+            <ChromeWord shape="hexbot" theme="dark" cycle={false} width={chromeW - 24} height={Math.round((chromeW - 24) * 0.5625 * 1.15)} glow={{ x: 0.56, y: 0.42 }} />
+          </div>
+        ) : null}
       </div>
     </section>
   )

@@ -840,7 +840,8 @@ export function Shop() {
   const soundCount = ITEMS.length - compCount
   const tags: [Cat | 'all', string, number][] = [
     ['all', t.all, compCount],
-    ...CATS.filter((c) => c !== 'sounds').map((c) => [c, t.cats[c], ITEMS.filter((i) => i.cat === c).length] as [Cat, string, number]),
+    // a category with nothing in it (for now) isn't shown
+    ...CATS.filter((c) => c !== 'sounds').map((c) => [c, t.cats[c], ITEMS.filter((i) => i.cat === c).length] as [Cat, string, number]).filter(([, , n]) => n > 0),
   ]
   const isNew = lang === 'es' ? 'Nuevo' : 'New'
 
