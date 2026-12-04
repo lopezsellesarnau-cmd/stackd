@@ -805,6 +805,15 @@ const openFrom = (setOpen: (v: boolean) => void) => (e: React.MouseEvent) => {
 // true in the store's grid: opening a component goes to its page; false on that page, where Open shows the pop-up
 const OpenAsPage = createContext(false)
 
+// true on a component's own page: its details (the live preview and every option) show in the page, open from the
+// start, instead of a tile you open into a pop-up
+const InlineDetail = createContext(false)
+function useOpen() {
+  const inline = useContext(InlineDetail)
+  const state = useState(false)
+  return inline ? ([true, (() => {}) as typeof state[1]] as const) : state
+}
+
 const REGISTRY_BY_HREF: Record<string, string> = Object.fromEntries(
   (Object.keys(GUMROAD) as Id[]).map((id) => [GUMROAD[id], REGISTRY_NAME[id]]),
 )
@@ -1000,15 +1009,47 @@ function SnowStage() {
   )
 }
 
-export function StoreTile({ id }: { id: string }) {
-  if (id === 'snow') return <SnowStage />
-  const size = SIZE[id as Id] ?? {}
+// Lava lines' page: the component with its shape, word and paint right under it, no pop-up needed
+function LavaStage() {
+  const t = COPY.en
+  const [shape, setShape] = useState<LavaShape>('circle')
+  const [paint, setPaint] = useState<LavaPaint>('neon')
+  const [text, setText] = useState('LAVA')
+  const [box, w] = useWidth<HTMLDivElement>()
+  const word = shape === 'word'
+  const pill = (on: boolean) => `rounded-full px-3.5 py-1.5 text-[12.5px] font-medium capitalize transition-colors ${on ? 'bg-ink text-paper' : 'bg-paper text-fg-muted hover:text-ink'}`
+  const lw = Math.round(Math.min(w * 0.8, word ? 640 : 420))
   return (
-    <div className="w-full" style={{ aspectRatio: `${(size.cols ?? 1) * 4} / ${size.rows ?? 4}` }}>
-      {renderTile(id as Id, COPY.en)}
+    <div className="w-full">
+      <div ref={box} className={`flex aspect-square w-full items-center justify-center rounded-[18px] ${paint === 'ink' ? 'bg-paper' : 'bg-ink'}`}>
+        {w ? <LavaLines key={`${shape}-${text}-${lw}`} shape={shape} paint={paint} text={text || 'LAVA'} theme={paint === 'ink' ? 'light' : 'dark'} width={lw} height={Math.round(word ? lw * 0.45 : lw)} /> : null}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+        {(['circle', 'word', 'person'] as LavaShape[]).map((s) => (
+          <button key={s} type="button" className={pill(shape === s)} onClick={() => setShape(s)}>{s === 'word' ? t.lavaWord : s === 'circle' ? t.lavaCircle : t.lavaPerson}</button>
+        ))}
+        {word ? <input value={text} onChange={(e) => setText(e.target.value.toUpperCase().slice(0, 8))} aria-label={t.lavaWord} className="h-[31px] w-28 rounded-full bg-paper px-3.5 text-[12.5px] font-medium tracking-wide outline-none" /> : null}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+        {LAVA_PAINTS.map((p) => (
+          <button key={p} type="button" className={pill(paint === p)} onClick={() => setPaint(p)}>{p === 'metal' ? 'Chrome' : p}</button>
+        ))}
+      </div>
     </div>
   )
 }
+
+export function StoreTile({ id }: { id: string }) {
+  if (id === 'snow') return <SnowStage />
+  if (id === 'lava') return <LavaStage />
+  // every other component: its details, open in the page (the tile itself is hidden)
+  return (
+    <InlineDetail.Provider value>
+      <div className="w-full [&>*:not([data-inline-detail])]:hidden">{renderTile(id as Id, COPY.en)}</div>
+    </InlineDetail.Provider>
+  )
+}
+
 
 const shapes = Object.keys(SHAPES) as BotShape[]
 const eyeKinds = Object.keys(EYES) as BotEyes[]
@@ -1016,7 +1057,7 @@ const eyeKinds = Object.keys(EYES) as BotEyes[]
 /** The Bot, live. The tile opens the details, where its shape, eyes and colour can be changed. */
 function BotTile({ t }: { t: T }) {
   const [cfg, setCfg] = useState<Config>({ shape: 'hexagon', eyes: 'tall', color: COLORS[0] })
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const { shape, eyes, color } = cfg
   // A white bot sits on a dark tile
   const dark = color.name === 'White'
@@ -1078,9 +1119,10 @@ function Detail({
     router.push(`/components/${page}`)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const inline = useContext(InlineDetail)
   // A native dialog: it traps focus, closes on Escape, and the page behind stops scrolling
   useEffect(() => {
-    if (page) return
+    if (page || inline) return
     ref.current?.showModal()
     // showModal focuses the first focusable thing (a dropzone, an input), which then shows its focus ring.
     // Focus the dialog itself instead; Tab still moves into it.
@@ -1090,6 +1132,18 @@ function Detail({
       document.documentElement.style.overflow = ''
     }
   }, [])
+
+  if (inline) {
+    // on the component's page: the live preview, then its options; the page has the name, text and downloads
+    return (
+      <div data-inline-detail className="w-full" style={{ fontFamily: SANS }}>
+        <div className={`kit-stage relative flex items-center justify-center rounded-[18px] transition-colors duration-300 ${wide ? 'aspect-[4/5] p-3 sm:aspect-[16/9]' : 'min-h-[420px] p-5 sm:min-h-[500px]'} ${dark ? 'bg-ink' : 'bg-paper'}`}>
+          {stage}
+        </div>
+        <div className="mt-3 space-y-3 rounded-[18px] bg-paper p-4 text-[13px] leading-[1.45] text-ink">{options}</div>
+      </div>
+    )
+  }
 
   return (
     <dialog
@@ -1220,7 +1274,7 @@ function BotOptions({ t, cfg, setCfg, eyesToo = true }: { t: T; cfg: Config; set
 
 /** 02 · AI prompt bar, live and small in the tile; the empty part of the tile opens the details */
 function PromptTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [withBot, setWithBot] = useState(true)
   const [cfg, setCfg] = useState<Config>({ shape: 'pill', eyes: 'tall', color: COLORS[1] })
   // The bar rests in the middle of the tile and slides down once you start using it
@@ -1282,7 +1336,7 @@ function PromptTile({ t }: { t: T }) {
 
 /** 03 · Slide to pay, live in the tile. It resets a moment after paying so it can be tried again. */
 function PayTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [color, setColor] = useState(COLORS[1])
   const [round, setRound] = useState(0)
   const pay = () =>
@@ -1331,7 +1385,7 @@ const lineColors = (dark: boolean) => COLORS.filter((c) => c.name !== (dark ? 'I
 
 /** 04 · Live stat card, on a dark tile so the white card stands out */
 function StatTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [color, setColor] = useState(COLORS[1])
   const [live, setLive] = useState(true)
@@ -1439,7 +1493,7 @@ function NotifyPlay({ t, dark, auto, max }: { t: T; dark: boolean; auto: boolean
 
 /** 05 · Notification stack. White notes on a dark tile; black notes on a white one. */
 function NotifyTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [auto, setAuto] = useState(false)
 
@@ -1522,7 +1576,7 @@ function FlapPlay({ t, dark, size, length, input }: { t: T; dark: boolean; size:
 
 /** 06 · Split-flap display, the first paid one. Black tiles on white; white tiles on black. */
 function FlapTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(true)
 
   return (
@@ -1565,7 +1619,7 @@ function FlapTile({ t }: { t: T }) {
 
 /** 07 · Rotary dial. A white knob on a white tile; a black knob on a black one. */
 function DialTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [color, setColor] = useState(COLORS[1])
   const colors = lineColors(dark)
@@ -1629,7 +1683,7 @@ const SCREEN = 'linear-gradient(180deg,#E9E7F5 0%,#F6F1E8 100%)'
 
 /** 08 · Focus timer. The island by default; the laptop notch (with its bezel) when picked. */
 function TimerTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(true)
   const [notch, setNotch] = useState(true)
   // Big while it's a pill, scaled down as it opens so the panel always fits the tile, at any width
@@ -1740,7 +1794,7 @@ function TimerTile({ t }: { t: T }) {
 
 /** 09 · Bot login. The compact card, scaled to the tile's real width. */
 function LoginTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const box = useRef<HTMLElement>(null)
   const [w, setW] = useState(280)
@@ -1865,7 +1919,7 @@ const NAV = [
 
 /** 10 · Elastic tabs. Two bars on an ink tile, scaled to the tile's real width. */
 function TabsTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [color, setColor] = useState(TAB_COLORS[0])
   const [dark, setDark] = useState(false)
   const [icons, setIcons] = useState(true)
@@ -1952,7 +2006,7 @@ function TabsTile({ t }: { t: T }) {
 
 /** 11 · Bot feedback. The compact card on a white tile; after a rating it starts over. */
 function FeedbackTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [round, setRound] = useState(0) // a new key = a fresh card
   const box = useRef<HTMLElement>(null)
@@ -2044,7 +2098,7 @@ const CMD_ALL: CommandItem[] = [CMD.project, CMD.doc, CMD.invite, CMD.dashboard,
 
 /** 12 · Command palette. An inline palette with a short list on the tile; ⌘K opens the real pop-up from the details. */
 function PaletteTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [modal, setModal] = useState(false)
   const box = useRef<HTMLElement>(null)
@@ -2131,7 +2185,7 @@ const DROP_MAX = 5 * 1024 * 1024
 
 /** 13 · File drop. The compact dropzone with its sample tray on a white tile; it starts over after each round. */
 function DropTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [shape, setShape] = useState<BotShape>('pill')
   const [eyes, setEyes] = useState<BotEyes>('tall')
@@ -2271,7 +2325,7 @@ function useLoaderRun(exact: boolean) {
 
 /** 14 · Bot loader. The card (without its list) running a pretend task on a white tile. */
 function LoaderTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [exact, setExact] = useState(false)
   const [shape, setShape] = useState<BotShape>('pill')
@@ -2361,7 +2415,7 @@ function LoaderTile({ t }: { t: T }) {
 
 /** 15 · OTP input. The compact card on a white tile, with the code to try under it. */
 function OtpTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [mask, setMask] = useState(false)
   const [shape, setShape] = useState<BotShape>('pill')
@@ -2466,7 +2520,7 @@ const GLASS_START_LARGE = [7, 8, 13, 14, 15, 20, 21]
 
 /** 16 · Glass tiles. Just the picture with its glass, cropped square, on a white tile. The pop-up keeps the picture's own shape. */
 function GlassTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [thick, setThick] = useState(false)
   const [large, setLarge] = useState(false)
   const box = useRef<HTMLElement>(null)
@@ -2543,7 +2597,7 @@ const SWAP_CARDS: SwapCard[] = [
 
 /** 17 · Card swap. The stack on a white tile, swapping by itself (it stops while the pointer is on it). */
 function SwapTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [auto, setAuto] = useState(true)
   const box = useRef<HTMLElement>(null)
@@ -2620,7 +2674,7 @@ const COMPARE = {
 
 /** 18 · Before / after. The slider fills a white tile; drag the jelly line. */
 function CompareTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [jelly, setJelly] = useState(true)
   const theme = dark ? 'dark' : 'light'
@@ -2681,7 +2735,7 @@ function CompareTile({ t }: { t: T }) {
 
 /** 19 · Voice memo. The white card on a white tile; trim, play, save. */
 function MemoTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [bot, setBot] = useState(true)
   const box = useRef<HTMLElement>(null)
@@ -2748,7 +2802,7 @@ function MemoTile({ t }: { t: T }) {
 
 /** 20 · World clock. White panels on a white tile; drag a minute hand. */
 function ClockTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [theme, setTheme] = useState<'light' | 'auto' | 'dark'>('light')
   const box = useRef<HTMLElement>(null)
   const [w, setW] = useState(280)
@@ -2811,7 +2865,7 @@ function ClockTile({ t }: { t: T }) {
 
 /** 21 · Pull to refresh. The sales feed on a white tile; pull it down. */
 function PullTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const box = useRef<HTMLElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -2874,7 +2928,7 @@ function PullTile({ t }: { t: T }) {
 
 /** 22 · Activity. The grid on a white tile: a lens in flat, bars in 3D. */
 function ActivityTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [three, setThree] = useState(false)
   const [olive, setOlive] = useState(false)
   const [dark, setDark] = useState(false)
@@ -2959,7 +3013,7 @@ function Swatch({ color }: { color: string }) {
 }
 
 function ToastTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const box = useRef<HTMLElement>(null)
   const [w, setW] = useState(280)
@@ -3020,9 +3074,9 @@ function ToastTile({ t }: { t: T }) {
 // Lava lines: the word in chrome on ink, live; the pop-up changes the shape, the word and the paint
 const LAVA_PAINTS: LavaPaint[] = ['metal', 'neon', 'fire', 'sea', 'pop', 'ink']
 function LavaTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
-  const [shape, setShape] = useState<LavaShape>('word')
-  const [paint, setPaint] = useState<LavaPaint>('metal')
+  const [open, setOpen] = useOpen()
+  const [shape, setShape] = useState<LavaShape>('circle')
+  const [paint, setPaint] = useState<LavaPaint>('neon')
   const [text, setText] = useState('LAVA')
   const [card, w] = useWidth<HTMLElement>()
   const word = shape === 'word'
@@ -3092,7 +3146,7 @@ function SnowScene({ big = false, falling = true, clear = 0 }: { big?: boolean; 
 }
 
 function SnowTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [falling, setFalling] = useState(true)
   const [clear, setClear] = useState(0)
   const [mode, setMode] = useState<SnowMode>('mac')
@@ -3137,7 +3191,7 @@ function SnowTile({ t }: { t: T }) {
 
 // Bot avatar: the uploader in the tile, live (drop a photo on it)
 function AvatarTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const uploader = (key: string, size: number) => <BotAvatar key={key} size={size} theme={dark ? 'dark' : 'light'} />
   return (
@@ -3176,7 +3230,7 @@ function AvatarTile({ t }: { t: T }) {
 
 // Bot cookies: the banner in place, scaled to fit the tile; it comes back after each choice
 function CookiesTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [round, setRound] = useState(0) // a new banner each time the theme changes
   const box = useRef<HTMLElement>(null)
@@ -3228,7 +3282,7 @@ function CookiesTile({ t }: { t: T }) {
 const CHROME_SHAPES: ChromeShape[] = ['hexbot', 'word', 'asterisk', 'flower', 'waves']
 const CHROME_PAINTS: [ChromeMaterial, string][] = [['metal', '#B9BDC4'], ['neon', '#FF5ABE'], ['fire', '#FF8C1E'], ['sea', '#28D7C8'], ['pop', '#B46EFF']]
 function ChromeTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(true)
   const [shape, setShape] = useState<ChromeShape>('hexbot')
   const [paint, setPaint] = useState<ChromeMaterial>('metal')
@@ -3290,7 +3344,7 @@ function ChromeTile({ t }: { t: T }) {
 }
 
 function HeatTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [shape, setShape] = useState<HeatShape>('word')
   const [palette, setPalette] = useState<'ember' | 'moss' | 'lilac'>('moss')
@@ -3375,7 +3429,7 @@ function HeatTile({ t }: { t: T }) {
 }
 
 function RingTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const box = useRef<HTMLElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -3433,7 +3487,7 @@ function RingTile({ t }: { t: T }) {
 }
 
 function BarsTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const box = useRef<HTMLElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -3492,7 +3546,7 @@ function BarsTile({ t }: { t: T }) {
 
 /** 27 · Dot morph. The dot shape on its own card, fit to the tile. */
 function MorphTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
 
   return (
@@ -3537,7 +3591,7 @@ function MorphTile({ t }: { t: T }) {
 
 /** 28 · Squeeze button. Live in the tile: hover and click it there; the margin opens the details. */
 function SqueezeTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [bot, setBot] = useState(true)
   const words = bot ? ['Keep', 'touch'] : ['Keep', 'in', 'touch']
@@ -3614,19 +3668,18 @@ const SPLIT_ROWS: [string, string][] = [
   ['Bot feedback', 'Command palette'],
   ['File drop', 'Bot loader'],
   ['OTP input', 'Glass tiles'],
-  ['Card swap', 'Before & after'],
-  ['Voice memo', 'World clock'],
+  ['Chrome word', 'World clock'],
   ['Pull to refresh', 'Activity'],
-  ['Toast', 'Heat word'],
-  ['Spending ring', 'Stacked bars'],
-  ['Dot morph', 'Squeeze button'],
+  ['Toast', 'Lava lines'],
+  ['Bot cookies', 'Bot avatar'],
+  ['Dotted globe', 'Squeeze button'],
 ]
 // The longest line is about 16 times the text size wide
 const splitSize = (width: number) => Math.max(11, Math.min(26, Math.floor(width / 16)))
 
 /** 29 · Split list. Live in the tile (a shorter list, sized to it); the margin opens the details. */
 function SplitTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(300)
@@ -3688,7 +3741,7 @@ function SplitTile({ t }: { t: T }) {
 
 /** 30 · Tape measure. Live in the tile (pull it there); the margin opens the details. */
 function TapeTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [locked, setLocked] = useState(false)
   const [inch, setInch] = useState(false)
@@ -3768,7 +3821,7 @@ function TapeTile({ t }: { t: T }) {
 
 /** 31 · Label maker. Live in the tile (drawn at 340 and scaled to fit); the margin opens the details. */
 function LabelTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(320)
@@ -3827,7 +3880,7 @@ function LabelTile({ t }: { t: T }) {
 }
 
 function AsciiTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [glyphs, setGlyphs] = useState<AsciiGlyphs>('binary')
   const [shape, setShape] = useState<'hexagon' | 'circle' | 'squircle'>('hexagon')
@@ -3940,7 +3993,7 @@ const RADIAL_ITEMS: RadialItem[] = [
 ]
 
 function RadialTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(true)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(320)
@@ -4020,7 +4073,7 @@ const genFails = async (): Promise<GenerateImage> => {
 }
 
 function GenTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [fails, setFails] = useState(false)
   const card = useRef<HTMLElement>(null)
@@ -4090,7 +4143,7 @@ const accImages = (layout: AccordionLayout) =>
   Array.from({ length: ACC_COUNT[layout] }, (_, i) => ({ ...ACC_PICS[i % ACC_PICS.length], title: `${ACC_PICS[i % ACC_PICS.length].title} ${i + 1}` }))
 
 function AccTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [layout, setLayout] = useState<AccordionLayout>('grid')
   const card = useRef<HTMLElement>(null)
@@ -4182,7 +4235,7 @@ const hexOpened = (v: number) => `${Math.round(v * 100)}% opened`
 
 /** Hex performance: the white card, drawn at 400 and scaled to the tile; it works right in the tile */
 function HexTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(320)
@@ -4235,7 +4288,7 @@ const REEDED_CAPTION = { title: 'Soft and oblique', text: 'Colour moves behind r
 
 /** Hero card: in the tile it's stretched to the square (its real size, not scaled); the details show it as a phone */
 function HeroTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [art, setArt] = useState<HeroArt>('halo')
   const card = useRef<HTMLElement>(null)
@@ -4324,7 +4377,7 @@ const scatterFlow = (width: number): FlowNode[] => {
 
 /** Workflow canvas: drawn at 480 and scaled to the tile. A click opens the details; a drag (a node, the board) doesn't. */
 function FlowTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const card = useRef<HTMLElement>(null)
   const down = useRef({ x: 0, y: 0 })
@@ -4437,7 +4490,7 @@ function SideApp({ dark }: { dark: boolean }) {
 
 /** Jelly sidebar: the app frame drawn at 560 and scaled to the tile. Its items are buttons, so the tile has an Open pill. */
 function SideTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(320)
@@ -4529,7 +4582,7 @@ function WheelCard({ t, dark, bots }: { t: T; dark: boolean; bots: boolean }) {
 
 /** Wheel picker: the card scaled to the tile. Spin it right there; the Open pill (or a click beside it) opens the pop-up. */
 function WheelTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [bots, setBots] = useState(false)
   const card = useRef<HTMLElement>(null)
@@ -4620,7 +4673,7 @@ function ScaleToWidth({ w, maxH, h: knownH, children }: { w: number; maxH?: numb
 }
 
 function PaywallTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [phone, setPhone] = useState(false) // the pop-up's layout; desktop by default
   const [card, w, h] = useSize<HTMLElement>()
@@ -4678,7 +4731,7 @@ function PaywallTile({ t }: { t: T }) {
 // Pixel promo: the badge at the tile's width; a click on it builds it again, so the tile has an Open pill
 const PROMO_VALUES = ['-30%', '-50%', '+12', '€9.99']
 function PromoTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [text, setText] = useState(PROMO_VALUES[0])
   const theme = dark ? 'dark' : 'light'
@@ -4731,7 +4784,7 @@ function PromoTile({ t }: { t: T }) {
 
 /** Iron filings: drawn at the tile's own size (a canvas, no scaling). A click makes the filings jump, so the tile has an Open pill. */
 function FilingsTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [shape, setShape] = useState<'word' | 'bot'>('word')
   const card = useRef<HTMLElement>(null)
@@ -4800,7 +4853,7 @@ const NO_ARCS: typeof GLOBE_ARCS = [] // one empty list, so the globe isn't rebu
 
 /** Dotted globe: drawn at the tile's own size (a canvas, no scaling). It drags, so the tile has an Open pill. */
 function GlobeTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [accent, setAccent] = useState<(typeof GLOBE_ACCENTS)[number]['id']>('ochre')
   const [arcs, setArcs] = useState(false)
@@ -4949,7 +5002,7 @@ function DashFit({ theme, kind = 'dash' }: { theme: 'light' | 'dark'; kind?: Das
 
 function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
   const { C: LiveDashboard, name, img, usage } = DASHES[kind]
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   // a whole live dashboard in a small tile was the heaviest thing on the page: it's a picture until you point at it
   const [live, setLive] = useState(false)
@@ -5011,7 +5064,7 @@ function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
 
 // A sound: only its Bot in the grid (press it to hear it); Open shows the player
 function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [card, w] = useWidth<HTMLElement>()
   const info = SOUND_INFO[sound]
@@ -5021,7 +5074,7 @@ function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
     <>
       <article ref={card} className={`group ${tile} bg-paper`}>
         <div className="absolute inset-0 grid place-items-center">
-          <SoundOrb sound={sound} size={Math.round(w * 0.42)} />
+          {w ? <SoundOrb sound={sound} size={Math.round(w * 0.42)} /> : null}
         </div>
         <p className="pointer-events-none absolute left-4 top-3.5 flex items-center gap-2 text-[13px] font-medium text-ink">
           {info.label}
@@ -5056,7 +5109,7 @@ function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
 
 const CHAT_SIZE = 400
 function ChatTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [card, w] = useWidth<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
@@ -5097,7 +5150,7 @@ function ChatTile({ t }: { t: T }) {
 
 const FOLDER_SIZE = 340
 function FolderTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [card, w] = useWidth<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
@@ -5164,7 +5217,7 @@ function FillStage({ children }: { children: (w: number, h: number) => React.Rea
 }
 
 function RecordsTile({ t }: { t: T }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useOpen()
   const [vert, setVert] = useState(false)
   const card = useRef<HTMLElement>(null)
   const [w, setW] = useState(0)
