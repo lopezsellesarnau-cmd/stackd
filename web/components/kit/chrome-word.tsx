@@ -25,6 +25,8 @@ type Props = {
   material?: ChromeMaterial
   /** How much the cursor melts the shape, and how wide the paint shows, 0 to 1. Default 0.6. */
   pull?: number
+  /** Most pixels painted per frame (default 700k). Raise it for a big one that must look sharp, like a hero. */
+  maxPixels?: number
   /** "light": on a white card (default). "dark": on ink. */
   theme?: 'light' | 'dark'
   width?: number
@@ -122,6 +124,7 @@ export function ChromeWord({
   material = 'metal',
   pull = 0.6,
   theme = 'light',
+  maxPixels = 700000,
   width = 320,
   height = 180,
   cycle = true,
@@ -153,8 +156,8 @@ export function ChromeWord({
     const st = s.current
     const c = canvas.current
     if (!c) return
-    // sharp, but never more than ~700k pixels to paint each frame (a big canvas on a Retina screen would stutter)
-    const r = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(700000 / (width * height)))
+    // sharp, but never more than maxPixels to paint each frame (a big canvas on a Retina screen would stutter)
+    const r = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(maxPixels / (width * height)))
     const w = Math.round(width * r), h = Math.round(height * r)
     c.width = w; c.height = h
     st.fw = w; st.fh = h
@@ -328,7 +331,7 @@ export function ChromeWord({
     if (shape === 'word' && document.fonts) document.fonts.load('800 100px Inter').then(go, go)
     else go()
     return () => { live = false; cancelAnimationFrame(st.raf); st.raf = 0 }
-  }, [shape, text, width, height])
+  }, [shape, text, width, height, maxPixels])
 
   // Material, pull or theme changed: repaint once
   useEffect(() => { s.current.run() }, [material, pull, theme])

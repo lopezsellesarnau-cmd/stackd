@@ -4774,6 +4774,13 @@ function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
   const [dark, setDark] = useState(false)
   // a whole live dashboard in a small tile was the heaviest thing on the page: it's a picture until you point at it
   const [live, setLive] = useState(false)
+  // the live one fades in over the picture once it has drawn itself (no flash of a half-drawn dashboard), and
+  // fades out before it goes
+  const [shown, setShown] = useState(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>()
+  const enter = () => { clearTimeout(timer.current); setLive(true); timer.current = setTimeout(() => setShown(true), 250) }
+  const leave = () => { clearTimeout(timer.current); setShown(false); timer.current = setTimeout(() => setLive(false), 320) }
+  useEffect(() => () => clearTimeout(timer.current), [])
   const [card, w, h] = useSize<HTMLElement>()
   // two columns wide on a big screen (the desktop layout); a square on a phone (the folded layout)
   const wide = w > h * 1.3
@@ -4782,7 +4789,7 @@ function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
   const k = (w - 20) / frame.w
   return (
     <>
-      <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setLive(true) }} onPointerLeave={() => setLive(false)}>
+      <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') enter() }} onPointerLeave={leave}>
         <button type="button" onClick={() => setOpen(true)} aria-label={`${t.open} ${name}`} className="absolute inset-0 z-[5] cursor-pointer" />
         {/* the picture and the live dashboard sit in the same place at the same scale (top-left, k), so pointing
             at the tile swaps one for the other without anything moving */}
@@ -4790,7 +4797,7 @@ function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/${img}/${theme}${wide ? '-wide' : ''}.webp`} alt="" width={frame.w} height={frame.h} className="absolute left-0 top-0 block h-auto w-full" />
           {live && !open ? (
-            <div className="absolute left-0 top-0 origin-top-left" style={{ width: frame.w, height: frame.h, transform: `scale(${k})` }}>
+            <div className="absolute left-0 top-0 origin-top-left transition-opacity duration-300 ease-out" style={{ width: frame.w, height: frame.h, transform: `scale(${k})`, opacity: shown ? 1 : 0 }}>
               <LiveDashboard key={`${theme}-${frame.w}`} theme={theme} height={frame.h} />
             </div>
           ) : null}

@@ -126,7 +126,8 @@ export function Hero<Id extends string>({
       {wide && size.h ? (
         // the Bot in chrome, big, at the side: it melts under the cursor
         <div className="absolute top-1/2 -translate-y-1/2" style={{ right: -botW * 0.2, width: botW, height: botH }}>
-          <ChromeWord shape="hexbot" cycle={false} width={botW} height={botH} glow={{ x: 0.5, y: 0.42 }} pull={0.75} />
+          {/* big, so it gets more pixels than the default; it only paints while the cursor moves */}
+          <ChromeWord shape="hexbot" cycle={false} width={botW} height={botH} glow={{ x: 0.5, y: 0.42 }} pull={0.75} maxPixels={2200000} />
         </div>
       ) : null}
       <div className={`relative flex min-w-0 flex-col items-start text-left ${wide ? 'max-w-[600px]' : ''}`}>
