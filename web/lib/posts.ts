@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: 'ui-components-for-online-shops',
+    title: 'UI components for online shops, not only dashboards',
+    description: 'Most component libraries are made for SaaS dashboards. Three components for shops instead: a product grid that changes columns without losing your place, a product page where the size becomes the Add button, and a bag you drop products into.',
+    date: '2026-12-06',
+  },
+  {
     slug: 'react-app-to-figma-layers',
     title: 'How I turned a running React app into editable Figma layers',
     description: 'Screenshots are flat and redrawing 45 screens by hand takes days. Reading the layout from the running app and rebuilding it in Figma: flexbox to auto-layout, layers named after components, and what Figma can\'t rebuild.',
