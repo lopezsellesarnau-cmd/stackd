@@ -10,6 +10,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'snow-layer': { id: 'snow', cat: 'seasonal', wide: true },
   'lava-lines': { id: 'lava', cat: 'text' },
   'bag-drop': { id: 'bagdrop', cat: 'commerce', wide: true },
+  'density-grid': { id: 'density', cat: 'commerce', wide: true },
   'bot': { id: 'bot', cat: 'characters' },
   'live-dashboard': { id: 'dash', cat: 'templates', wide: true },
   'hex-dashboard': { id: 'hexdash', cat: 'templates', wide: true },
