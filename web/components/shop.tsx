@@ -68,6 +68,7 @@ import { BagDrop } from './kit/bag-drop'
 import { DensityGrid, type DensityProduct } from './kit/density-grid'
 import { ProductPage, type ProductInfo } from './kit/product-page'
 import { OrderTracker, type OrderItem, type OrderStep } from './kit/order-tracker'
+import { EditorialHero } from './kit/editorial-hero'
 import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
@@ -171,6 +172,8 @@ const COPY = {
     orderAbout: 'Where an order is, editorial: the status in big thin type and the steps on one thin line that draws itself to where the order is. Each step takes its date as the line reaches it; when the order moves on, the line runs on and the status is set again letter by letter. Delivered, and a stamp lands on it.',
     orderIncludes: ['React + Tailwind code, no other libraries', 'Line that draws to the step, dates and a note', 'Delivered stamp, items, tracking number with Copy', 'Across on desktop, down on a phone'],
     orderStatus: 'Status',
+    edheroAbout: 'A shop\'s first screen, editorial: your name as a giant pale word, small mono labels and a mosaic of pictures in black and white. The cursor\'s coordinates follow you, a picture turns to colour as its name and price are set letter by letter, scrolling slides the mosaic sideways, and [+] flies every picture into the shop\'s grid.',
+    edheroIncludes: ['React + Tailwind code and the Density grid', 'Giant word, live coordinates, live caption', 'Mosaic that slides sideways as you scroll', '[+] flies the pictures into the grid and back'],
     lavaAbout: 'A word, a circle or a person drawn in rows of small rounded bars. The paint moves like lava under glass: soft blobs melt slowly into each other, every bar has a bright rim, and your cursor stirs it. Chrome, four colour maps, or flat ink.',
     lavaIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Any word, a circle or a person', 'Chrome, neon, fire, sea, pop or flat ink', 'Moves only on screen, still with reduced motion'],
     lavaShape: 'Shape',
@@ -399,6 +402,8 @@ const COPY = {
     orderAbout: 'Dónde está un pedido, editorial: el estado en tipo grande y fino, y los pasos en una línea fina que se dibuja hasta donde está el pedido. Cada paso toma su fecha cuando la línea llega; cuando el pedido avanza, la línea sigue y el estado se escribe de nuevo letra a letra. Entregado, y cae un sello.',
     orderIncludes: ['Código en React + Tailwind, sin otras librerías', 'Línea que se dibuja hasta el paso, fechas y una nota', 'Sello de entregado, artículos, número de seguimiento con Copiar', 'En horizontal en escritorio, en vertical en el móvil'],
     orderStatus: 'Estado',
+    edheroAbout: 'La primera pantalla de una tienda, editorial: tu nombre como una palabra gigante y pálida, etiquetas pequeñas en mono y un mosaico de fotos en blanco y negro. Las coordenadas siguen al cursor, una foto pasa a color mientras su nombre y precio se escriben letra a letra, al bajar el mosaico se desliza de lado, y [+] lleva cada foto a la cuadrícula de la tienda.',
+    edheroIncludes: ['Código en React + Tailwind y el Density grid', 'Palabra gigante, coordenadas y pie de foto en vivo', 'Mosaico que se desliza de lado al bajar', '[+] lleva las fotos a la cuadrícula y vuelve'],
     lavaAbout: 'Una palabra, un círculo o una persona dibujados con filas de barritas redondeadas. La pintura se mueve como lava bajo cristal: manchas suaves que se funden despacio, cada barra con un borde brillante, y tu cursor la remueve. Cromo, cuatro mapas de color o tinta plana.',
     lavaIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Cualquier palabra, un círculo o una persona', 'Cromo, neón, fuego, mar, pop o tinta plana', 'Solo se mueve en pantalla, quieto con movimiento reducido'],
     lavaShape: 'Forma',
@@ -547,12 +552,13 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'bagdrop' | 'density' | 'product' | 'order' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'bagdrop' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'snow', cat: 'seasonal' },
   { id: 'lava', cat: 'text' },
+  { id: 'edhero', cat: 'commerce' },
   { id: 'bagdrop', cat: 'commerce' },
   { id: 'density', cat: 'commerce' },
   { id: 'product', cat: 'commerce' },
@@ -670,6 +676,7 @@ const GUMROAD: Record<Id, string> = {
   density: '/components/density-grid', // free, downloaded from the site
   product: '/components/product-page', // free, downloaded from the site
   order: '/components/order-tracker', // free, downloaded from the site
+  edhero: '/components/editorial-hero', // free, downloaded from the site
   // Not on Gumroad yet: the button says Coming soon
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
   gen: 'https://arnolop.gumroad.com/l/generate?wanted=true',
@@ -705,6 +712,7 @@ const SIZE: Partial<Record<Id, { cols?: number; rows?: number }>> = {
   density: { cols: 2, rows: 4 }, // a shop page: room for the columns
   product: { cols: 2, rows: 4 }, // the pictures and the details, side by side
   order: { cols: 2, rows: 4 }, // the line runs across
+  edhero: { cols: 2, rows: 4 }, // a first screen
   records: { cols: 2, rows: 4 }, // a long tray
   hex: { rows: 5 }, // the chart breathes above and below
   wheel: { rows: 3 }, // only the middle of the card matters
@@ -752,6 +760,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   density: 'density-grid',
   product: 'product-page',
   order: 'order-tracker',
+  edhero: 'editorial-hero',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `sound-${n}`])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
   split: 'split-list',
@@ -784,6 +793,7 @@ const FIND: Record<Id, [string, string]> = {
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
   paywall: ['Bot paywall', 'paywall pricing plans subscription checkout upgrade pro monthly yearly billing cards saas precios planes suscripcion pago mensual anual'],
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
+  edhero: ['Editorial hero', 'editorial hero header landing first screen homepage home page shop store ecommerce e-commerce fashion brand big type giant word mosaic gallery photos black and white coordinates scroll horizontal lookbook portada cabecera inicio tienda moda marca mosaico fotos'],
   order: ['Order tracker', 'order tracker tracking delivery shipping status shipment parcel package progress steps timeline delivered shipped carrier tracking number ecommerce e-commerce shop store editorial pedido seguimiento envio entrega estado paquete transportista entregado enviado tienda'],
   product: ['Product page', 'product page detail pdp item single product shop store ecommerce e-commerce fashion editorial gallery size picker sizes add to bag cart button colour color swatch variant sold out pagina de producto ficha detalle talla tallas color añadir bolsa carrito tienda moda'],
   density: ['Density grid', 'density grid product listing list catalog catalogue products shop store ecommerce e-commerce fashion editorial lookbook columns zoom pinch grid view contact sheet category page plp listado productos catalogo tienda moda columnas cuadricula'],
@@ -1027,7 +1037,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -5006,6 +5016,69 @@ function OrderTile({ t }: { t: T }) {
                   <Pick key={s.label} on={at === i} label={s.label} onClick={() => setAt(i)}><span className="px-1">{s.label}</span></Pick>
                 ))}
               </Choice>
+              <Choice label={t.layout}>
+                <Pick on={!phone} label={t.desktop} onClick={() => setPhone(false)}><span className="px-1">{t.desktop}</span></Pick>
+                <Pick on={phone} label={t.mobile} onClick={() => setPhone(true)}><span className="px-1">{t.mobile}</span></Pick>
+              </Choice>
+              <Choice label={t.theme}>
+                <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+                <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+              </Choice>
+            </>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Editorial hero: the desktop layout, live and scaled to the tile (it scrolls inside, so the mosaic slides);
+// the phone layout in a narrow tile; the pop-up has both and the theme
+const HERO_SIZE = { desktop: { w: 1100, h: 700 }, mobile: { w: 390, h: 760 } }
+function HeroEdTile({ t }: { t: T }) {
+  const [open, setOpen] = useOpen()
+  const [dark, setDark] = useState(false)
+  const [phone, setPhone] = useState(false)
+  const [card, w, h] = useSize<HTMLElement>()
+  const theme = dark ? 'dark' : 'light'
+  const f = w && w < 520 ? HERO_SIZE.mobile : HERO_SIZE.desktop
+  const k = w ? w / f.w : 1
+  const hero = (height: number, key: string) => (
+    <EditorialHero key={`${key}-${theme}`} word="ATELIER" products={DENSITY_PRODUCTS} tagline={'Clothes made slowly\nin small runs'} collection="Autumn winter 26" note="Twelve pieces" theme={theme} height={height} />
+  )
+  return (
+    <>
+      <article ref={card} className={`group ${tile} ${dark ? 'bg-[#0B0A09]' : 'bg-[#EFEFEE]'}`} style={{ fontFamily: DENSITY_FONT }}>
+        {open || !w ? null : (
+          <div className="absolute left-0 top-0 origin-top-left" style={{ width: f.w, transform: `scale(${k})` }}>
+            {hero(Math.round(h / k), `tile-${f.w}`)}
+          </div>
+        )}
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          cat={t.cats.commerce}
+          name="Editorial hero"
+          about={t.edheroAbout}
+          includes={t.edheroIncludes}
+          usage={`<EditorialHero\n  word="ATELIER"\n  products={products}${dark ? '\n  theme="dark"' : ''}\n  tagline={'Clothes made slowly\\nin small runs'}\n  collection="Autumn winter 26"\n/>`}
+          href={GUMROAD.edhero}
+          price={PRICE.edhero}
+          onClose={() => setOpen(false)}
+          stage={
+            <div className="w-full" style={{ fontFamily: DENSITY_FONT }}>
+              {phone ? (
+                <ScaleToWidth w={HERO_SIZE.mobile.w} h={HERO_SIZE.mobile.h} maxH={640}>{hero(HERO_SIZE.mobile.h, 'm')}</ScaleToWidth>
+              ) : (
+                <ScaleToWidth w={HERO_SIZE.desktop.w} h={HERO_SIZE.desktop.h}>{hero(HERO_SIZE.desktop.h, 'd')}</ScaleToWidth>
+              )}
+            </div>
+          }
+          options={
+            <>
               <Choice label={t.layout}>
                 <Pick on={!phone} label={t.desktop} onClick={() => setPhone(false)}><span className="px-1">{t.desktop}</span></Pick>
                 <Pick on={phone} label={t.mobile} onClick={() => setPhone(true)}><span className="px-1">{t.mobile}</span></Pick>

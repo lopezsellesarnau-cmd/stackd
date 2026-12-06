@@ -266,6 +266,7 @@ export function DensityGrid({
               aria-label={`${p.name}, ${format(p.price)}`}
               onClick={() => onOpen?.(p)}
               ref={(el) => { if (el) boxes.current.set(p.id, el); else boxes.current.delete(p.id) }}
+              data-dg-id={p.id}
               className="group relative block aspect-[2/3] w-full overflow-hidden outline-none focus-visible:ring-1"
               style={{ background: p.tint ?? (theme === 'dark' ? '#1A1917' : '#F1F0EE'), transformOrigin: '0 0' }}
             >

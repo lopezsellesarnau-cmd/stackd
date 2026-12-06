@@ -130,6 +130,7 @@ const ITEMS = [
   ['stackd-sounds', 'StackD Sounds', 'sounds.ts', false, 'stackd_sounds', false, 'Every StackD interface sound made with Web Audio (boop, blob, yep, nope, whee, fly, oof, page, yay, hmm, psst, rainbow and more), plus WAV files. Same API as the free five.'],
   ['lava-lines', 'Lava lines', 'LavaLines.tsx', true, 'lava_lines', false, 'A word, a circle or a person in rows of small rounded bars, painted in liquid chrome or a colour map that moves like lava under glass; the cursor stirs it.'],
   ['snow-layer', 'Snow', 'SnowLayer.tsx', false, 'snow', false, 'Snow that falls over the page and settles on your interface: mark any element with data-snow and a soft drift builds on its top edge, following its corners; move it fast and the snow slides off.'],
+  ['editorial-hero', 'Editorial hero', 'EditorialHero.tsx', true, 'editorial_hero', false, 'A shop\'s first screen: a giant pale word, mono labels and a black and white mosaic. Coordinates follow the cursor, a live caption names the picture you point at, the mosaic slides as you scroll and [+] flies the pictures into a Density grid.'],
   ['order-tracker', 'Order tracker', 'OrderTracker.tsx', true, 'order_tracker', false, 'Where an order is, editorial: the status in big thin type, the steps on a thin line that draws itself to the step and takes each date, a Delivered stamp, the items and the tracking number with Copy.'],
   ['product-page', 'Product page', 'ProductPage.tsx', true, 'product_page', false, 'One product, editorial: pictures in a column, details beside them. The size you pick stretches into the Add button and shrinks to a tick; another colour wipes down like a curtain; the picture counter rolls.'],
   ['density-grid', 'Density grid', 'DensityGrid.tsx', true, 'density_grid', false, 'A product listing with one control, how many columns: 1 is a lookbook, 2 and 4 the shop, 8 a contact sheet. Every picture travels to its new place in a wave and the one you look at stays still; dial, + / − or pinch.'],
@@ -188,6 +189,10 @@ for (const [name, title, f, free, permalink, bot, description] of ITEMS) {
   if (name === 'bag-drop') {
     // it plays the StackD sounds: the file comes with it
     files.push(file('sounds.ts', read('sounds.ts')))
+  }
+  if (name === 'editorial-hero') {
+    // [+] opens a Density grid, so the grid comes with it
+    item.registryDependencies.push(`${SITE}/r/density-grid.json`)
   }
   if (name === 'lava-lines') {
     // it paints with Chrome word's tables, so Chrome word comes with it

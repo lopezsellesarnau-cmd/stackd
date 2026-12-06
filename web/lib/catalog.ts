@@ -13,6 +13,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'density-grid': { id: 'density', cat: 'commerce', wide: true },
   'product-page': { id: 'product', cat: 'commerce', wide: true },
   'order-tracker': { id: 'order', cat: 'commerce', wide: true },
+  'editorial-hero': { id: 'edhero', cat: 'commerce', wide: true },
   'bot': { id: 'bot', cat: 'characters' },
   'live-dashboard': { id: 'dash', cat: 'templates', wide: true },
   'hex-dashboard': { id: 'hexdash', cat: 'templates', wide: true },
