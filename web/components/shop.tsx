@@ -699,33 +699,6 @@ const GUMROAD: Record<Id, string> = {
 
 const tile = 'relative h-full min-h-[inherit] overflow-hidden rounded-[18px]'
 
-/**
- * Some components need a different cell: the grid runs in rows a quarter of a square tall, so a usual tile is 4 rows
- * (a square), a short one 3, a tall one 5; a wide one spans 2 columns. The browser packs them with no gaps.
- */
-const SIZE: Partial<Record<Id, { cols?: number; rows?: number }>> = {
-  flow: { cols: 2, rows: 4 }, // the canvas wants room for its nodes
-  dash: { cols: 2, rows: 4 }, // the desktop layout
-  hexdash: { cols: 2, rows: 4 },
-  paywall: { cols: 2, rows: 5 }, // its two halves
-  bagdrop: { cols: 2, rows: 4 }, // the products and the bag, side by side
-  density: { cols: 2, rows: 4 }, // a shop page: room for the columns
-  product: { cols: 2, rows: 4 }, // the pictures and the details, side by side
-  order: { cols: 2, rows: 4 }, // the line runs across
-  edhero: { cols: 2, rows: 4 }, // a first screen
-  records: { cols: 2, rows: 4 }, // a long tray
-  hex: { rows: 5 }, // the chart breathes above and below
-  wheel: { rows: 3 }, // only the middle of the card matters
-  // one line of interface: half a square is enough
-  squeeze: { rows: 2 },
-  pay: { rows: 2 },
-  promo: { rows: 2 }, // a wide badge
-  // short pieces: three quarters
-  flap: { rows: 3 },
-  notify: { rows: 3 },
-  label: { rows: 3 },
-  memo: { rows: 3 },
-}
 
 /**
  * A tile only exists while it's on screen or about to be. Further away it's an empty square of the same size, so its
@@ -1015,19 +988,70 @@ export function Shop() {
           className="grid grid-cols-1 gap-3 [--cols:1] sm:grid-cols-2 sm:[--cols:2] lg:grid-cols-3 lg:[--cols:3] xl:grid-cols-4 xl:[--cols:4]"
           style={{ gridAutoFlow: 'dense', gridAutoRows: 'calc(((100cqw - (var(--cols) - 1) * 12px) / var(--cols) - 36px) / 4)' }}
         >
-          {shown.map((item) => {
-            const c = { item }
-            const size = SIZE[item.id] ?? {}
-            return (
-              <li key={item.id} id={item.id} data-id={item.id} className={size.cols === 2 ? 'sm:col-span-2' : ''} style={{ gridRow: `span ${size.rows ?? 4}` }}>
-                <Near>{renderTile(c.item.id, t)}</Near>
-              </li>
-            )
-          })}
+          {(() => {
+            // Every tile is one square. The wide ones come with a text cell beside them (sides alternate), as one
+            // item over two columns so the pair never splits across rows; on a phone the text goes under it.
+            // Spread the pairs evenly down the grid (each group keeps its own order): the first one after two
+            // squares, so the first row has one, the rest at even gaps between the squares that follow
+            const pairItems = shown.filter((it) => PAIR_TEXT[it.id])
+            const singles = shown.filter((it) => !PAIR_TEXT[it.id])
+            const at = pairItems.map((_, j) => Math.round(Math.min(2, singles.length) + (j * Math.max(0, singles.length - 2)) / pairItems.length))
+            const arranged: typeof shown = []
+            singles.forEach((it, i) => {
+              pairItems.forEach((p, j) => { if (at[j] === i) arranged.push(p) })
+              arranged.push(it)
+            })
+            pairItems.forEach((p, j) => { if (at[j] >= singles.length) arranged.push(p) })
+            let pairs = 0
+            return arranged.map((item) => {
+              const words = PAIR_TEXT[item.id]
+              if (!words) {
+                return (
+                  <li key={item.id} id={item.id} data-id={item.id} style={{ gridRow: 'span 4' }}>
+                    <Near>{renderTile(item.id, t)}</Near>
+                  </li>
+                )
+              }
+              const textFirst = pairs++ % 2 === 1
+              return (
+                <li key={item.id} id={item.id} data-id={item.id} className="grid gap-3 [grid-row:span_5] sm:col-span-2 sm:grid-cols-2 sm:[grid-row:span_4]" style={{ gridTemplateRows: 'minmax(0, 1fr) auto' }}>
+                  <div className={`relative min-h-0 sm:row-span-2 ${textFirst ? 'sm:order-2' : ''}`}><Near>{renderTile(item.id, t)}</Near></div>
+                  <PairText id={item.id} cat={item.cat} t={t} lang={lang} />
+                </li>
+              )
+            })
+          })()}
         </ul>
         </div>
       </main>
       </OpenAsPage.Provider>
+    </div>
+  )
+}
+
+// The text beside each wide component in the grid: one or two lines, English and Spanish
+const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
+  edhero: { en: 'A shop\'s first screen: a giant word, a live caption, and pictures that fly into the shop.', es: 'La primera pantalla de una tienda: una palabra gigante, un pie de foto vivo y fotos que vuelan a la tienda.' },
+  bagdrop: { en: 'Drag the picture into the bag. The receipt rises out of it.', es: 'Arrastra la foto a la bolsa. El recibo sale de ella.' },
+  density: { en: 'One control for a product listing: 1, 2, 4 or 8 columns, and you never lose your place.', es: 'Un control para un listado: 1, 2, 4 u 8 columnas, sin perder nunca tu sitio.' },
+  product: { en: 'The size you pick becomes the Add button, then a tick.', es: 'La talla que eliges se convierte en el botón de Añadir, y luego en un tick.' },
+  order: { en: 'A thin line draws itself to where the order is. Delivered gets a stamp.', es: 'Una línea fina se dibuja hasta donde está el pedido. Entregado lleva un sello.' },
+  dash: { en: 'A whole dashboard that feels alive, from phone to desktop.', es: 'Un dashboard entero que se siente vivo, del móvil al escritorio.' },
+  hexdash: { en: 'A store dashboard in ink: a live funnel and a hexagon radar.', es: 'Un dashboard de tienda en tinta: un embudo en vivo y un radar hexagonal.' },
+  paywall: { en: 'Plans as picture cards that tilt toward the cursor.', es: 'Planes como tarjetas con foto que se inclinan hacia el cursor.' },
+  flow: { en: 'An automation editor: drag nodes, wire them, run it.', es: 'Un editor de automatizaciones: arrastra nodos, conéctalos, ejecútalo.' },
+  records: { en: 'Albums or covers in a row you flick through.', es: 'Álbumes o portadas en una fila que pasas con el dedo.' },
+}
+function PairText({ id, cat, t, lang }: { id: Id; cat: Cat; t: T; lang: 'en' | 'es' }) {
+  const words = PAIR_TEXT[id]!
+  return (
+    <div className={`grid grid-cols-2 gap-3 px-1 pb-1 pt-1 text-[13px] leading-[1.35] text-ink sm:row-span-2 sm:pt-2`}>
+      <a href={`/components/${REGISTRY_NAME[id]}`} className="self-start hover:underline">{FIND[id][0]}</a>
+      <div className="flex flex-col gap-3">
+        <span>{t.cats[cat]}</span>
+        <span className="text-fg-dim">{words[lang]}</span>
+        <span className="text-fg-dim">{PRICE[id] ? 'Pro' : lang === 'es' ? 'Gratis' : 'Free'}</span>
+      </div>
     </div>
   )
 }
