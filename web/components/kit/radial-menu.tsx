@@ -189,11 +189,11 @@ export function RadialMenu({
         // small steps, so the loose spring stays steady
         for (let k = 0; k < 4; k++) {
           const q = dt / 4
-          stepSpring(s.grow, q, 230, 15)
-          stepSpring(s.flesh, q, 260, 11)
-          stepSpring(s.bulge, q, 260, 10)
-          stepSpring(s.squash, q, 260, 8) // the Hilo toast's squash spring
-          stepSpring(s.sway, q, 200, 9)
+          stepSpring(s.grow, q, 420, 34)
+          stepSpring(s.flesh, q, 460, 34)
+          stepSpring(s.bulge, q, 460, 34)
+          stepSpring(s.squash, q, 460, 30) // quick and steady: it read as slow when it wobbled
+          stepSpring(s.sway, q, 380, 32)
         }
         if (![s.grow, s.flesh, s.bulge, s.squash, s.sway].every(settled)) busy = true
       })
@@ -213,7 +213,7 @@ export function RadialMenu({
       bulge: spring(0),
       squash: spring(1),
       sway: spring(0),
-      wait: reduce.current ? 0 : i * 0.035,
+      wait: reduce.current ? 0 : i * 0.018,
     }))
     press.current.leaving = false
     draw()

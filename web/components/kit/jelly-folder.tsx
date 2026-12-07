@@ -29,6 +29,8 @@ type Props = {
   color?: string
   theme?: 'light' | 'dark'
   width?: number
+  /** Hold it in a pose (0 to 1 each), for covers and mock-ups: the papers fanned out, the flap open. */
+  pose?: { peek?: number; open?: number }
   className?: string
 }
 
@@ -85,7 +87,7 @@ function Sheet({ item, paper }: { item: FolderItem; paper: string }) {
 
 type Flight = { item: FolderItem; from: { x: number; y: number } }
 
-export function JellyFolder({ name = 'Project', items: initial = FOLDER_DEMO, onAdd, addButton = true, addNext = FOLDER_MORE, color, theme = 'light', width = 320, className = '' }: Props) {
+export function JellyFolder({ name = 'Project', items: initial = FOLDER_DEMO, onAdd, addButton = true, addNext = FOLDER_MORE, color, theme = 'light', width = 320, pose, className = '' }: Props) {
   const c = THEMES[theme]
   const front = color ?? c.folder
   const back = light(front) ? mix(front, 0, 0.12) : mix(front, 255, 0.14)
@@ -151,10 +153,10 @@ export function JellyFolder({ name = 'Project', items: initial = FOLDER_DEMO, on
   // the flap opens wide while files hover over it or fly in, a little when you point at it; the papers fan on hover
   useEffect(() => {
     const st = S.current
-    st.open.to = over ? 1 : flights.length ? 0.75 : hover ? 0.25 : 0
-    st.peek.to = hover && !over ? 1 : over ? 0.4 : 0
+    st.open.to = pose?.open ?? (over ? 1 : flights.length ? 0.75 : hover ? 0.25 : 0)
+    st.peek.to = pose?.peek ?? (hover && !over ? 1 : over ? 0.4 : 0)
     if (still) { st.open.x = st.open.to; st.peek.x = st.peek.to; paint() } else run()
-  }, [over, hover, flights.length, run, paint, still])
+  }, [over, hover, flights.length, run, paint, still, pose?.open, pose?.peek])
 
   // one item landed: into the folder, and the folder squashes
   const land = (f: Flight & { key: number }) => {

@@ -75,7 +75,6 @@ import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
 import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
 import { SOUND_NAMES, type SoundName } from './kit/sounds'
-import { IronFilings } from './kit/iron-filings'
 import { PixelPromo } from './kit/pixel-promo'
 import { BotPaywall, PAYWALL_DEMO } from './kit/bot-paywall'
 import { RecordFlow, type FlowPicture } from './kit/record-flow'
@@ -207,11 +206,9 @@ const COPY = {
     directionLabel: 'Direction',
     horizontalL: 'Horizontal',
     verticalL: 'Vertical',
-    filingsAbout: 'Thousands of ink needles on paper. At rest they trace the outline of a word or the Bot\'s face, like iron filings around a magnet. Your cursor is a magnet: the needles near it swing round and line up along its field, from pole to pole. Click and they jump, then settle back. Finished like a figure in print: labels in the corners and a live readout of the field.',
     promoAbout: 'A discount badge built from pixels, each one filled with halftone dots like old print. The coupon sweeps in, then the figure scans in row by row as its dots grow. Point at it and a halftone lens follows you: the dots swell and the black shows its grain. Click and it builds again.',
     promoIncludes: ['React + Tailwind code, no other libraries', 'Your own text: digits and - + % $ € .', 'Light and dark, any pixel size', 'Mouse and touch; respects reduced motion'],
     promoValue: 'Value',
-    filingsIncludes: ['Figma file with the word and the Bot', 'React + Tailwind code, no other libraries', 'Your word, density and magnet reach', 'Mouse and touch; respects reduced motion'],
     globeAbout: 'Where your users are, on a world made of dots. The land darkens where more people are, like a heat map you can turn, and each city raises a little pillar as tall as its crowd. Drag to spin it, pinch to zoom, point at a city to see how many are there, click it and the globe turns to it. The map is built in, so there is nothing to load.',
     globeIncludes: ['Figma file, light and dark', 'React + Tailwind code, no other libraries', 'Your cities and user counts, colour and zoom', 'Drag, pinch and touch'],
     globeAccent: 'Colour',
@@ -439,11 +436,9 @@ const COPY = {
     directionLabel: 'Dirección',
     horizontalL: 'Horizontal',
     verticalL: 'Vertical',
-    filingsAbout: 'Miles de agujas de tinta sobre papel. En reposo siguen el contorno de una palabra o de la cara del Bot, como limaduras de hierro alrededor de un imán. Tu cursor es un imán: las agujas cercanas giran y se alinean con su campo, de un polo al otro. Haz clic y saltan, y vuelven a su sitio. Acabado de figura de revista: etiquetas en las esquinas y lectura del campo en vivo.',
     promoAbout: 'Una etiqueta de descuento hecha de píxeles, cada uno relleno de puntos de semitono como la imprenta antigua. El cupón entra de un barrido y la cifra aparece fila a fila mientras crecen sus puntos. Señálala y te sigue una lupa de semitono: los puntos se hinchan y el negro enseña su grano. Haz clic y se vuelve a construir.',
     promoIncludes: ['Código React + Tailwind, sin otras librerías', 'Tu propio texto: dígitos y - + % $ € .', 'Clara y oscura, cualquier tamaño de píxel', 'Ratón y táctil; respeta reduced motion'],
     promoValue: 'Valor',
-    filingsIncludes: ['Archivo de Figma con la palabra y el Bot', 'Código React + Tailwind, sin otras librerías', 'Tu palabra, densidad y alcance del imán', 'Ratón y táctil; respeta reduced motion'],
     globeAbout: 'Dónde están tus usuarios, en un mundo hecho de puntos. La tierra se oscurece donde hay más gente, como un mapa de calor que puedes girar, y cada ciudad levanta una columna tan alta como su público. Arrastra para girarlo, pellizca para hacer zoom, señala una ciudad para ver cuántos hay y haz clic para que el globo gire hacia ella. El mapa va dentro, no hay nada que cargar.',
     globeIncludes: ['Archivo de Figma, claro y oscuro', 'Código React + Tailwind, sin otras librerías', 'Tus ciudades y usuarios, color y zoom', 'Arrastrar, pellizcar y táctil'],
     globeAccent: 'Color',
@@ -557,7 +552,7 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'bagdrop' | 'size' | 'fit' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'bagdrop' | 'size' | 'fit' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
@@ -584,7 +579,6 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'chat', cat: 'ai' },
   { id: 'hex', cat: 'cards' },
   { id: 'hero', cat: 'cards' },
-  { id: 'filings', cat: 'text' },
   { id: 'flow', cat: 'widgets' },
   { id: 'side', cat: 'navigation' },
   { id: 'wheel', cat: 'inputs' },
@@ -699,7 +693,6 @@ const GUMROAD: Record<Id, string> = {
   promo: 'https://arnolop.gumroad.com/l/pixel_promo?wanted=true',
   paywall: 'https://arnolop.gumroad.com/l/bot_paywall?wanted=true',
   folder: 'https://arnolop.gumroad.com/l/jelly_folder?wanted=true',
-  filings: 'https://arnolop.gumroad.com/l/iron_filings?wanted=true',
   records: 'https://arnolop.gumroad.com/l/record_flow?wanted=true',
   acc: 'https://arnolop.gumroad.com/l/image_accordion?wanted=true',
 }
@@ -761,7 +754,6 @@ const REGISTRY_NAME: Record<Id, string> = {
   dash: 'live-dashboard',
   hexdash: 'hex-dashboard',
   folder: 'jelly-folder',
-  filings: 'iron-filings',
   records: 'record-flow',
   acc: 'image-accordion',
   bot: 'bot', prompt: 'prompt-bar', pay: 'slide-to-pay', stat: 'stat-card', notify: 'notification-stack',
@@ -789,7 +781,6 @@ const FIND: Record<Id, [string, string]> = {
   chrome: ['Chrome word', 'chrome metal liquid melt text word bot hexagon cursor hover hero headline heat map neon cromo metal liquido derretir texto palabra titular'],
   heat: ['Heat word', 'heat text word glow hover cursor hero headline title thermal texto palabra calor titular'],
   records: ['Record flow', 'record flow cover carousel gallery pictures photos 3d albums slider coverflow discos carrusel galeria fotos portadas'],
-  filings: ['Iron filings', 'iron filings magnet magnetic field needles word text hero visual generative canvas limaduras iman campo agujas palabra texto'],
   dash: ['Live dashboard', 'live dashboard template admin saas analytics panel stats chart globe feed sidebar realtime plantilla panel administracion analitica estadisticas grafica tiempo real'],
   chat: ['Bot chat', 'bot chat assistant ai chatbot messages conversation support widget llm agent face eyes mood typing chat asistente ia mensajes conversacion soporte'],
   folder: ['Jelly folder', 'jelly folder files photos upload drag drop dashboard documents squash spring carpeta archivos fotos subir arrastrar soltar panel documentos'],
@@ -1073,7 +1064,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -5219,66 +5210,6 @@ function PromoTile({ t }: { t: T }) {
                 {PROMO_VALUES.map((v) => (
                   <Pick key={v} on={text === v} label={v} onClick={() => setText(v)}><span className="px-1">{v}</span></Pick>
                 ))}
-              </Choice>
-              <Choice label={t.theme}>
-                <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
-                <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
-              </Choice>
-            </>
-          }
-        />
-      ) : null}
-    </>
-  )
-}
-
-/** Iron filings: drawn at the tile's own size (a canvas, no scaling). A click makes the filings jump, so the tile has an Open pill. */
-function FilingsTile({ t }: { t: T }) {
-  const [open, setOpen] = useOpen()
-  const [dark, setDark] = useState(false)
-  const [shape, setShape] = useState<'word' | 'bot'>('word')
-  const card = useRef<HTMLElement>(null)
-  const [w, setW] = useState(0)
-  useEffect(() => {
-    const el = card.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const theme = dark ? 'dark' : 'light'
-
-  return (
-    <>
-      <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#F2F0EC]'}`}>
-        {open || w < 100 ? null : <IronFilings key={`${shape}-${theme}-${w}`} shape={shape} theme={theme} width={w} height={w} spacing={Math.max(5, Math.min(8, Math.round(w / 42)))} caption="" className="absolute inset-0" />}
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className={`absolute bottom-3 left-3 z-10 rounded-full px-3 py-1 text-[12px] font-medium transition-transform hover:scale-105 active:scale-95 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
-        >
-          {t.open} ›
-        </button>
-      </article>
-
-      {open ? (
-        <Detail
-          t={t}
-          dark={dark}
-          cat={t.cats.text}
-          name="Iron filings"
-          about={t.filingsAbout}
-          includes={t.filingsIncludes}
-          usage={`<IronFilings${shape === 'bot' ? ' shape="bot"' : ' text="HELLO"'}${dark ? ' theme="dark"' : ''} width={720} height={440} />`}
-          href={GUMROAD.filings}
-          price={PRICE.filings}
-          onClose={() => setOpen(false)}
-          stage={<Fit size={460}><IronFilings key={`${shape}-${theme}`} shape={shape} theme={theme} width={460} height={460} /></Fit>}
-          options={
-            <>
-              <Choice label={t.shape}>
-                <Pick on={shape === 'word'} label={t.shapeWord} onClick={() => setShape('word')}><span className="px-1">{t.shapeWord}</span></Pick>
-                <Pick on={shape === 'bot'} label="Bot" onClick={() => setShape('bot')}><span className="px-1">Bot</span></Pick>
               </Choice>
               <Choice label={t.theme}>
                 <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>

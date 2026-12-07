@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react'
 const CARDS: [string, string][] = [
   ['lava-lines', 'Lava lines'], ['bot', 'Bot'], ['hex-dashboard', 'Hex dashboard'], ['chrome-word', 'Chrome word'],
   ['snow-layer', 'Snow'], ['bot-paywall', 'Bot paywall'], ['dotted-globe', 'Dotted globe'], ['bot-cookies', 'Bot cookies'],
-  ['radial-menu', 'Radial menu'], ['record-flow', 'Record flow'], ['bot-avatar', 'Bot avatar'], ['iron-filings', 'Iron filings'],
+  ['radial-menu', 'Radial menu'], ['record-flow', 'Record flow'], ['bot-avatar', 'Bot avatar'],
   ['jelly-folder', 'Jelly folder'], ['pixel-promo', 'Pixel promo'], ['bot-chat', 'Bot chat'], ['split-flap', 'Split flap'],
   ['rotary-dial', 'Rotary dial'], ['world-clock', 'World clock'],
 ]
