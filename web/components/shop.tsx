@@ -68,6 +68,8 @@ import { BagDrop } from './kit/bag-drop'
 import { DensityGrid, type DensityProduct } from './kit/density-grid'
 import { ProductPage, type ProductInfo } from './kit/product-page'
 import { OrderTracker, type OrderItem, type OrderStep } from './kit/order-tracker'
+import { SizeGuide } from './kit/size-guide'
+import { FitPreview } from './kit/fit-preview'
 import { EditorialHero } from './kit/editorial-hero'
 import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
@@ -162,8 +164,12 @@ const COPY = {
     avatarAbout: 'A profile picture uploader. Empty, it\'s the Bot in a dashed circle, watching your cursor; drag a photo over it and the circle swells and the Bot\'s eyes widen. Drop it and it lands with a jelly squash. Drag to move it, scroll or pinch to zoom, with the rest of the photo faded around the circle so you see what\'s cut. Save gives your code the cropped image.',
     snowAbout: 'Snow that falls over your page and settles on your interface. Mark any element with data-snow and a soft drift builds on its top edge, following its rounded corners. Drag it and the drift goes with it; shake it and the snow slides off. Comes with StackD Snow, the same snow for your Mac.',
     snowIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Works with any component: add data-snow', 'Clear, stop and full-page or in one box', 'StackD Snow for Mac: snow on your windows'],
-    bagdropAbout: 'A small shop in one piece. Your products stand in a row of cards in 3D; pick a size, then pick the picture up and carry it to the bag. The bag leans toward it, opens its mouth and squashes as it lands. Tap the bag and the receipt rises out of it; Pay tears off the stub as the order\'s pass.',
-    bagdropIncludes: ['React + Tailwind code and the StackD sounds', 'Drag to the bag or Add to bag, sizes, save', 'Receipt with − / +, Pay and the order pass', 'Side by side on desktop, stacked on a phone'],
+    sizeAbout: 'Which size, editorial: height and weight on two tape measures you drag, how you like it to fit, and the size appears huge and thin, rolling to the one that suits you. Under it the size chart in small type: a thin frame slides to the recommended column and a dot marks where your measurements fall.',
+    sizeIncludes: ['React + Tailwind code, no other libraries', 'Tape measures you drag, scroll or move with the keys', 'Your own size chart and labels for any language', 'Rolling size, sliding frame, light and dark'],
+    fitAbout: 'A garment on a hanger, drawn from its real measurements like a tailor\'s spec sheet. Pick a size and it grows or shrinks while thin lines draw the chest, length and sleeve in cm. Drag it and the fabric turns on the hanger to show the back with its size label, the hem following a moment later.',
+    fitIncludes: ['React + Tailwind code, one canvas, no other libraries', 'One piece of fabric that turns on the hanger', 'Measure lines from your size chart', 'Your colour, light and dark, reduced motion'],
+    bagdropAbout: 'A small shop in one piece, editorial: tall product columns, small mono type, the bag in the header. Drag a picture and the bag grows to show where it goes; let go and it slips in, the bag dips and BAG (2) rolls to 3. Tap the bag for the order, then Pay prints a paper ticket with what was paid.',
+    bagdropIncludes: ['React + Tailwind code and the StackD sounds', 'Drag to the bag or Add, sizes, save', 'Bag panel with − / +, Pay with a running line', 'Paper ticket with a barcode, light and dark'],
     densityAbout: 'A product listing with one control: how many columns. 1 is a lookbook with the details beside each picture, 2 and 4 are the shop, 8 is a contact sheet of index numbers. Every picture travels to its new place, row after row like a wave, and the one you were looking at stays still. Change it with the dial, + and −, or a pinch.',
     densityIncludes: ['React + Tailwind code, no other libraries', '1 · 2 · 4 · 8 columns, the words change with the size', 'Dial, + / −, trackpad pinch, two fingers on a phone', 'Scrolls with the page or in its own box'],
     productAbout: 'One product, editorial: the pictures in a column, the details beside them. Pick a size and it stretches into the Add button while the others fold away; Add, and it shrinks to a tick as the bag count jumps. Another colour wipes down over the pictures like a curtain, and the counter rolls as you scroll.',
@@ -391,9 +397,13 @@ const COPY = {
     cookiesAbout: 'Un banner de cookies donde el Bot sostiene la galleta, y la galleta es el consentimiento: cada tipo que permites añade sus pepitas de chocolate, cada uno que apagas se las quita. Acepta todo y el Bot se la come, mordisco a mordisco. Solo las necesarias y se queda una galleta sencilla y asiente. Personalizar abre un interruptor de gelatina para cada tipo. Recuerda la elección y se la cuenta a tu código.',
     avatarAbout: 'Para subir la foto de perfil. Vacío, es el Bot en un círculo discontinuo que mira tu cursor; arrastra una foto encima y el círculo se hincha y al Bot se le abren los ojos. Suéltala y cae con un rebote de gelatina. Arrastra para moverla, rueda o pellizca para hacer zoom, con el resto de la foto difuminado alrededor para ver qué se recorta. Al guardar, tu código recibe la imagen recortada.',
     snowAbout: 'Nieve que cae sobre tu página y se posa en tu interfaz. Marca cualquier elemento con data-snow y en su borde de arriba se forma un montoncito que sigue sus esquinas redondeadas. Arrástralo y la nieve va con él; sacúdelo y se cae. Incluye StackD Snow, la misma nieve para tu Mac.',
+    sizeAbout: 'Qué talla, editorial: altura y peso en dos cintas métricas que arrastras, cómo te gusta que quede, y la talla aparece enorme y fina, rodando hasta la tuya. Debajo, la tabla de tallas en tipo pequeño: un marco fino se desliza a la columna recomendada y un punto marca dónde caen tus medidas.',
+    sizeIncludes: ['Código en React + Tailwind, sin otras librerías', 'Cintas métricas que se arrastran, con rueda o teclado', 'Tu propia tabla de tallas y textos en cualquier idioma', 'Talla que rueda, marco que se desliza, claro y oscuro'],
+    fitAbout: 'Una prenda en una percha, dibujada con sus medidas reales como la ficha técnica de un sastre. Elige una talla y crece o encoge mientras líneas finas dibujan el pecho, el largo y la manga en cm. Arrástrala y la tela gira en la percha para enseñar la espalda con su etiqueta, el bajo siguiéndola un momento después.',
+    fitIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Una sola tela que gira en la percha', 'Líneas de medida desde tu tabla de tallas', 'Tu color, claro y oscuro, movimiento reducido'],
     snowIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Funciona con cualquier componente: añade data-snow', 'Limpiar, parar, y en toda la página o en una caja', 'StackD Snow para Mac: nieve en tus ventanas'],
-    bagdropAbout: 'Una pequeña tienda en una pieza. Tus productos en una fila de tarjetas en 3D; elige la talla, coge la foto y llévala a la bolsa. La bolsa se inclina hacia ella, abre la boca y se aplasta al recibirla. Toca la bolsa y el recibo sale de ella; Pagar arranca el talón como pase del pedido.',
-    bagdropIncludes: ['Código en React + Tailwind y los sonidos de StackD', 'Arrastrar a la bolsa o Añadir, tallas, guardar', 'Recibo con − / +, Pagar y el pase del pedido', 'Lado a lado en escritorio, apilado en el móvil'],
+    bagdropAbout: 'Una pequeña tienda en una pieza, editorial: productos en columnas altas, tipo mono pequeño y la bolsa en la cabecera. Arrastra una foto y la bolsa crece para enseñar dónde va; suéltala y entra, la bolsa baja un poco y BAG (2) rueda a 3. Toca la bolsa para ver el pedido y Pagar imprime un ticket de papel con lo pagado.',
+    bagdropIncludes: ['Código en React + Tailwind y los sonidos de StackD', 'Arrastrar a la bolsa o Añadir, tallas, guardar', 'Panel de la bolsa con − / +, Pagar con línea', 'Ticket de papel con código de barras, claro y oscuro'],
     densityAbout: 'Un listado de productos con un solo control: cuántas columnas. 1 es un lookbook con los detalles junto a cada foto, 2 y 4 son la tienda, 8 es una hoja de contactos con números. Cada foto viaja a su sitio nuevo, fila a fila como una ola, y la que mirabas se queda quieta. Se cambia con el dial, + y −, o pellizcando.',
     densityIncludes: ['Código en React + Tailwind, sin otras librerías', '1 · 2 · 4 · 8 columnas, el texto cambia con el tamaño', 'Dial, + / −, pellizco en el trackpad, dos dedos en el móvil', 'Se desplaza con la página o en su propia caja'],
     productAbout: 'Un producto, editorial: las fotos en columna y los detalles al lado. Elige una talla y se estira hasta ser el botón de Añadir mientras las demás se pliegan; Añadir, y se encoge a un tick mientras salta el contador de la bolsa. Otro color baja sobre las fotos como una cortina, y el contador rueda al desplazarte.',
@@ -552,7 +562,7 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'bagdrop' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'bagdrop' | 'size' | 'fit' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'filings' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'toast' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
@@ -563,6 +573,8 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'density', cat: 'commerce' },
   { id: 'product', cat: 'commerce' },
   { id: 'order', cat: 'commerce' },
+  { id: 'size', cat: 'commerce' },
+  { id: 'fit', cat: 'commerce' },
   { id: 'bot', cat: 'characters' },
   { id: 'hexdash', cat: 'templates' },
   { id: 'paywall', cat: 'templates' },
@@ -676,6 +688,8 @@ const GUMROAD: Record<Id, string> = {
   density: '/components/density-grid', // free, downloaded from the site
   product: '/components/product-page', // free, downloaded from the site
   order: '/components/order-tracker', // free, downloaded from the site
+  size: '/components/size-guide', // free, downloaded from the site
+  fit: '/components/fit-preview', // free, downloaded from the site
   edhero: '/components/editorial-hero', // free, downloaded from the site
   // Not on Gumroad yet: the button says Coming soon
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
@@ -733,6 +747,8 @@ const REGISTRY_NAME: Record<Id, string> = {
   density: 'density-grid',
   product: 'product-page',
   order: 'order-tracker',
+  size: 'size-guide',
+  fit: 'fit-preview',
   edhero: 'editorial-hero',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `sound-${n}`])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
@@ -762,6 +778,8 @@ const REGISTRY_NAME: Record<Id, string> = {
 }
 // What the hero's Prompt bar searches: each component's name and the words it answers to (English and Spanish)
 const FIND: Record<Id, [string, string]> = {
+  size: ['Size guide', 'size guide sizing chart size chart fit finder recommend height weight measurements tape measure shop store ecommerce e-commerce fashion editorial guia de tallas tabla talla medidas altura peso tienda moda'],
+  fit: ['Fit preview', 'fit preview garment t-shirt tee clothes hanger 3d fabric cloth measurements size chart spec sheet tailor shop store ecommerce fashion prenda camiseta ropa percha tela medidas talla ficha tienda moda'],
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, [`${SOUND_INFO[n].label} sound`, `sound sounds audio sfx ui sound effect web audio ${n} ${SOUND_INFO[n].about.toLowerCase()} sonido sonidos efecto`]])) as Record<SndId, [string, string]>),
   bot: ['Bot', 'bot mascot character avatar eyes follow cursor face robot personaje mascota ojos cara'],
   paywall: ['Bot paywall', 'paywall pricing plans subscription checkout upgrade pro monthly yearly billing cards saas precios planes suscripcion pago mensual anual'],
@@ -1031,6 +1049,8 @@ export function Shop() {
 
 // The text beside each wide component in the grid: one or two lines, English and Spanish
 const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
+  size: { en: 'Drag your height and weight: the size rolls to yours and the chart frames it.', es: 'Arrastra tu altura y tu peso: la talla rueda a la tuya y la tabla la enmarca.' },
+  fit: { en: 'A shirt of real fabric on a hanger: turn it, change the size, read its measurements.', es: 'Una camiseta de tela en una percha: gírala, cambia la talla, lee sus medidas.' },
   edhero: { en: 'A shop\'s first screen: a giant word, a live caption, and pictures that fly into the shop.', es: 'La primera pantalla de una tienda: una palabra gigante, un pie de foto vivo y fotos que vuelan a la tienda.' },
   bagdrop: { en: 'Drag the picture into the bag. The receipt rises out of it.', es: 'Arrastra la foto a la bolsa. El recibo sale de ella.' },
   density: { en: 'One control for a product listing: 1, 2, 4 or 8 columns, and you never lose your place.', es: 'Un control para un listado: 1, 2, 4 u 8 columnas, sin perder nunca tu sitio.' },
@@ -1061,7 +1081,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'filings' ? <FilingsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'toast' ? <ToastTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -4980,6 +5000,55 @@ const ORDER_ITEMS: OrderItem[] = [
   { name: 'Grey coat', image: '/density/12.jpg', detail: 'S' },
 ]
 const ORDER_SIZE = { desktop: { w: 920, h: 480 }, mobile: { w: 390, h: 470 } } // mobile: the tile's height, without the pictures
+// Size guide and Fit preview (7 Dec 2026): editorial e-commerce, free. The tile shows it live; Open for options.
+function SimpleCommerceTile({ t, name, about, includes, href, w, h, render, usage }: { t: T; name: string; about: string; includes: string[]; href: string; w: number; h: number; render: (theme: 'light' | 'dark', key: string) => React.ReactNode; usage: (dark: boolean) => string }) {
+  const [open, setOpen] = useOpen()
+  const [dark, setDark] = useState(false)
+  const [card, cw, ch] = useSize<HTMLElement>()
+  const theme = dark ? 'dark' : 'light'
+  const k = cw && ch ? Math.min((cw - 24) / w, (ch - 24) / h) : 1
+  return (
+    <>
+      <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`} style={{ fontFamily: DENSITY_FONT }}>
+        {open || !cw ? null : (
+          <div className="absolute left-1/2 top-1/2" style={{ width: w, transform: `translate(-50%, -50%) scale(${k})` }}>
+            {render(theme, `tile-${theme}`)}
+          </div>
+        )}
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          cat={t.cats.commerce}
+          name={name}
+          about={about}
+          includes={includes}
+          usage={usage(dark)}
+          href={href}
+          onClose={() => setOpen(false)}
+          stage={<div className="w-full" style={{ fontFamily: DENSITY_FONT }}><ScaleToWidth w={w}>{render(theme, `open-${theme}`)}</ScaleToWidth></div>}
+          options={
+            <Choice label={t.theme}>
+              <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+              <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+            </Choice>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+function SizeTile({ t }: { t: T }) {
+  return <SimpleCommerceTile t={t} name="Size guide" about={t.sizeAbout} includes={t.sizeIncludes} href={GUMROAD.size} w={680} h={600} render={(theme, key) => <SizeGuide key={key} theme={theme} />} usage={(dark) => `<SizeGuide${dark ? '\n  theme="dark"' : ''}\n  sizes={sizeChart}\n  onPick={(size) => setSize(size)}\n/>`} />
+}
+
+function FitTile({ t }: { t: T }) {
+  return <SimpleCommerceTile t={t} name="Fit preview" about={t.fitAbout} includes={t.fitIncludes} href={GUMROAD.fit} w={560} h={600} render={(theme, key) => <FitPreview key={key} theme={theme} />} usage={(dark) => `<FitPreview${dark ? '\n  theme="dark"' : ''}\n  sizes={garmentSizes}\n  size={size}\n  onSize={setSize}\n/>`} />
+}
+
 function OrderTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
@@ -5120,13 +5189,11 @@ function HeroEdTile({ t }: { t: T }) {
 }
 
 // Bag drop: the desktop layout, live and scaled to the tile; the pop-up has the phone layout, the theme and the accent
-const BAGDROP_SIZE = { desktop: { w: 760, h: 410 }, mobile: { w: 390, h: 870 } }
-const BAGDROP_ACCENTS = ['#B9CCEC', '#CFE3B4', '#F4C9B8', '#E2CDF2', '#F5DE9A']
+const BAGDROP_SIZE = { desktop: { w: 760, h: 470 }, mobile: { w: 390, h: 880 } }
 function BagDropTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [phone, setPhone] = useState(false)
-  const [accent, setAccent] = useState(BAGDROP_ACCENTS[0])
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
   const f = BAGDROP_SIZE.desktop
@@ -5136,7 +5203,7 @@ function BagDropTile({ t }: { t: T }) {
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`}>
         {open || !w ? null : (
           <div className="absolute left-1/2 top-1/2" style={{ width: f.w, transform: `translate(-50%, -50%) scale(${k})` }}>
-            <BagDrop key={`${theme}-${accent}`} width={f.w} theme={theme} accent={accent} />
+            <BagDrop key={theme} width={f.w} theme={theme} />
           </div>
         )}
         <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
@@ -5149,15 +5216,15 @@ function BagDropTile({ t }: { t: T }) {
           name="Bag drop"
           about={t.bagdropAbout}
           includes={t.bagdropIncludes}
-          usage={`<BagDrop\n  products={products}${dark ? '\n  theme="dark"' : ''}${accent !== BAGDROP_ACCENTS[0] ? `\n  accent="${accent}"` : ''}\n  onCheckout={async (lines) => (await pay(lines)).orderId}\n/>`}
+          usage={`<BagDrop\n  products={products}${dark ? '\n  theme="dark"' : ''}\n  onCheckout={async (lines) => (await pay(lines)).orderId}\n/>`}
           href={GUMROAD.bagdrop}
           price={PRICE.bagdrop}
           onClose={() => setOpen(false)}
           stage={
             phone ? (
-              <ScaleToWidth w={BAGDROP_SIZE.mobile.w} maxH={640}><BagDrop key={`m-${theme}-${accent}`} width={BAGDROP_SIZE.mobile.w} theme={theme} accent={accent} /></ScaleToWidth>
+              <ScaleToWidth w={BAGDROP_SIZE.mobile.w} maxH={640}><BagDrop key={`m-${theme}`} width={BAGDROP_SIZE.mobile.w} theme={theme} /></ScaleToWidth>
             ) : (
-              <ScaleToWidth w={BAGDROP_SIZE.desktop.w}><BagDrop key={`d-${theme}-${accent}`} width={BAGDROP_SIZE.desktop.w} theme={theme} accent={accent} /></ScaleToWidth>
+              <ScaleToWidth w={BAGDROP_SIZE.desktop.w}><BagDrop key={`d-${theme}`} width={BAGDROP_SIZE.desktop.w} theme={theme} /></ScaleToWidth>
             )
           }
           options={
@@ -5169,11 +5236,6 @@ function BagDropTile({ t }: { t: T }) {
               <Choice label={t.theme}>
                 <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
                 <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
-              </Choice>
-              <Choice label={t.accentLabel}>
-                {BAGDROP_ACCENTS.map((a) => (
-                  <Pick key={a} on={accent === a} label={a} onClick={() => setAccent(a)}><span className="block h-4 w-4 rounded-full" style={{ background: a }} /></Pick>
-                ))}
               </Choice>
             </>
           }
