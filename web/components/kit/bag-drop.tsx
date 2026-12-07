@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type PointerEvent as RPointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { sounds } from './sounds'
 
 /**
@@ -137,20 +138,44 @@ export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
 
   // dragging a picture: a copy follows the finger and shrinks as it nears the bag; over the bag, let go and it drops in
   const [held, setHeld] = useState<{ p: Product; x: number; y: number; w: number; h: number; dx: number; dy: number } | null>(null)
-  const grab = (e: RPointerEvent, p: Product) => {
+  // a mouse picks it up at once; a finger after a short hold, so a quick swipe still scrolls the page
+  const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null)
+  const pickUp = (e: RPointerEvent, p: Product) => {
     const r = rectOf(pics.current[p.id])
     if (!r) return
-    ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+    ;(e.target as Element).setPointerCapture?.(e.pointerId)
     setHeld({ p, x: r.x, y: r.y, w: r.w, h: r.h, dx: e.clientX - r.x, dy: e.clientY - r.y })
   }
+  const grab = (e: RPointerEvent, p: Product) => {
+    if (e.pointerType === 'mouse') return pickUp(e, p)
+    e.persist?.()
+    const x = e.clientX
+    const y = e.clientY
+    hold.current = { t: setTimeout(() => pickUp(e, p), 260), x, y }
+  }
+  const unhold = () => {
+    if (hold.current) clearTimeout(hold.current.t)
+    hold.current = null
+  }
+  // while a picture is held, the page mustn't scroll under the finger
+  useEffect(() => {
+    if (!held) return
+    const stop = (ev: TouchEvent) => ev.preventDefault()
+    document.addEventListener('touchmove', stop, { passive: false })
+    return () => document.removeEventListener('touchmove', stop)
+  }, [held])
   const nearBag = (x: number, y: number) => {
     const b = rectOf(bag.current)
     if (!b) return 0
     const d = Math.hypot(x - (b.x + b.w / 2), y - (b.y + b.h / 2))
     return Math.max(0, Math.min(1, 1 - (d - 60) / 320))
   }
-  const drag = (e: RPointerEvent) => held && setHeld({ ...held, x: e.clientX - held.dx, y: e.clientY - held.dy })
+  const drag = (e: RPointerEvent) => {
+    if (hold.current && Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y) > 8) unhold() // it's a scroll
+    if (held) setHeld({ ...held, x: e.clientX - held.dx, y: e.clientY - held.dy })
+  }
   const drop = (e: RPointerEvent) => {
+    unhold()
     if (!held) return
     const b = rectOf(bag.current)
     const over = b && e.clientX > b.x - 40 && e.clientX < b.x + b.w + 40 && e.clientY > b.y - 40 && e.clientY < b.y + b.h + 40
@@ -231,8 +256,12 @@ export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
                 onPointerDown={(e) => grab(e, p)}
                 onPointerMove={drag}
                 onPointerUp={drop}
-                onPointerCancel={() => setHeld(null)}
-                className="aspect-[2/3] cursor-grab touch-none overflow-hidden active:cursor-grabbing"
+                onPointerCancel={() => {
+                  unhold()
+                  setHeld(null)
+                }}
+                onContextMenu={(e) => e.preventDefault()}
+                className="aspect-[2/3] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing [-webkit-touch-callout:none]"
                 style={{ background: p.tint ?? (dark ? '#1d1d1d' : '#EFEFEC'), opacity: held?.p.id === p.id ? 0.25 : 1, transition: 'opacity 200ms' }}>
                 {img(p, 'h-full w-full object-cover')}
               </div>
@@ -377,7 +406,12 @@ export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
         </div>
       ) : null}
 
-      {/* what's on its way to the bag: dragged, or sliding in after Add */}
+      {/* what's on its way to the bag: dragged, or sliding in after Add. On the page itself (a portal): inside a
+          scaled parent "fixed" stops meaning the screen, and on a phone the picture landed in the wrong place */}
+      {typeof document === 'undefined'
+        ? null
+        : createPortal(
+            <>
       {held ? (
         <div className="pointer-events-none fixed left-0 top-0 z-50 overflow-hidden shadow-[0_18px_30px_-16px_rgba(0,0,0,0.45)]" style={{ transform: `translate(${held.x}px, ${held.y}px) scale(${1 - nearBag(held.x + held.dx, held.y + held.dy) * 0.7})`, transformOrigin: `${held.dx}px ${held.dy}px`, width: held.w, height: held.h }}>
           {img(held.p, 'h-full w-full object-cover')}
@@ -392,6 +426,9 @@ export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
         </div>
       ))}
 
+            </>,
+            document.body,
+          )}
       <style>{`
         @keyframes bagdrop-sink{0%{transform:translateY(0)}35%{transform:translateY(3px)}100%{transform:translateY(0)}}
         @keyframes bagdrop-roll{from{transform:translateY(100%)}to{transform:translateY(0)}}

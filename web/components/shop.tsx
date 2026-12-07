@@ -4775,7 +4775,7 @@ function ScaleToWidth({ w, maxH, h: knownH, children }: { w: number; maxH?: numb
 function PaywallTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
-  const [phone, setPhone] = useState(false) // the pop-up's layout; desktop by default
+  const [phone, setPhone] = useState(isPhone) // the pop-up's layout; desktop by default
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
   // the tile: always the desktop layout, scaled to fit (on a phone's square tile too: the tall mobile one read as a strip)
@@ -4850,7 +4850,7 @@ const DENSITY_FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 function DensityTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
-  const [phone, setPhone] = useState(false)
+  const [phone, setPhone] = useState(isPhone)
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
   // a narrow tile (a phone) shows the phone layout, so the words aren't shrunk to nothing
@@ -4928,7 +4928,7 @@ const productAdd = () => new Promise<void>((r) => setTimeout(r, 400))
 function ProductTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
-  const [phone, setPhone] = useState(false)
+  const [phone, setPhone] = useState(isPhone)
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
   // a narrow tile (a phone) shows the phone layout, so the words aren't shrunk to nothing
@@ -5001,18 +5001,24 @@ const ORDER_ITEMS: OrderItem[] = [
 ]
 const ORDER_SIZE = { desktop: { w: 920, h: 480 }, mobile: { w: 390, h: 470 } } // mobile: the tile's height, without the pictures
 // Size guide and Fit preview (7 Dec 2026): editorial e-commerce, free. The tile shows it live; Open for options.
+/** On a phone, the pop-ups open on their mobile view (most shopping, and most of our visits, are on an iPhone) */
+const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+
 function SimpleCommerceTile({ t, name, about, includes, href, w, h, render, usage }: { t: T; name: string; about: string; includes: string[]; href: string; w: number; h: number; render: (theme: 'light' | 'dark', key: string) => React.ReactNode; usage: (dark: boolean) => string }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [card, cw, ch] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
-  const k = cw && ch ? Math.min((cw - 24) / w, (ch - 24) / h) : 1
+  const narrow = (cw && cw < 520) || isPhone()
+  const fw = narrow ? 390 : w
+  const fh = narrow ? Math.round((h * 390) / w) + 140 : h
+  const k = cw && ch ? Math.min((cw - 24) / fw, (ch - 24) / fh) : 1
   return (
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`} style={{ fontFamily: DENSITY_FONT }}>
         {open || !cw ? null : (
-          <div className="absolute left-1/2 top-1/2" style={{ width: w, transform: `translate(-50%, -50%) scale(${k})` }}>
-            {render(theme, `tile-${theme}`)}
+          <div className="absolute left-1/2 top-1/2" style={{ width: fw, transform: `translate(-50%, -50%) scale(${k})` }}>
+            {render(theme, `tile-${theme}-${fw}`)}
           </div>
         )}
         <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
@@ -5028,7 +5034,7 @@ function SimpleCommerceTile({ t, name, about, includes, href, w, h, render, usag
           usage={usage(dark)}
           href={href}
           onClose={() => setOpen(false)}
-          stage={<div className="w-full" style={{ fontFamily: DENSITY_FONT }}><ScaleToWidth w={w}>{render(theme, `open-${theme}`)}</ScaleToWidth></div>}
+          stage={<div className="w-full" style={{ fontFamily: DENSITY_FONT }}><ScaleToWidth w={fw}>{render(theme, `open-${theme}-${fw}`)}</ScaleToWidth></div>}
           options={
             <Choice label={t.theme}>
               <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
@@ -5052,7 +5058,7 @@ function FitTile({ t }: { t: T }) {
 function OrderTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
-  const [phone, setPhone] = useState(false)
+  const [phone, setPhone] = useState(isPhone)
   const [at, setAt] = useState(2)
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
@@ -5131,7 +5137,7 @@ const HERO_SIZE = { desktop: { w: 1100, h: 700 }, mobile: { w: 390, h: 760 } }
 function HeroEdTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
-  const [phone, setPhone] = useState(false)
+  const [phone, setPhone] = useState(isPhone)
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
   const f = w && w < 520 ? HERO_SIZE.mobile : HERO_SIZE.desktop
@@ -5193,17 +5199,17 @@ const BAGDROP_SIZE = { desktop: { w: 760, h: 470 }, mobile: { w: 390, h: 880 } }
 function BagDropTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
-  const [phone, setPhone] = useState(false)
+  const [phone, setPhone] = useState(isPhone)
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
-  const f = BAGDROP_SIZE.desktop
+  const f = w && w < 520 ? BAGDROP_SIZE.mobile : BAGDROP_SIZE.desktop
   const k = Math.min((w - 24) / f.w, (h - 24) / f.h)
   return (
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`}>
         {open || !w ? null : (
           <div className="absolute left-1/2 top-1/2" style={{ width: f.w, transform: `translate(-50%, -50%) scale(${k})` }}>
-            <BagDrop key={theme} width={f.w} theme={theme} />
+            <BagDrop key={`${theme}-${f.w}`} width={f.w} theme={theme} />
           </div>
         )}
         <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
