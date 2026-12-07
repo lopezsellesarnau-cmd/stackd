@@ -34,6 +34,8 @@ type Props = {
   carrier?: string
   tracking?: string
   theme?: 'light' | 'dark'
+  /** Fit exactly this height (a grid card): the status at the top, the steps spread to the bottom */
+  height?: number
   className?: string
 }
 
@@ -41,7 +43,7 @@ const EASE = 'cubic-bezier(.25,1,.5,1)' // quart out
 const STEP_MS = 420 // the line's time per step it runs over
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function OrderTracker({ number, steps, current, eta, items, carrier, tracking, theme = 'light', className = '' }: Props) {
+export function OrderTracker({ number, steps, current, eta, items, carrier, tracking, height, theme = 'light', className = '' }: Props) {
   const ink = theme === 'dark' ? '#F2F0EC' : '#111'
   const paper = theme === 'dark' ? '#0B0A09' : '#FFF'
   const root = useRef<HTMLDivElement>(null)
@@ -110,12 +112,12 @@ export function OrderTracker({ number, steps, current, eta, items, carrier, trac
   }
 
   return (
-    <div ref={root} className={`relative ${className}`} style={{ color: ink, background: paper }}>
+    <div ref={root} className={`relative ${height ? 'overflow-hidden' : ''} ${className}`} style={{ color: ink, background: paper, height }}>
       <style>{`@keyframes ot-in{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
 @keyframes ot-stamp{0%{opacity:0;transform:rotate(-9deg) scale(1.7)}55%{opacity:1;transform:rotate(-9deg) scale(.94)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
 @media (prefers-reduced-motion: reduce){.ot-a{animation:none!important}}`}</style>
 
-      <div className={`flex flex-col ${down ? 'gap-8 p-5' : 'gap-12 p-8'}`}>
+      <div className={`flex flex-col ${height ? 'h-full justify-between gap-4 p-5' : down ? 'gap-8 p-5' : 'gap-12 p-8'}`}>
         {/* the order and where it is */}
         <div className="relative flex items-end justify-between gap-6">
           <div className="flex flex-col gap-3">

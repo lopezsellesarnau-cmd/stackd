@@ -35,6 +35,8 @@ type Props = {
   /** Labels, for another language */
   labels?: Partial<typeof LABELS>
   theme?: 'light' | 'dark'
+  /** Fit exactly this height (a grid card): the chart shows only if there's room for it */
+  height?: number
   className?: string
 }
 
@@ -140,7 +142,8 @@ function Tape({ label, unit, value, min, max, onChange, dark }: { label: string;
   )
 }
 
-export function SizeGuide({ sizes = DEFAULT_SIZES, defaultHeight = 170, defaultWeight = 65, defaultFit = 'regular', onPick, labels, theme = 'light', className = '' }: Props) {
+export function SizeGuide({ sizes = DEFAULT_SIZES, defaultHeight = 170, defaultWeight = 65, defaultFit = 'regular', onPick, labels, theme = 'light', height, className = '' }: Props) {
+  const chart = !height || height >= 620
   const L = { ...LABELS, ...labels }
   const dark = theme === 'dark'
   const [h, setH] = useState(defaultHeight)
@@ -160,7 +163,7 @@ export function SizeGuide({ sizes = DEFAULT_SIZES, defaultHeight = 170, defaultW
   useEffect(() => setChosen(null), [h, w, fit])
 
   return (
-    <div className={`w-full max-w-[680px] ${dark ? 'bg-[#111] text-white' : 'bg-white text-black'} p-6 sm:p-8 ${className}`}>
+    <div className={`w-full ${height ? 'flex flex-col justify-between overflow-hidden p-5' : 'max-w-[680px] p-6 sm:p-8'} ${dark ? 'bg-[#111] text-white' : 'bg-white text-black'} ${className}`} style={{ height }}>
       <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.14em] opacity-60">
         <span>{L.title}</span>
         <span>cm · kg</span>
@@ -198,6 +201,7 @@ export function SizeGuide({ sizes = DEFAULT_SIZES, defaultHeight = 170, defaultW
       </div>
 
       {/* the table: a frame slides to the recommended column; a mark shows where you fall in each row */}
+      {chart ? (
       <div className="relative mt-8 text-[12px] tabular-nums">
         <div className="grid" style={{ gridTemplateColumns: `72px repeat(${sizes.length}, 1fr)` }}>
           <div />
@@ -215,9 +219,10 @@ export function SizeGuide({ sizes = DEFAULT_SIZES, defaultHeight = 170, defaultW
           style={{ left: `calc(72px + (100% - 72px) * ${at / sizes.length})`, width: `calc((100% - 72px) / ${sizes.length})`, transition: `left ${slow} ${EASE}` }}
         />
       </div>
+      ) : null}
 
-      <div className="mt-8 flex items-center justify-between gap-4">
-        <p className="text-[11px] leading-4 opacity-50">{L.note}</p>
+      <div className={`${height ? 'mt-4' : 'mt-8'} flex items-center justify-between gap-4`}>
+        {height ? <span /> : <p className="text-[11px] leading-4 opacity-50">{L.note}</p>}
         <button
           type="button"
           onClick={() => {

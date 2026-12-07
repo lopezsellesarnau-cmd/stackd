@@ -56,6 +56,8 @@ type Props = {
   sound?: boolean
   /** From about 700 px the bag sits beside the pictures; narrower, under them. */
   width?: number
+  /** Fit exactly this height (a grid card): one row of products, the pictures take the room left over */
+  height?: number
   className?: string
 }
 
@@ -78,7 +80,7 @@ const rectOf = (el: Element | null): Rect | null => {
 }
 
 export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
-  { products = SHOP_DEMO, lines: initial = [], onChange, onCheckout, onSave, shipping = 0, arrives, currency = 'EUR', locale = 'en-GB', accent, theme = 'light', sound = true, width, className = '' },
+  { products = SHOP_DEMO, lines: initial = [], onChange, onCheckout, onSave, shipping = 0, arrives, currency = 'EUR', locale = 'en-GB', accent, theme = 'light', sound = true, width, height, className = '' },
   ref,
 ) {
   const dark = theme === 'dark'
@@ -214,7 +216,7 @@ export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
   const now = new Date()
 
   return (
-    <div className={`relative ${dark ? 'bg-[#111] text-[#F2F0EC]' : 'bg-white text-[#141310]'} ${className}`} style={{ width }}>
+    <div className={`relative ${height ? 'flex flex-col overflow-hidden' : ''} ${dark ? 'bg-[#111] text-[#F2F0EC]' : 'bg-white text-[#141310]'} ${className}`} style={{ width, height }}>
       {/* the header: the shop on the left, the bag on the right (where things are dropped) */}
       <div className={`relative z-20 flex h-14 items-center justify-between border-b ${line} px-5 ${dark ? 'bg-[#111]' : 'bg-white'}`}>
         <span className="text-[15px] font-light tracking-[0.3em]">STACKD</span>
@@ -244,11 +246,11 @@ export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
       </div>
 
       {/* the products: tall columns side by side, split by thin lines */}
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-        {products.map((p, i) => {
+      <div className={`grid ${height ? 'min-h-0 flex-1' : ''}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: height ? 'minmax(0, 1fr)' : undefined }}>
+        {(height ? products.slice(0, cols) : products).map((p, i) => {
           const size = sizes[p.id] ?? p.sizes?.[0]
           return (
-            <div key={p.id} className={`flex flex-col ${i % cols ? `border-l ${line}` : ''} ${i >= cols ? `border-t ${line}` : ''}`}>
+            <div key={p.id} className={`flex min-h-0 flex-col ${i % cols ? `border-l ${line}` : ''} ${i >= cols ? `border-t ${line}` : ''}`}>
               <div
                 ref={(el) => {
                   pics.current[p.id] = el
@@ -261,12 +263,12 @@ export const BagDrop = forwardRef<BagDropHandle, Props>(function BagDrop(
                   setHeld(null)
                 }}
                 onContextMenu={(e) => e.preventDefault()}
-                className="aspect-[2/3] cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing [-webkit-touch-callout:none]"
+                className={`${height ? 'min-h-0 flex-1' : 'aspect-[2/3]'} cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing [-webkit-touch-callout:none]`}
                 style={{ background: p.tint ?? (dark ? '#1d1d1d' : '#EFEFEC'), opacity: held?.p.id === p.id ? 0.25 : 1, transition: 'opacity 200ms' }}>
                 {img(p, 'h-full w-full object-cover')}
               </div>
-              <div className="flex flex-1 flex-col gap-1 p-3">
-                <div className={`flex justify-between ${mono}`}>
+              <div className={`flex flex-col gap-1 p-3 ${height ? '' : 'flex-1'}`}>
+                <div className={`${height ? 'hidden' : 'flex'} justify-between ${mono}`}>
                   <span className="opacity-40">{String(i + 1).padStart(2, '0')}</span>
                   <button
                     type="button"

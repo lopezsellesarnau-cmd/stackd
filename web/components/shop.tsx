@@ -12,7 +12,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bot, EYES, SHAPES, type BotEyes, type BotShape } from './kit/bot'
 import { PromptBar } from './kit/prompt-bar'
@@ -5001,32 +5001,10 @@ const ORDER_ITEMS: OrderItem[] = [
 ]
 const ORDER_SIZE = { desktop: { w: 920, h: 480 }, mobile: { w: 390, h: 470 } } // mobile: the tile's height, without the pictures
 // Size guide and Fit preview (7 Dec 2026): editorial e-commerce, free. The tile shows it live; Open for options.
-/**
- * A component laid out at width `w`, scaled to cover its tile (like a photo: no empty margins, the overflow cropped),
- * centred. Its real height is measured, so it works whatever the component's content makes it.
- */
-function CoverTile({ w, cw, ch, children }: { w: number; cw: number; ch: number; children: React.ReactNode }) {
-  const box = useRef<HTMLDivElement>(null)
-  const [nh, setNh] = useState(0)
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setNh(el.offsetHeight))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const k = nh ? Math.max(cw / w, ch / nh) : cw / w
-  return (
-    <div ref={box} className="absolute left-1/2 top-1/2" style={{ width: w, transform: `translate(-50%, -50%) scale(${k})` }}>
-      {children}
-    </div>
-  )
-}
-
 /** On a phone, the pop-ups open on their mobile view (most shopping, and most of our visits, are on an iPhone) */
 const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
 
-function SimpleCommerceTile({ t, name, about, includes, href, w, render, usage }: { t: T; name: string; about: string; includes: string[]; href: string; w: number; render: (theme: 'light' | 'dark', key: string) => React.ReactNode; usage: (dark: boolean) => string }) {
+function SimpleCommerceTile({ t, name, about, includes, href, w, render, usage }: { t: T; name: string; about: string; includes: string[]; href: string; w: number; render: (theme: 'light' | 'dark', key: string, height?: number) => React.ReactNode; usage: (dark: boolean) => string }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [card, cw, ch] = useSize<HTMLElement>()
@@ -5036,9 +5014,9 @@ function SimpleCommerceTile({ t, name, about, includes, href, w, render, usage }
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`} style={{ fontFamily: DENSITY_FONT }}>
         {open || !cw ? null : (
-          <CoverTile w={w} cw={cw} ch={ch}>
-            {render(theme, `tile-${theme}`)}
-          </CoverTile>
+          <div className="absolute inset-0">
+            {render(theme, `tile-${theme}`, ch)}
+          </div>
         )}
         <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
       </article>
@@ -5067,11 +5045,11 @@ function SimpleCommerceTile({ t, name, about, includes, href, w, render, usage }
 }
 
 function SizeTile({ t }: { t: T }) {
-  return <SimpleCommerceTile t={t} name="Size guide" about={t.sizeAbout} includes={t.sizeIncludes} href={GUMROAD.size} w={680} render={(theme, key) => <SizeGuide key={key} theme={theme} />} usage={(dark) => `<SizeGuide${dark ? '\n  theme="dark"' : ''}\n  sizes={sizeChart}\n  onPick={(size) => setSize(size)}\n/>`} />
+  return <SimpleCommerceTile t={t} name="Size guide" about={t.sizeAbout} includes={t.sizeIncludes} href={GUMROAD.size} w={680} render={(theme, key, height) => <SizeGuide key={key} theme={theme} height={height} />} usage={(dark) => `<SizeGuide${dark ? '\n  theme="dark"' : ''}\n  sizes={sizeChart}\n  onPick={(size) => setSize(size)}\n/>`} />
 }
 
 function FitTile({ t }: { t: T }) {
-  return <SimpleCommerceTile t={t} name="Fit preview" about={t.fitAbout} includes={t.fitIncludes} href={GUMROAD.fit} w={560} render={(theme, key) => <FitPreview key={key} theme={theme} />} usage={(dark) => `<FitPreview${dark ? '\n  theme="dark"' : ''}\n  sizes={garmentSizes}\n  size={size}\n  onSize={setSize}\n/>`} />
+  return <SimpleCommerceTile t={t} name="Fit preview" about={t.fitAbout} includes={t.fitIncludes} href={GUMROAD.fit} w={560} render={(theme, key, height) => <FitPreview key={key} theme={theme} height={height} />} usage={(dark) => `<FitPreview${dark ? '\n  theme="dark"' : ''}\n  sizes={garmentSizes}\n  size={size}\n  onSize={setSize}\n/>`} />
 }
 
 function OrderTile({ t }: { t: T }) {
@@ -5090,18 +5068,18 @@ function OrderTile({ t }: { t: T }) {
   }, [open])
   const tileAt = loop % (ORDER_STEPS.length + 1) // one beat more to rest on Delivered
   const f = w && w < 520 ? ORDER_SIZE.mobile : ORDER_SIZE.desktop
-  const tracker = (at: number, key: string, items = true) => (
-    <OrderTracker key={`${key}-${theme}`} number="48213" steps={ORDER_STEPS} current={at} eta="Thu 12 Dec" items={items ? ORDER_ITEMS : undefined} carrier="DHL" tracking="JJD000390007" theme={theme} />
+  const tracker = (at: number, key: string, items = true, fit?: number) => (
+    <OrderTracker key={`${key}-${theme}`} number="48213" steps={ORDER_STEPS} current={at} eta="Thu 12 Dec" items={items ? ORDER_ITEMS : undefined} carrier="DHL" tracking="JJD000390007" theme={theme} height={fit} />
   )
   return (
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`} style={{ fontFamily: DENSITY_FONT }}>
         {open || !w ? null : (
-          <CoverTile w={f.w} cw={w} ch={h}>
+          <div className="absolute inset-0">
             {/* a new key after Delivered: the next order draws its line from the start */}
             {/* in a narrow tile, no pictures: the line runs down and would otherwise be shrunk too small to read */}
-            {tracker(Math.min(tileAt, ORDER_STEPS.length - 1), `tile-${f.w}-${Math.floor(loop / (ORDER_STEPS.length + 1))}`, f.w > 500)}
-          </CoverTile>
+            {tracker(Math.min(tileAt, ORDER_STEPS.length - 1), `tile-${f.w}-${Math.floor(loop / (ORDER_STEPS.length + 1))}`, false, h)}
+          </div>
         )}
         <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
       </article>
@@ -5220,14 +5198,13 @@ function BagDropTile({ t }: { t: T }) {
   const [phone, setPhone] = useState(isPhone)
   const [card, w, h] = useSize<HTMLElement>()
   const theme = dark ? 'dark' : 'light'
-  const f = w && h && w / h > 1.4 ? BAGDROP_SIZE.desktop : BAGDROP_SIZE.mobile
   return (
     <>
       <article ref={card} className={`group ${tile} ${dark ? 'bg-ink' : 'bg-[#EDEDEB]'}`}>
         {open || !w ? null : (
-          <CoverTile w={f.w} cw={w} ch={h}>
-            <BagDrop key={`${theme}-${f.w}`} width={f.w} theme={theme} />
-          </CoverTile>
+          <div className="absolute inset-0">
+            <BagDrop key={theme} width={w} height={h} theme={theme} />
+          </div>
         )}
         <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
       </article>

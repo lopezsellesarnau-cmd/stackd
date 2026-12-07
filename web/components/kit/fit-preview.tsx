@@ -35,6 +35,8 @@ type Props = {
   /** Words on the lines, for another language */
   labels?: { chest?: string; length?: string; sleeve?: string; drag?: string }
   theme?: 'light' | 'dark'
+  /** Fit exactly this height (a grid card): the garment takes the room left over */
+  height?: number
   className?: string
 }
 
@@ -94,7 +96,7 @@ function useGlide(target: GarmentSize) {
   return now
 }
 
-export function FitPreview({ sizes = DEFAULT_SIZES, size, defaultSize = 'M', onSize, color, labels, theme = 'light', className = '' }: Props) {
+export function FitPreview({ sizes = DEFAULT_SIZES, size, defaultSize = 'M', onSize, color, labels, theme = 'light', height, className = '' }: Props) {
   const dark = theme === 'dark'
   const [own, setOwn] = useState(defaultSize)
   const current = size ?? own
@@ -158,13 +160,13 @@ export function FitPreview({ sizes = DEFAULT_SIZES, size, defaultSize = 'M', onS
   }
 
   return (
-    <div className={`w-full max-w-[560px] select-none ${dark ? 'bg-[#111] text-white' : 'bg-white text-black'} p-6 sm:p-8 ${className}`}>
+    <div className={`w-full select-none ${height ? 'flex flex-col overflow-hidden p-4' : 'max-w-[560px] p-6 sm:p-8'} ${dark ? 'bg-[#111] text-white' : 'bg-white text-black'} ${className}`} style={{ height }}>
       <div className="flex items-baseline justify-between font-mono text-[11px] uppercase tracking-[0.14em] opacity-60">
         <span>{back ? 'Back' : 'Front'}</span>
         <span>{L.drag}</span>
       </div>
 
-      <div className="relative mx-auto mt-2 aspect-[440/390] w-full">
+      <div className={`relative mx-auto mt-2 w-full ${height ? 'min-h-0 flex-1' : 'aspect-[440/390]'}`}>
         <canvas ref={canvas} className="absolute inset-0 h-full w-full cursor-grab touch-none active:cursor-grabbing" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label={`${current} · ${L.drag}`} />
         {/* the tailor's lines, redrawn at each size (front only, so they read the right way) */}
         <svg key={current + (back ? 'b' : 'f')} viewBox={`${-W / 2} 0 ${W} ${H}`} className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity: back ? 0 : 1, transition: 'opacity 300ms' }} aria-hidden>
@@ -299,14 +301,16 @@ function texture(m: { chest: number; length: number; sleeve: number }, isBack: b
 function draw(ctx: CanvasRenderingContext2D, el: HTMLCanvasElement, s: Sim, m: { chest: number; length: number; sleeve: number }, cloth: string, ink: string, label: string, dark: boolean, W: number, H: number) {
   const dpr = Math.min(2, window.devicePixelRatio || 1)
   const cw = el.clientWidth
-  if (el.width !== Math.round(cw * dpr)) {
+  const ch = el.clientHeight
+  if (el.width !== Math.round(cw * dpr) || el.height !== Math.round(ch * dpr)) {
     el.width = Math.round(cw * dpr)
-    el.height = Math.round(el.clientHeight * dpr)
+    el.height = Math.round(ch * dpr)
   }
-  const k = (cw / W) * dpr
+  // the drawing fits the box, centred (like the measure lines' viewBox)
+  const k = Math.min(cw / W, ch / H) * dpr
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, el.width, el.height)
-  ctx.setTransform(k, 0, 0, k, (W / 2) * k, 0)
+  ctx.setTransform(k, 0, 0, k, el.width / 2, (el.height - H * k) / 2)
   const proj = (x: number, y: number, z: number) => {
     const q = FOCAL / (FOCAL + z)
     return [x * q, TOP - 30 + (y - TOP + 30) * q] as const
