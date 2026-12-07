@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: 't-shirt-on-a-hanger-without-3d',
+    title: 'A T-shirt that turns on a hanger, without a 3D library',
+    description: 'Two more components for online shops: a size guide and a T-shirt of fabric on a hanger, drawn from its measurements. The four tries it took to make it turn without looking flat or shaking like jelly, and what broke on the iPhone.',
+    date: '2026-12-07',
+  },
+  {
     slug: 'ui-components-for-online-shops',
     title: 'UI components for online shops, not only dashboards',
     description: 'Most component libraries are made for SaaS dashboards. Three components for shops instead: a product grid that changes columns without losing your place, a product page where the size becomes the Add button, and a bag you drop products into.',

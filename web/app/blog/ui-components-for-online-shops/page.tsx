@@ -87,9 +87,9 @@ export default function Page() {
 
       <h2>Putting it in the bag</h2>
       <p>
-        <a href="/components/bag-drop">Bag drop</a> is the playful one: you pick the photo of a product up and drop it into a bag,
-        and the bag leans toward it and squashes as it lands. It is less editorial than the other two, but it shows the same idea:
-        adding to the bag should feel like something happened.
+        <a href="/components/bag-drop">Bag drop</a>: you pick the photo of a product up and drop it into the bag in the header,
+        which grows while you drag so you know where it goes. It dips a little as the product lands and the count rolls. Adding to
+        the bag should feel like something happened.
       </p>
 
       <h2>What I learned</h2>
