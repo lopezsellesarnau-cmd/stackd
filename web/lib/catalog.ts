@@ -39,7 +39,6 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   // Off the store (4 dec 2026), to be redesigned: card-swap, image-accordion, dot-morph, heat-word, ascii-bot,
   // voice-memo, before-after, spending-ring, stacked-bars
   'pull-to-refresh': { id: 'pull', cat: 'loaders' },
-  'toast': { id: 'toast', cat: 'notifications' },
   'command-palette': { id: 'palette', cat: 'navigation' },
   'prompt-bar': { id: 'prompt', cat: 'ai' },
   'label-maker': { id: 'label', cat: 'inputs' },

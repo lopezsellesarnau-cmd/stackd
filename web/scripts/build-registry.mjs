@@ -96,7 +96,6 @@ const ITEMS = [
   ['world-clock', 'World clock', 'WorldClock.tsx', false, 'world_clock', false, 'A clock per city. Drag one minute hand and every clock turns with it, to find a time that works for everyone.'],
   ['pull-to-refresh', 'Pull to refresh', 'PullToRefresh.tsx', false, 'pull_to_refresh', true, 'Pull a list down and a strand of ink snaps into the Bot, which turns round while your refresh runs.'],
   ['activity-grid', 'Activity', 'ActivityGrid.tsx', false, 'activity', false, 'A grid of days, darker for busier ones, with a lens under the cursor. Switch to 3D and every day rises into a bar.'],
-  ['toast', 'Toast', 'Toast.tsx', false, 'toast', true, 'Every toast is the Bot: a drop of ink that unrolls into a pill. Olive when saved, Wine when it fails, turning while a promise runs.'],
   // off (4 dec 2026, too close to Bencho)   ['heat-word', 'Heat word', 'HeatWord.tsx', false, 'heat_word', false, 'A word in solid ink that melts under the cursor: strokes swell, fuse and glow. Or the Bot, or dots.'],
   // off (4 dec 2026, too close to Bencho)   ['spending-ring', 'Spending ring', 'SpendingRing.tsx', false, 'spending_ring', false, 'Where the money went, as a ring of liquid ink pills. Hover to read one, tap to leave it out and the ring flows closed.'],
   // off (4 dec 2026, too close to Bencho)   ['stacked-bars', 'Stacked bars', 'StackedBars.tsx', false, 'ptmot', false, 'A traffic card with a stacked bar per day. Run along it and the column opens to show the breakdown. Day / Week regrows the bars in a wave.'],
