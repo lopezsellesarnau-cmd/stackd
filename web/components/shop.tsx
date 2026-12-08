@@ -4487,7 +4487,7 @@ function FlowTile({ t }: { t: T }) {
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div
             className="pointer-events-auto shrink-0"
-            style={{ transform: `scale(${(h - 16) / (wide ? FLOW_WIDE_H : FLOW_SIZE)})` }}
+            style={{ transform: `scale(${wide ? (h - 16) / FLOW_WIDE_H : (Math.min(w, h) - 16) / FLOW_SIZE})` }}
             onPointerDownCapture={(e) => { down.current = { x: e.clientX, y: e.clientY } }}
             onClick={(e) => {
               const moved = Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y)
@@ -5753,12 +5753,14 @@ function RecordsTile({ t }: { t: T }) {
     return () => ro.disconnect()
   }, [])
   const dir = vert ? 'vertical' : 'horizontal'
+  // a phone: the tile is taller than wide, so the whole row is sized to its width and fits inside
+  const tall = h > w
 
   return (
     <>
       <article ref={card} className={`group ${tile} bg-[#0B0A09]`}>
         {/* zoomed in: a wider tray than the tile, so the cards fill the square and the side cards run off the edges */}
-        {open || w < 100 ? null : <div className="absolute inset-0 flex items-center justify-center overflow-hidden"><RecordFlow key={`${dir}-${w}-${h}`} images={RECORD_PICS} direction={dir} width={vert ? Math.min(w, h) : Math.round(Math.max(w * 1.08, h * 1.5))} height={vert ? Math.round(h * 1.3) : h} className="shrink-0 !rounded-none" /></div>}
+        {open || w < 100 ? null : <div className="absolute inset-0 flex items-center justify-center overflow-hidden"><RecordFlow key={`${dir}-${w}-${h}`} images={RECORD_PICS} direction={dir} width={vert ? Math.min(w, h) : tall ? w : Math.round(Math.max(w * 1.08, h * 1.5))} height={vert ? Math.round(h * 1.3) : h} share={tall && !vert ? 0.52 : undefined} className="shrink-0 !rounded-none" /></div>}
         <button
           type="button"
           onClick={() => setOpen(true)}
