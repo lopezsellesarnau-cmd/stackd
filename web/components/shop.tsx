@@ -79,7 +79,8 @@ import { PixelPromo } from './kit/pixel-promo'
 import { BotPaywall, PAYWALL_DEMO } from './kit/bot-paywall'
 import { RecordFlow, type FlowPicture } from './kit/record-flow'
 import { useLanguage } from './language-context'
-import { Hero } from './hero'
+import { StackdTop, type TopComponent } from './stackd-top'
+import { SiteHeader } from './site-header'
 import { GetFiles } from './get-files'
 
 const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif'
@@ -102,7 +103,7 @@ const COPY = {
     includes: ['Figma file with every pose', 'React + Tailwind code, no other libraries', 'Respects reduced motion'],
     promptAbout: 'A chat input for AI products. It grows as you write, takes files, lets you pick a model, shows a thinking shimmer and streams the answer. The Bot can sit beside it as the assistant\'s face. Try it here.',
     promptIncludes: ['Figma file, desktop and mobile', 'React + Tailwind code, with the Bot', 'Works with any AI: Claude, GPT, your own', 'A ready /api/chat route for Next.js'],
-    payAbout: 'A slide-to-confirm button for checkouts. Drag the handle to the end: it locks, shows a spinner while your payment runs, then fills and ticks. Let go early and it springs back. If the payment fails it shakes and resets.',
+    payAbout: 'A slide-to-confirm bar for checkouts, editorial: a thin ruled bar with a square ink handle and the amount in mono. Drag it to the end and the ink follows, turning the words white as it passes. A fine line runs while your payment works, then it reads PAID with a receipt number. Let go early and it slides back; if the payment fails it says DECLINED and shakes once.',
     payIncludes: ['Figma file with every state', 'React + Tailwind code, no other libraries', 'Works with mouse, touch and keyboard', 'Plug in any payment with one promise'],
     squeezeAbout: 'A button made of words, each in its own ink block, and one block holds the Bot. Move over one and it swells while the others get squeezed: a block squeezed too thin turns its word on its side. Click and the blocks run together like ink, the Bot pops out smiling with "Sent", and it splits back into the words.',
     squeezeIncludes: ['Figma file with every state', 'React + Tailwind code and the StackD Bot', 'Your words, the Bot in any block or none', 'One real button: keyboard and screen readers'],
@@ -123,14 +124,14 @@ const COPY = {
     tabsIncludes: ['Figma file with every state', 'React + Tailwind code, no other libraries', 'Mouse, touch and keyboard, works with screen readers', 'Labels, icons or both, any colour'],
     show: 'Show',
     labels: 'Labels',
-    feedbackAbout: 'A rating card with the Bot. Move along the 1 to 5 scale and its face changes with you: droopy eyes on a 1, smiling on a 4, a happy jump on a 5. Pick a number and a comment box opens with the right question. Send it and the Bot thanks you.',
+    feedbackAbout: 'A rating set like a page: the Bot as the figure, the question in big thin type and five large numerals between hairlines. Move along them and the Bot\'s face changes with you, from droopy lids on a 1 to happy on a 5, while a rule slides under your number and its word shows below. Pick one and a ruled comment line opens; send it and a RECEIVED stamp lands with the score.',
     feedbackIncludes: ['Figma file with every state', 'React + Tailwind code, with the Bot', 'Works with any backend: one onSubmit', 'Mouse, touch and keyboard, works with screen readers'],
     paletteAbout: 'The ⌘K menu. Type a few letters and it finds the command, even out of order: "nwprj" gets you New project. Commands come in groups, with your recent ones on top, and some open a page of their own. The Bot is the search icon: it watches the row you are on, looks sad when nothing matches and smiles when a command runs. Try it, and press ⌘K.',
     paletteIncludes: ['Figma file with every state', 'React + Tailwind code, with the Bot', 'Keyboard first, works with screen readers', 'As a pop-up on ⌘K or inline, any colour'],
     pressK: 'Open as a pop-up · ⌘K',
     dropAbout: 'A file dropzone with the Bot. Bring a file near and it opens its mouth; let go and the file is pulled in, the Bot chews, and the upload appears below with a rolling percentage. Images get a thumbnail. Too big? It shakes its head, and if you keep trying it starts answering back. Try the files on the tray.',
-    loaderAbout: 'A loader where the Bot does the work you are waiting for. Each step says what it is: the Bot reads (its eyes scan line by line), thinks (it looks up) or works (it looks down and chews). The step shimmers, a bar fills step by step and a list ticks them off. Done: a happy hop. Error: a frown and Retry. Also as a small inline pill.',
-    loaderIncludes: ['Figma file with every state', 'React + Tailwind code, with the Bot', 'Exact progress or a moving sheen', 'Card and inline pill, works with screen readers'],
+    loaderAbout: 'A loader where the Bot does the work you are waiting for: it reads, thinks, works or waits, step by step. The step\'s name is set in big thin type, letter by letter; one hairline fills along the whole task with a small square at its end, and an index lists the steps with the time each one took. Done: happy eyes and a DONE stamp with the total time. Error: it frowns, the step is struck out, and Retry. A card and an inline row.',
+    loaderIncludes: ['Figma file with every state', 'React + Tailwind code, with the Bot', 'Exact progress or a moving run of ink', 'Card and inline row, works with screen readers'],
     progressLabel: 'Progress',
     known: 'Known',
     otpAbout: 'A one-time code input with the Bot. Its eyes follow the box you are typing in, and a pasted code drops in digit by digit. When the last box is filled it checks by itself while the boxes ripple. Right: the boxes turn green and the Bot is happy. Wrong: the row shakes and the Bot looks a little sadder each time. Try 482913.',
@@ -157,7 +158,7 @@ const COPY = {
     heatAbout: 'A word in solid ink with liquid edges. Bring the cursor and heat pools under it: the strokes swell, run into each other and glow from the rim to an ink core. Leave and it cools back. Press it for the next shape: your word, the Bot (it watches you and blinks) or a field of dots.',
     chromeAbout: 'A shape in flat, dull grey, until the cursor comes. Around it the shape is painted in hard bands from the rim of every stroke to its core: polished chrome, or a colour map like a heat camera. Right under the pointer the cores open into rings and the strokes thin, like something melting. Press it for the next shape: the Bot (it watches you and blinks), your word, an asterisk, a flower or waves.',
     cookiesAbout: 'A cookie banner where the Bot holds the cookie, and the cookie is the consent: every kind you allow adds its chocolate chips, every one you turn off takes them away. Accept all and the Bot eats it, bite by bite. Only the necessary ones and it keeps a plain biscuit and nods. Customize opens a jelly switch for each kind. It remembers the choice and tells your code.',
-    avatarAbout: 'A profile picture uploader. Empty, it\'s the Bot in a dashed circle, watching your cursor; drag a photo over it and the circle swells and the Bot\'s eyes widen. Drop it and it lands with a jelly squash. Drag to move it, scroll or pinch to zoom, with the rest of the photo faded around the circle so you see what\'s cut. Save gives your code the cropped image.',
+    avatarAbout: 'A profile picture uploader set like a portrait in a magazine. Empty, the Bot stands in for you between crop marks, watching your cursor; drag a photo over it and the marks close in. Drop it (or choose one) and the photo is uncovered from the top. Drag to move it, scroll or pinch to zoom, with thirds on the frame while you move it. Save gives your code a square image, and the caption reads its size.',
     snowAbout: 'Snow that falls over your page and settles on your interface. Mark any element with data-snow and a soft drift builds on its top edge, following its rounded corners. Drag it and the drift goes with it; shake it and the snow slides off. Comes with StackD Snow, the same snow for your Mac.',
     snowIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Works with any component: add data-snow', 'Clear, stop and full-page or in one box', 'StackD Snow for Mac: snow on your windows'],
     sizeAbout: 'Which size, editorial: height and weight on two tape measures you drag, how you like it to fit, and the size appears huge and thin, rolling to the one that suits you. Under it the size chart in small type: a thin frame slides to the recommended column and a dot marks where your measurements fall.',
@@ -196,7 +197,7 @@ const COPY = {
     splitIncludes: ['Figma file with every state', 'React + Tailwind code, no other libraries', 'Your list, your size and how far it opens', 'Mouse and touch, respects reduced motion'],
     tapeAbout: 'A slider you pull like a real tape measure. Grab the hook and pull: the tape runs out of its case with its marks sliding past, the coil gets thinner in the window, and the reading at the case\'s mouth is the value. Let go and it whips back in; with the lock on, it stays where you leave it. The Bot is the hub of the coil and watches the hook.',
     tapeIncludes: ['Figma file with every state', 'React + Tailwind code and the StackD Bot', 'Your units, min, max and step', 'Keyboard, screen readers and reduced motion'],
-    labelAbout: 'A tag input that works like an embossing label maker, kept minimal. Type and every letter is punched into the ink tape: the machine gives a little kerchunk, the Bot sitting on it blinks, and the tape feeds out. Backspace pulls a letter back in. Press Enter and the tape is cut: the label drops onto the row as a neat tag. Click a tag to peel it off.',
+    labelAbout: 'A tag input that works like a label printer in a clothing shop. The Bot stands beside a thin ruled machine; type and every letter is printed onto the strip coming out of its slot. Press Enter (or Cut) and the strip drops onto the rail below as a hang tag on a thread, with its number, and swings a little before it settles. Click a tag to cut its thread and it falls away.',
     labelIncludes: ['Figma file with every state', 'React + Tailwind code and the StackD Bot', 'One real input: paste, mobile keyboards, screen readers', 'Light and dark, respects reduced motion'],
     asciiAbout: 'The Bot printed as a halftone: a ball of ink dots, shaded as if lit from the top left, with its eyes left blank. They follow your cursor around the page and blink now and then. Move over it and the dots under your hand turn into characters, densest right under it, thinning back to dots along the trail as it cools. Press and a wave of characters rolls out.',
     asciiIncludes: ['Figma file with every state', 'React + Tailwind code and the StackD Bot', 'Nine bodies, four kinds of eyes, four glyph sets', 'Light and dark, respects reduced motion'],
@@ -236,7 +237,7 @@ const COPY = {
     shapeWord: 'Word',
     sideAbout: 'An app side menu that moves like jelly. Fold it into a rail of icons or open it: the width springs a little. The black blob under the section you are on slides to the next one, stretching on the way. In the rail, pointing at an icon pops its name out; groups open with their items dropping in one by one. At the bottom, you, with the Bot as your avatar.',
     sideIncludes: ['Figma file, open and folded', 'React + Tailwind code, with the Bot', 'Your sections, groups, counts and icons', 'Mouse, touch and keyboard ( [ folds it )'],
-    wheelAbout: 'A picker wheel like the one on iOS, but quiet: at rest only the chosen option shows. Spin it and the neighbours come out of the dark, curving back on the wheel; let go and it carries on with your flick, then lands with a soft bounce. It loops for hours and minutes, and takes icons, like the Bot shapes.',
+    wheelAbout: 'A picker wheel like the one on iOS, but quiet and editorial: at rest only the choice shows, in thin type between two hairlines, with its number in mono. Spin it and the neighbours curve out on the wheel while a tick ruler down the side turns with it. Flick it, and it lands softly. Loops for hours and minutes; text or icons.',
     wheelIncludes: ['Figma file, at rest and spinning', 'React + Tailwind code, no other libraries', 'Text or icons, looping or not', 'Touch, mouse wheel and keyboard'],
     wheelTime: 'Time',
     wheelBots: 'Bots',
@@ -332,7 +333,7 @@ const COPY = {
     includes: ['Archivo de Figma con todas las poses', 'Código en React + Tailwind, sin otras librerías', 'Respeta el movimiento reducido'],
     promptAbout: 'Un campo de chat para productos con IA. Crece al escribir, acepta archivos, deja elegir el modelo, muestra un brillo mientras piensa y escribe la respuesta palabra a palabra. El Bot puede ir al lado como la cara del asistente. Pruébalo aquí.',
     promptIncludes: ['Archivo de Figma, escritorio y móvil', 'Código en React + Tailwind, con el Bot', 'Funciona con cualquier IA: Claude, GPT o la tuya', 'Una ruta /api/chat lista para Next.js'],
-    payAbout: 'Un botón de deslizar para confirmar el pago. Arrastra el asa hasta el final: se bloquea, muestra un spinner mientras se procesa el pago y luego se llena con un check. Si lo sueltas antes, vuelve atrás. Si el pago falla, tiembla y se reinicia.',
+    payAbout: 'Una barra de deslizar para confirmar el pago, editorial: una barra de línea fina con un asa cuadrada de tinta y el importe en mono. Arrástrala hasta el final y la tinta la sigue, volviendo blancas las letras al pasar. Mientras se hace el pago corre una línea fina y luego pone PAGADO con un número de recibo. Si la sueltas antes, vuelve; si el pago falla, pone RECHAZADO y tiembla una vez.',
     payIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, sin otras librerías', 'Funciona con ratón, táctil y teclado', 'Conecta cualquier pago con una promesa'],
     squeezeAbout: 'Un botón hecho de palabras, cada una en su bloque de tinta, y un bloque lleva el Bot. Pasa por encima de uno y se hincha mientras los demás se aprietan: si un bloque queda demasiado estrecho, su palabra se pone de lado. Haz clic y los bloques se juntan como tinta, el Bot sale sonriendo con "Sent" y luego vuelven a separarse en palabras.',
     squeezeIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind y el Bot de StackD', 'Tus palabras, el Bot en cualquier bloque o en ninguno', 'Un botón real: teclado y lectores de pantalla'],
@@ -353,14 +354,14 @@ const COPY = {
     tabsIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, sin otras librerías', 'Ratón, táctil y teclado, compatible con lectores de pantalla', 'Texto, iconos o ambos, cualquier color'],
     show: 'Mostrar',
     labels: 'Texto',
-    feedbackAbout: 'Una tarjeta de valoración con el Bot. Recorre la escala del 1 al 5 y su cara cambia contigo: ojos caídos en el 1, sonrientes en el 4 y un salto de alegría en el 5. Elige un número y se abre un comentario con la pregunta adecuada. Envíalo y el Bot te da las gracias.',
+    feedbackAbout: 'Una valoración compuesta como una página: el Bot como figura, la pregunta en letra grande y fina y cinco números grandes entre líneas finas. Recórrelos y la cara del Bot cambia contigo, de los párpados caídos en el 1 a feliz en el 5, mientras una regla se desliza bajo tu número y debajo sale su palabra. Elige uno y se abre una línea para comentar; al enviarlo cae un sello de RECIBIDO con la nota.',
     feedbackIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, con el Bot', 'Funciona con cualquier backend: un solo onSubmit', 'Ratón, táctil y teclado, compatible con lectores de pantalla'],
     paletteAbout: 'El menú de ⌘K. Escribe unas letras y encuentra el comando, aunque no estén seguidas: con "nwprj" sale New project. Los comandos van en grupos, con los recientes arriba, y algunos abren su propia página. El Bot es el icono de búsqueda: mira la fila en la que estás, se pone triste si no hay resultados y sonríe cuando se ejecuta un comando. Pruébalo y pulsa ⌘K.',
     paletteIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, con el Bot', 'Pensado para teclado, compatible con lectores de pantalla', 'Como pop-up con ⌘K o integrado, cualquier color'],
     pressK: 'Abrir como pop-up · ⌘K',
     dropAbout: 'Una zona para soltar archivos con el Bot. Acerca un archivo y abre la boca; suéltalo y se lo traga, mastica y la subida aparece debajo con un porcentaje que rueda. Las imágenes tienen miniatura. ¿Demasiado grande? Niega con la cabeza, y si insistes empieza a contestarte. Prueba con los archivos de la bandeja.',
-    loaderAbout: 'Un loader en el que el Bot hace el trabajo que estás esperando. Cada paso dice qué es: el Bot lee (sus ojos recorren las líneas), piensa (mira hacia arriba) o trabaja (mira abajo y mastica). El paso brilla, una barra se llena paso a paso y una lista los va marcando. Al terminar, salta de alegría. Si falla, frunce el ceño y aparece Reintentar. También como píldora pequeña.',
-    loaderIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, con el Bot', 'Progreso exacto o un brillo en movimiento', 'Tarjeta y píldora, compatible con lectores de pantalla'],
+    loaderAbout: 'Un loader en el que el Bot hace el trabajo que estás esperando: lee, piensa, trabaja o espera, paso a paso. El nombre del paso aparece en letra grande y fina, letra a letra; una línea fina se llena a lo largo de toda la tarea con un cuadrado en la punta, y un índice lista los pasos con el tiempo de cada uno. Hecho: ojos felices y un sello de HECHO con el tiempo total. Error: frunce el ceño, el paso se tacha y Reintentar. Tarjeta y fila.',
+    loaderIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, con el Bot', 'Progreso exacto o un trazo de tinta en movimiento', 'Tarjeta y fila, compatible con lectores de pantalla'],
     progressLabel: 'Progreso',
     known: 'Conocido',
     otpAbout: 'Un campo de código de un solo uso con el Bot. Sus ojos siguen la casilla en la que escribes, y un código pegado entra dígito a dígito. Al llenar la última casilla comprueba solo mientras las casillas hacen una ola. Bien: las casillas se ponen verdes y el Bot se alegra. Mal: la fila tiembla y el Bot se pone un poco más triste cada vez. Prueba con 482913.',
@@ -387,7 +388,7 @@ const COPY = {
     heatAbout: 'Una palabra en tinta sólida con bordes líquidos. Acerca el cursor y el calor se acumula debajo: los trazos se hinchan, se funden y brillan del borde a un núcleo de tinta. Al salir se enfría. Púlsala para cambiar de forma: tu palabra, el Bot (te mira y parpadea) o un campo de puntos.',
     chromeAbout: 'Una forma en gris plano y apagado, hasta que llega el cursor. A su alrededor se pinta en bandas duras del borde de cada trazo a su núcleo: cromo pulido, o un mapa de color como una cámara térmica. Justo bajo el puntero los núcleos se abren en anillos y los trazos se adelgazan, como algo que se derrite. Púlsala para cambiar de forma: el Bot (te mira y parpadea), tu palabra, un asterisco, una flor u ondas.',
     cookiesAbout: 'Un banner de cookies donde el Bot sostiene la galleta, y la galleta es el consentimiento: cada tipo que permites añade sus pepitas de chocolate, cada uno que apagas se las quita. Acepta todo y el Bot se la come, mordisco a mordisco. Solo las necesarias y se queda una galleta sencilla y asiente. Personalizar abre un interruptor de gelatina para cada tipo. Recuerda la elección y se la cuenta a tu código.',
-    avatarAbout: 'Para subir la foto de perfil. Vacío, es el Bot en un círculo discontinuo que mira tu cursor; arrastra una foto encima y el círculo se hincha y al Bot se le abren los ojos. Suéltala y cae con un rebote de gelatina. Arrastra para moverla, rueda o pellizca para hacer zoom, con el resto de la foto difuminado alrededor para ver qué se recorta. Al guardar, tu código recibe la imagen recortada.',
+    avatarAbout: 'Para subir la foto de perfil, compuesto como un retrato de revista. Vacío, el Bot ocupa tu sitio entre marcas de corte y sigue tu cursor; arrastra una foto encima y las marcas se cierran. Suéltala (o elígela) y la foto se destapa desde arriba. Arrástrala para moverla y haz scroll o pellizca para el zoom, con los tercios en el marco mientras la mueves. Guardar le da a tu código una imagen cuadrada y el pie dice su tamaño.',
     snowAbout: 'Nieve que cae sobre tu página y se posa en tu interfaz. Marca cualquier elemento con data-snow y en su borde de arriba se forma un montoncito que sigue sus esquinas redondeadas. Arrástralo y la nieve va con él; sacúdelo y se cae. Incluye StackD Snow, la misma nieve para tu Mac.',
     sizeAbout: 'Qué talla, editorial: altura y peso en dos cintas métricas que arrastras, cómo te gusta que quede, y la talla aparece enorme y fina, rodando hasta la tuya. Debajo, la tabla de tallas en tipo pequeño: un marco fino se desliza a la columna recomendada y un punto marca dónde caen tus medidas.',
     sizeIncludes: ['Código en React + Tailwind, sin otras librerías', 'Cintas métricas que se arrastran, con rueda o teclado', 'Tu propia tabla de tallas y textos en cualquier idioma', 'Talla que rueda, marco que se desliza, claro y oscuro'],
@@ -426,7 +427,7 @@ const COPY = {
     splitIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, sin otras librerías', 'Tu lista, tu tamaño y lo que se abre', 'Ratón y táctil, respeta el movimiento reducido'],
     tapeAbout: 'Un slider que se tira como una cinta métrica de verdad. Agarra el gancho y tira: la cinta sale de su caja con las marcas pasando, la bobina se ve adelgazar por la ventana y la lectura en la boca de la caja es el valor. Suéltala y vuelve de golpe; con el bloqueo puesto, se queda donde la dejas. El Bot es el eje de la bobina y mira el gancho.',
     tapeIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind y el Bot de StackD', 'Tus unidades, mínimo, máximo y paso', 'Teclado, lectores de pantalla y movimiento reducido'],
-    labelAbout: 'Un campo de etiquetas que funciona como una etiquetadora de relieve, en versión minimal. Escribe y cada letra se troquela en la cinta de tinta: la máquina hace un pequeño clac, el Bot que lleva encima parpadea y la cinta avanza. Retroceso recoge la última letra. Pulsa Enter y la cinta se corta: la etiqueta cae en la fila como una etiqueta limpia. Haz clic en una para despegarla.',
+    labelAbout: 'Un campo de etiquetas que funciona como la etiquetadora de una tienda de ropa. El Bot está al lado de una máquina de línea fina; escribe y cada letra se imprime en la tira que sale por la ranura. Pulsa Enter (o Cortar) y la tira cae al riel de abajo como una etiqueta colgante con su hilo y su número, y se balancea un poco antes de quedarse quieta. Toca una etiqueta para cortar el hilo y se cae.',
     labelIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind y el Bot de StackD', 'Un input real: pegar, teclado móvil, lectores de pantalla', 'Claro y oscuro, respeta el movimiento reducido'],
     asciiAbout: 'El Bot impreso en trama: una bola de puntos de tinta, sombreada como si le diera la luz desde arriba a la izquierda, con los ojos en blanco. Siguen tu cursor por la página y parpadean de vez en cuando. Pasa por encima y los puntos bajo tu mano se vuelven caracteres, más densos justo debajo, y vuelven a ser puntos a lo largo del rastro mientras se enfría. Pulsa y sale una onda de caracteres.',
     asciiIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind y el Bot de StackD', 'Nueve cuerpos, cuatro tipos de ojos, cuatro juegos de glifos', 'Claro y oscuro, respeta el movimiento reducido'],
@@ -466,7 +467,7 @@ const COPY = {
     shapeWord: 'Palabra',
     sideAbout: 'El menú lateral de una app, en gelatina. Pliégalo en una barra de iconos o ábrelo: el ancho rebota un poco. El blob negro bajo la sección activa se desliza a la siguiente estirándose. En la barra, al señalar un icono sale su nombre al lado; los grupos se abren y sus elementos caen uno a uno. Abajo, tú, con el Bot de avatar.',
     sideIncludes: ['Archivo de Figma abierto y plegado', 'Código React + Tailwind, con el Bot', 'Tus secciones, grupos, contadores e iconos', 'Ratón, táctil y teclado ( [ pliega )'],
-    wheelAbout: 'Una rueda para elegir, como la de iOS pero tranquila: en reposo solo se ve la opción elegida. Gírala y las vecinas salen de la oscuridad curvándose en la rueda; suéltala y sigue con tu impulso hasta posarse con un pequeño rebote. Da vueltas sin fin para horas y minutos, y admite iconos, como las formas del Bot.',
+    wheelAbout: 'Una rueda para elegir, como la de iOS pero tranquila y editorial: en reposo solo se ve lo elegido, en letra fina entre dos líneas finas y con su número en mono. Gírala y las vecinas se curvan en la rueda mientras una regla de marcas gira con ella en el lateral. Lánzala y aterriza con suavidad. Da vueltas para horas y minutos; texto o iconos.',
     wheelIncludes: ['Archivo de Figma en reposo y girando', 'Código React + Tailwind, sin otras librerías', 'Texto o iconos, con o sin vueltas', 'Táctil, rueda del ratón y teclado'],
     wheelTime: 'Hora',
     wheelBots: 'Bots',
@@ -697,7 +698,7 @@ const GUMROAD: Record<Id, string> = {
   acc: 'https://arnolop.gumroad.com/l/image_accordion?wanted=true',
 }
 
-const tile = 'relative h-full min-h-[inherit] overflow-hidden rounded-[18px]'
+const tile = 'relative h-full min-h-[inherit] overflow-hidden'
 
 
 /**
@@ -923,51 +924,46 @@ export function Shop() {
     ...CATS.filter((c) => c !== 'sounds').map((c) => [c, t.cats[c], ITEMS.filter((i) => i.cat === c).length] as [Cat, string, number]).filter(([, , n]) => n > 0),
   ]
   const isNew = lang === 'es' ? 'Nuevo' : 'New'
+  const free = lang === 'es' ? 'Gratis' : 'Free'
+  const cap = 'text-[11px] uppercase tracking-[0.08em]'
 
   return (
-    <div className="min-h-screen bg-card p-3 text-[13px] leading-[1.45] tracking-[-0.005em] text-ink" style={{ fontFamily: SANS }}>
-      {/* the top bar: the brand, who is behind it, the language */}
-      <header className="flex items-center justify-between gap-4 px-2 pb-3 pt-1">
-        <Link href="/" className="flex items-center gap-2 font-medium">
-          <Image src="/logo.png" alt="" width={20} height={20} className="h-5 w-5" />
-          StackD
-        </Link>
-        <div className="flex items-center gap-4 text-fg-dim">
-          <Link href="/blog" className="transition-colors hover:text-ink">Blog</Link>
-          <a href="https://arnau-lopez.com" target="_blank" rel="noopener noreferrer" className="hidden transition-colors hover:text-ink sm:inline">Portfolio ↗</a>
-          <a href="https://www.linkedin.com/in/arnau-lopez-selles/" target="_blank" rel="noopener noreferrer" className="hidden transition-colors hover:text-ink sm:inline">LinkedIn ↗</a>
-          <span className="flex gap-2">
+    <div className="min-h-screen bg-card text-[13px] leading-[1.45] tracking-[-0.005em] text-ink">
+      {/* the top bar, with the language switch */}
+      <SiteHeader
+        here="components"
+        extra={
+          <span className="flex gap-2 font-mono text-[10px]">
             {(['en', 'es'] as const).map((l) => (
-              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`uppercase transition-colors hover:text-ink ${lang === l ? 'text-ink' : 'text-fg-ghost'}`}>{l}</button>
+              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`uppercase underline-offset-4 transition-colors hover:text-ink ${lang === l ? 'text-ink underline' : 'text-fg-ghost'}`}>{l}</button>
             ))}
           </span>
-        </div>
-      </header>
+        }
+      />
 
       <OpenAsPage.Provider value>
       <main id="contenido">
-        <Hero lang={lang} index={FIND_SHOWN} onFind={(ids) => { setFound(ids); if (ids) setShelf('components') }} />
+        <StackdTop lang={lang} items={TOP_ITEMS} count={compCount} index={FIND_SHOWN} onFind={(ids) => { setFound(ids as Id[] | null); if (ids) setShelf('components') }} />
 
-        {/* the shelves, and the tags for the components */}
-        <div className="mb-3 flex flex-col gap-3 px-1 lg:flex-row lg:items-center">
-          <div role="tablist" aria-label={t.categories} className="relative grid w-fit shrink-0 grid-cols-2 rounded-full bg-paper p-1">
-            <span className="absolute bottom-1 top-1 rounded-full bg-ink transition-transform duration-500" style={{ left: 4, width: 'calc(50% - 4px)', transform: `translateX(${shelf === 'sounds' ? '100%' : '0'})`, transitionTimingFunction: 'cubic-bezier(.3,1.35,.5,1)' }} />
+        {/* the shelves, and the categories for the components: words, the one you're on underlined */}
+        <div id="grid" className={`flex scroll-mt-12 flex-col gap-3 px-3 pb-4 pt-6 sm:px-4 lg:flex-row lg:items-baseline lg:gap-8 ${cap}`}>
+          <div role="tablist" aria-label={t.categories} className="flex shrink-0 gap-5">
             {(['components', 'sounds'] as const).map((sh) => (
               <button key={sh} role="tab" aria-selected={shelf === sh} onClick={() => { setShelf(sh); setCat('all'); setFound(null) }}
-                className={`relative z-10 flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 font-medium transition-colors duration-300 ${shelf === sh ? 'text-paper' : 'text-fg-muted hover:text-ink'}`}>
+                className={`flex items-baseline gap-1.5 text-[13px] font-medium underline-offset-[6px] transition-colors ${shelf === sh ? 'text-ink underline' : 'text-fg-faint hover:text-ink'}`}>
                 {sh === 'components' ? (lang === 'es' ? 'Componentes' : 'Components') : t.cats.sounds}
-                <span className={shelf === sh ? 'text-paper/50' : 'text-fg-faint'}>{sh === 'components' ? compCount : soundCount}</span>
-                {sh === 'sounds' ? <span className="rounded-full bg-[#F3D86B] px-1.5 py-[1px] text-[9.5px] font-bold uppercase tracking-[0.04em] text-[#3D3108]">{isNew}</span> : null}
+                <span className="font-mono text-[10px] text-fg-faint">{sh === 'components' ? compCount : soundCount}</span>
+                {sh === 'sounds' ? <span className="font-mono text-[9px] text-accent">{isNew}</span> : null}
               </button>
             ))}
           </div>
           {shelf === 'components' ? (
-            <nav aria-label={t.categories} className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-wrap lg:overflow-visible lg:pb-0">
+            <nav aria-label={t.categories} className="-mx-3 flex gap-4 overflow-x-auto px-3 pb-1 sm:-mx-4 sm:px-4 lg:mx-0 lg:flex-wrap lg:gap-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
               {tags.map(([id, label, count]) => (
                 <button key={id} onClick={() => { setCat(id); setFound(null) }} aria-pressed={cat === id}
-                  className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[12.5px] transition-colors ${cat === id ? 'bg-ink text-paper' : 'bg-paper text-fg-muted hover:text-ink'}`}>
+                  className={`flex shrink-0 items-baseline gap-1 underline-offset-4 transition-colors ${cat === id ? 'text-ink underline' : 'text-fg-dim hover:text-ink'}`}>
                   {label}
-                  <span className={cat === id ? 'text-paper/50' : 'text-fg-faint'}>{count}</span>
+                  <span className="font-mono text-[10px] text-fg-faint">{count}</span>
                 </button>
               ))}
             </nav>
@@ -975,25 +971,25 @@ export function Shop() {
         </div>
 
         {found ? (
-          <p className="mb-3 flex items-center gap-2 px-1 text-fg-dim">
+          <p className={`flex items-center gap-3 px-3 pb-4 text-fg-dim sm:px-4 ${cap}`}>
             {lang === 'es' ? `${found.length} encontrados, primero` : `${found.length} found, shown first`}
-            <button onClick={() => setFound(null)} className="rounded-full bg-paper px-2.5 py-0.5 text-ink transition-colors hover:bg-ink hover:text-paper">
+            <button onClick={() => setFound(null)} className="text-ink underline underline-offset-4">
               {lang === 'es' ? 'Orden normal' : 'Usual order'}
             </button>
           </p>
         ) : null}
 
-        {/* rows a quarter of a column's width (less the gaps), so 4 rows and their 3 gaps make a square */}
-        <div className="[container-type:inline-size]">
+        {/* The grid, in square units: 2 across on a phone, 4 on a tablet, 6 on a laptop, 8 on a big screen. A small
+            component takes one unit, the rest two by two, a wide one two by two with its text beside it. Every cell
+            has its caption under it, inside the cell, so nothing can push the grid out of line. */}
+        {shelf === 'sounds' ? <SoundGallery t={t} lang={lang} /> : (
+        <div className="px-3 pb-10 [container-type:inline-size] sm:px-4">
         <ul
-          className="grid grid-cols-1 gap-3 [--cols:1] sm:grid-cols-2 sm:[--cols:2] lg:grid-cols-3 lg:[--cols:3] xl:grid-cols-4 xl:[--cols:4]"
-          style={{ gridAutoFlow: 'dense', gridAutoRows: 'calc(((100cqw - (var(--cols) - 1) * 12px) / var(--cols) - 36px) / 4)' }}
+          className="grid grid-cols-2 gap-x-3 gap-y-5 [--cols:2] sm:grid-cols-4 sm:[--cols:4] lg:grid-cols-6 lg:[--cols:6] 2xl:grid-cols-8 2xl:[--cols:8]"
+          style={{ gridAutoFlow: 'dense', gridAutoRows: 'calc((100cqw - (var(--cols) - 1) * 12px) / var(--cols) + 30px)' }}
         >
           {(() => {
-            // Every tile is one square. The wide ones come with a text cell beside them (sides alternate), as one
-            // item over two columns so the pair never splits across rows; on a phone the text goes under it.
-            // Spread the pairs evenly down the grid (each group keeps its own order): the first one after two
-            // squares, so the first row has one, the rest at even gaps between the squares that follow
+            // The wide ones (with their text) are spread evenly down the grid, as before
             const pairItems = shown.filter((it) => PAIR_TEXT[it.id])
             const singles = shown.filter((it) => !PAIR_TEXT[it.id])
             const at = pairItems.map((_, j) => Math.round(Math.min(2, singles.length) + (j * Math.max(0, singles.length - 2)) / pairItems.length))
@@ -1005,27 +1001,96 @@ export function Shop() {
             pairItems.forEach((p, j) => { if (at[j] >= singles.length) arranged.push(p) })
             let pairs = 0
             return arranged.map((item) => {
-              const words = PAIR_TEXT[item.id]
-              if (!words) {
+              const caption = <Caption id={item.id} cat={t.cats[item.cat]} price={PRICE[item.id] ? 'Pro' : free} small={SMALL.has(item.id)} />
+              if (PAIR_TEXT[item.id]) {
+                const textFirst = pairs++ % 2 === 1
                 return (
-                  <li key={item.id} id={item.id} data-id={item.id} style={{ gridRow: 'span 4' }}>
-                    <Near>{renderTile(item.id, t)}</Near>
+                  <li key={item.id} id={item.id} data-id={item.id} className="col-span-2 row-span-3 grid grid-rows-[minmax(0,1fr)_auto] gap-x-3 sm:col-span-4 sm:row-span-2 sm:grid-cols-2 sm:grid-rows-1">
+                    <div className={`flex min-h-0 flex-col ${textFirst ? 'sm:order-2' : ''}`}>
+                      <div className="relative min-h-0 flex-1"><Near>{renderTile(item.id, t)}</Near></div>
+                      {caption}
+                    </div>
+                    <PairText id={item.id} cat={item.cat} t={t} lang={lang} />
                   </li>
                 )
               }
-              const textFirst = pairs++ % 2 === 1
+              const small = SMALL.has(item.id) || isSound(item)
               return (
-                <li key={item.id} id={item.id} data-id={item.id} className="grid gap-3 [grid-row:span_5] sm:col-span-2 sm:grid-cols-2 sm:[grid-row:span_4]" style={{ gridTemplateRows: 'minmax(0, 1fr) auto' }}>
-                  <div className={`relative min-h-0 sm:row-span-2 ${textFirst ? 'sm:order-2' : ''}`}><Near>{renderTile(item.id, t)}</Near></div>
-                  <PairText id={item.id} cat={item.cat} t={t} lang={lang} />
+                <li key={item.id} id={item.id} data-id={item.id} className={`flex min-h-0 flex-col ${small ? '' : 'col-span-2 row-span-2'}`}>
+                  <div className="relative min-h-0 flex-1">
+                    <Near>{small ? <ScaleBox>{renderTile(item.id, t)}</ScaleBox> : renderTile(item.id, t)}</Near>
+                  </div>
+                  {caption}
                 </li>
               )
             })
           })()}
         </ul>
         </div>
+        )}
       </main>
       </OpenAsPage.Provider>
+    </div>
+  )
+}
+
+// The small components: one unit of the grid (a quarter of the others), drawn at a normal tile's size and scaled down
+const SMALL = new Set<Id>(['avatar', 'wheel', 'pay', 'otp', 'squeeze', 'tape', 'dial', 'flap', 'clock', 'timer', 'loader', 'feedback', 'login', 'tabs', 'split', 'pull', 'notify', 'stat', 'radial', 'label', 'prompt', 'palette', 'drop', 'activity', 'glass', 'folder', 'gen'])
+
+// The pictures in the hero: the most visual components, captured from their own tiles on this page
+// (public/hero/live, 8 dec 2026), each shown whole on its edge colour. Big squares for the richest ones.
+const HERO_BIG: [Id, string, string][] = (
+  [['lava', '#141310'], ['product', '#FFFFFF'], ['globe', '#FFFFFF'], ['chrome', '#141310'], ['bagdrop', '#EDEDEB'], ['records', '#070706'], ['density', '#FFFFFF'], ['hexdash', '#E9E8E5']] as [Id, string][]
+).map(([id, tint]) => [id, `/hero/live/${id}.webp`, tint])
+const HERO_SMALL: [Id, string, string][] = [
+  ...([['fit', '#F6F6F5'], ['snow', '#141310'], ['paywall', '#E9E8E5'], ['bot', '#141310'], ['order', '#FFFFFF'], ['promo', '#E6E5E2'],
+    ['cookies', '#E9E8E5'], ['size', '#FFFFFF'], ['flow', '#FFFFFF'], ['dash', '#E9E8E5']] as [Id, string][]).map(([id, tint]) => [id, `/hero/live/${id}.webp`, tint] as [Id, string, string]),
+  ['radial', '/hero/radial-menu.webp', '#141211'], ['dial', '/hero/rotary-dial.webp', '#FFFFFF'], ['folder', '/hero/jelly-folder.webp', '#FFFFFF'],
+]
+// A big one, two small, a big one, two small… (the hero packs them to the screen's width and leaves out the rest)
+const TOP_ITEMS: TopComponent[] = (() => {
+  const big = HERO_BIG.filter(([id]) => ITEMS.some((i) => i.id === id))
+  const small = HERO_SMALL.filter(([id]) => ITEMS.some((i) => i.id === id))
+  const out: TopComponent[] = []
+  const item = (id: Id, image: string, tint: string, isBig: boolean): TopComponent => ({ id, name: FIND[id][0], slug: REGISTRY_NAME[id], image, tint, big: isBig, pro: !!PRICE[id] })
+  for (let i = 0; big.length || small.length; i++) {
+    const wantBig = i % 3 === 0
+    const b = wantBig && big.length ? big.shift() : null
+    if (b) out.push(item(b[0], b[1], b[2], true))
+    else if (small.length) { const [id, src, tint] = small.shift()!; out.push(item(id, src, tint, false)) }
+    else { const [id, src, tint] = big.shift()!; out.push(item(id, src, tint, true)) }
+  }
+  return out
+})()
+
+/** Under each cell: the name, and what it is and its price in mono. A small cell keeps only the name and the price. */
+function Caption({ id, cat, price, small }: { id: Id; cat: string; price: string; small: boolean }) {
+  return (
+    <div className="flex h-[30px] shrink-0 items-end justify-between gap-3 text-[11px] uppercase tracking-[0.08em]">
+      <a href={`/components/${REGISTRY_NAME[id]}`} className="truncate underline-offset-4 hover:underline">{FIND[id][0]}</a>
+      <span className="shrink-0 font-mono text-[10px] tracking-[0.02em] text-fg-dim">{small ? price : `${cat} · ${price}`}</span>
+    </div>
+  )
+}
+
+/** A small cell: the tile is drawn at a normal tile's width and scaled down to the cell, so it never overflows it */
+const SCALE_W = 300
+function ScaleBox({ children }: { children: React.ReactNode }) {
+  const el = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    const d = el.current
+    if (!d) return
+    const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(d)
+    return () => ro.disconnect()
+  }, [])
+  const k = box.w ? Math.min(1, box.w / SCALE_W) : 1
+  return (
+    <div ref={el} className="relative h-full overflow-hidden">
+      {box.w ? (
+        <div className="absolute left-0 top-0 origin-top-left" style={{ width: box.w / k, height: box.h / k, transform: `scale(${k})` }}>{children}</div>
+      ) : null}
     </div>
   )
 }
@@ -1048,13 +1113,9 @@ const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
 function PairText({ id, cat, t, lang }: { id: Id; cat: Cat; t: T; lang: 'en' | 'es' }) {
   const words = PAIR_TEXT[id]!
   return (
-    <div className={`grid grid-cols-2 gap-3 px-1 pb-1 pt-1 text-[13px] leading-[1.35] text-ink sm:row-span-2 sm:pt-2`}>
-      <a href={`/components/${REGISTRY_NAME[id]}`} className="self-start hover:underline">{FIND[id][0]}</a>
-      <div className="flex flex-col gap-3">
-        <span>{t.cats[cat]}</span>
-        <span className="text-fg-dim">{words[lang]}</span>
-        <span className="text-fg-dim">{PRICE[id] ? 'Pro' : lang === 'es' ? 'Gratis' : 'Free'}</span>
-      </div>
+    <div className="flex flex-col gap-3 pt-3 sm:pt-0">
+      <p className="max-w-[34ch] text-[22px] font-light leading-[1.15] tracking-[-0.01em] sm:text-[26px]">{words[lang]}</p>
+      <span className="font-mono text-[10px] uppercase tracking-[0.02em] text-fg-dim">{t.cats[cat]} · {PRICE[id] ? 'Pro' : lang === 'es' ? 'Gratis' : 'Free'}</span>
     </div>
   )
 }
@@ -1220,10 +1281,10 @@ function Detail({
     // on the component's page: the live preview, then its options; the page has the name, text and downloads
     return (
       <div data-inline-detail className="w-full" style={{ fontFamily: SANS }}>
-        <div className={`kit-stage relative flex items-center justify-center rounded-[18px] transition-colors duration-300 ${wide ? 'aspect-[4/5] p-3 sm:aspect-[16/9]' : 'min-h-[420px] p-5 sm:min-h-[500px]'} ${dark ? 'bg-ink' : 'bg-paper'}`}>
+        <div className={`kit-stage relative flex items-center justify-center overflow-x-clip transition-colors duration-300 ${wide ? 'aspect-[4/5] p-3 sm:aspect-[16/9]' : 'min-h-[420px] p-5 sm:min-h-[500px]'} ${dark ? 'bg-ink' : 'bg-card'}`}>
           {stage}
         </div>
-        <div className="mt-3 space-y-3 rounded-[18px] bg-paper p-4 text-[13px] leading-[1.45] text-ink">{options}</div>
+        <div className="mt-3 space-y-3 border-t border-line pt-3 text-[13px] leading-[1.45] text-ink">{options}</div>
       </div>
     )
   }
@@ -1240,7 +1301,7 @@ function Detail({
       <div className={`grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[max-content_1fr] overflow-y-auto bg-card p-3 text-[13px] leading-[1.45] text-ink ${wide ? 'sm:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]' : 'sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'} sm:grid-rows-1 sm:gap-3 sm:overflow-hidden sm:rounded-[24px]`}>
         {/* The stage */}
         <div
-          className={`kit-stage relative flex min-h-[360px] items-center justify-center rounded-[18px] ${wide ? 'p-3' : 'p-5'} transition-colors duration-300 sm:min-h-0 ${dark ? 'bg-ink' : 'bg-paper'}`}
+          className={`kit-stage relative flex min-h-[360px] items-center justify-center ${wide ? 'p-3' : 'p-5'} transition-colors duration-300 sm:min-h-0 ${dark ? 'bg-ink' : 'bg-paper'}`}
         >
           {stage}
           {/* On a phone the details scroll away, so the close button also sits on the stage */}
@@ -1255,11 +1316,11 @@ function Detail({
         </div>
 
         {/* The details */}
-        <div className="mt-3 flex flex-col rounded-[18px] bg-paper p-5 sm:mt-0 sm:overflow-y-auto [&>*]:shrink-0">
+        <div className="mt-3 flex flex-col bg-paper p-5 sm:mt-0 sm:overflow-y-auto [&>*]:shrink-0">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-fg-faint">{cat}</p>
-              <h2 className="mt-0.5 text-[20px] font-semibold tracking-[-0.02em]">{name}</h2>
+              <p className="text-[11px] uppercase tracking-[0.08em] text-fg-dim">{cat}</p>
+              <h2 className="mt-2 text-[28px] font-light leading-[1] tracking-[-0.02em]">{name}</h2>
             </div>
             <button
               type="button"
@@ -1274,7 +1335,7 @@ function Detail({
 
           <div className="mt-5 space-y-3">{options}</div>
 
-          <pre className="mt-5 overflow-x-auto rounded-[12px] bg-card px-3 py-2.5 text-[11px] leading-[1.6] text-fg-muted">
+          <pre className="mt-5 overflow-x-auto border border-line px-3 py-2.5 text-[11px] leading-[1.6] text-fg-muted">
             <code>{usage}</code>
           </pre>
 
@@ -1295,7 +1356,7 @@ function Detail({
             {href && REGISTRY_BY_HREF[href] ? (
               <GetFiles name={REGISTRY_BY_HREF[href]} free={!price} />
             ) : (
-              <span className="flex h-10 w-full items-center justify-center rounded-full bg-card px-4 text-fg-dim">{t.soonGet}</span>
+              <span className="flex h-10 w-full items-center justify-center border border-line px-4 text-[11px] uppercase tracking-[0.08em] text-fg-dim">{t.soonGet}</span>
             )}
           </div>
         </div>
@@ -1953,7 +2014,7 @@ function Pick({ on, label, onClick, children }: { on: boolean; label: string; on
       title={label}
       aria-label={label}
       aria-pressed={on}
-      className={`flex h-8 min-w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] px-2.5 transition-colors ${on ? 'bg-card text-ink' : 'text-fg-ghost hover:text-ink'}`}
+      className={`flex h-8 min-w-9 shrink-0 items-center justify-center whitespace-nowrap px-2.5 transition-colors ${on ? 'text-ink underline underline-offset-4' : 'text-fg-ghost hover:text-ink'}`}
     >
       {children}
     </button>
@@ -3239,7 +3300,7 @@ function AvatarTile({ t }: { t: T }) {
           href={GUMROAD.avatar}
           price={PRICE.avatar}
           onClose={() => setOpen(false)}
-          stage={<div className={`flex w-full items-center justify-center rounded-[24px] p-6 ${dark ? 'bg-ink' : 'bg-paper'}`}>{uploader(`pop-${dark}`, 180)}</div>}
+          stage={<div className={`flex w-full items-center justify-center p-6 ${dark ? 'bg-ink' : 'bg-paper'}`}>{uploader(`pop-${dark}`, 180)}</div>}
           options={
             <Choice label={t.theme}>
               <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
@@ -3289,7 +3350,7 @@ function CookiesTile({ t }: { t: T }) {
           href={GUMROAD.cookies}
           price={PRICE.cookies}
           onClose={() => setOpen(false)}
-          stage={<div className={`flex w-full items-center justify-center rounded-[24px] p-5 ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`}>{banner(`pop-${dark}`)}</div>}
+          stage={<div className={`flex w-full items-center justify-center p-5 ${dark ? 'bg-ink' : 'bg-[#E9E8E5]'}`}>{banner(`pop-${dark}`)}</div>}
           options={
             <Choice label={t.theme}>
               <Pick on={!dark} label={t.light} onClick={() => { setDark(false); setRound((n) => n + 1) }}><span className="px-1">{t.light}</span></Pick>
@@ -3346,7 +3407,7 @@ function ChromeTile({ t }: { t: T }) {
           href={GUMROAD.chrome}
           price={PRICE.chrome}
           onClose={() => setOpen(false)}
-          stage={<div className={`flex w-full max-w-[460px] items-center justify-center rounded-[24px] p-5 ${dark ? 'bg-ink' : 'bg-paper'}`}>{word(400)}</div>}
+          stage={<div className={`flex w-full max-w-[460px] items-center justify-center p-5 ${dark ? 'bg-ink' : 'bg-paper'}`}>{word(400)}</div>}
           options={
             <>
               <Choice label={t.theme}>
@@ -4045,9 +4106,9 @@ function RadialTile({ t }: { t: T }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`absolute bottom-3 right-3 z-10 rounded-full px-3 py-1 text-[12px] font-medium transition-transform hover:scale-105 active:scale-95 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
+          className={`absolute bottom-3 right-3 z-10 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
         >
-          {t.open} ›
+          {t.open} +
         </button>
       </article>
 
@@ -4538,9 +4599,9 @@ function SideTile({ t }: { t: T }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`absolute bottom-3 right-3 z-10 rounded-full px-3 py-1 text-[12px] font-medium transition-transform hover:scale-105 active:scale-95 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
+          className={`absolute bottom-3 right-3 z-10 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
         >
-          {t.open} ›
+          {t.open} +
         </button>
       </article>
 
@@ -4632,9 +4693,9 @@ function WheelTile({ t }: { t: T }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`absolute bottom-3 right-3 z-10 rounded-full px-3 py-1 text-[12px] font-medium transition-transform hover:scale-105 active:scale-95 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
+          className={`absolute bottom-3 right-3 z-10 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
         >
-          {t.open} ›
+          {t.open} +
         </button>
       </article>
 
@@ -5185,9 +5246,9 @@ function PromoTile({ t }: { t: T }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`absolute bottom-3 left-3 z-10 rounded-full px-3 py-1 text-[12px] font-medium transition-transform hover:scale-105 active:scale-95 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
+          className={`absolute bottom-3 left-3 z-10 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
         >
-          {t.open} ›
+          {t.open} +
         </button>
       </article>
 
@@ -5258,9 +5319,9 @@ function GlobeTile({ t }: { t: T }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className={`absolute bottom-3 left-3 z-10 rounded-full px-3 py-1 text-[12px] font-medium transition-transform hover:scale-105 active:scale-95 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
+          className={`absolute bottom-3 left-3 z-10 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
         >
-          {t.open} ›
+          {t.open} +
         </button>
       </article>
 
@@ -5333,9 +5394,9 @@ function TileOpen({ t, dark, onOpen }: { t: T; dark: boolean; onOpen: () => void
     <button
       type="button"
       onClick={onOpen}
-      className={`absolute bottom-3 right-3 z-10 rounded-full px-3 py-1 text-[12px] font-medium transition-transform hover:scale-105 active:scale-95 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
+      className={`absolute bottom-3 right-3 z-10 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.08em] transition-opacity hover:opacity-80 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`}
     >
-      {t.open} ›
+      {t.open} +
     </button>
   )
 }
@@ -5446,11 +5507,9 @@ function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
 // A sound: only its Bot in the grid (press it to hear it); Open shows the player
 function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
   const [open, setOpen] = useOpen()
-  const [dark, setDark] = useState(false)
   const [card, w] = useWidth<HTMLElement>()
   const info = SOUND_INFO[sound]
   const free = FREE_SOUNDS.includes(sound)
-  const id = `snd-${sound}` as SndId
   return (
     <>
       <article ref={card} className={`group ${tile} bg-paper`}>
@@ -5459,32 +5518,115 @@ function SoundTile({ t, sound }: { t: T; sound: SoundName }) {
         </div>
         <p className="pointer-events-none absolute left-4 top-3.5 flex items-center gap-2 text-[13px] font-medium text-ink">
           {info.label}
-          <span className="rounded-full px-1.5 py-[1px] text-[10px] font-bold tracking-[0.04em]" style={free ? { background: 'rgba(20,19,16,0.07)', color: 'rgba(20,19,16,0.6)' } : { background: '#F3D86B', color: '#3D3108' }}>{free ? t.soundFree.toUpperCase() : t.soundPack.toUpperCase()}</span>
+          <span className="font-mono text-[10px] uppercase text-fg-dim">{free ? t.soundFree : t.soundPack}</span>
         </p>
         <TileOpen t={t} dark={false} onOpen={() => setOpen(true)} />
       </article>
-      {open ? (
-        <Detail
-          t={t}
-          dark={dark}
-          cat={t.cats.sounds}
-          name={`${info.label} sound`}
-          about={`${info.about}. ${free ? t.soundInFree : t.soundInPack} ${t.soundAbout}`}
-          includes={free ? t.soundIncludesFree : t.soundIncludes}
-          usage={`import { sounds } from './sounds'\n\nsounds.setEnabled(true) // from your sound switch\nsounds.play('${sound}')`}
-          href={GUMROAD[id]}
-          price={PRICE[id]}
-          onClose={() => setOpen(false)}
-          stage={<div className="w-full max-w-[440px]"><SoundPlayer sound={sound} name={info.label} about={info.about} badge={free ? t.soundFree : t.soundPack} theme={dark ? 'dark' : 'light'} width="100%" /></div>}
-          options={
-            <Choice label={t.theme}>
-              <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
-              <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
-            </Choice>
-          }
-        />
-      ) : null}
+      {open ? <SoundDetail t={t} sound={sound} onClose={() => setOpen(false)} /> : null}
     </>
+  )
+}
+
+/** A sound's details: the player, the code, and where to get it */
+function SoundDetail({ t, sound, onClose }: { t: T; sound: SoundName; onClose: () => void }) {
+  const [dark, setDark] = useState(false)
+  const info = SOUND_INFO[sound]
+  const free = FREE_SOUNDS.includes(sound)
+  const id = `snd-${sound}` as SndId
+  return (
+    <Detail
+      t={t}
+      dark={dark}
+      cat={t.cats.sounds}
+      name={`${info.label} sound`}
+      about={`${info.about}. ${free ? t.soundInFree : t.soundInPack} ${t.soundAbout}`}
+      includes={free ? t.soundIncludesFree : t.soundIncludes}
+      usage={`import { sounds } from './sounds'\n\nsounds.setEnabled(true) // from your sound switch\nsounds.play('${sound}')`}
+      href={GUMROAD[id]}
+      price={PRICE[id]}
+      onClose={onClose}
+      stage={<div className="w-full max-w-[440px]"><SoundPlayer sound={sound} name={info.label} about={info.about} badge={free ? t.soundFree : t.soundPack} theme={dark ? 'dark' : 'light'} width="100%" /></div>}
+      options={
+        <Choice label={t.theme}>
+          <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+          <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+        </Choice>
+      }
+    />
+  )
+}
+
+/**
+ * The sounds, as a gallery page (8 dec 2026): white, the sounds scattered at set places with their captions beside
+ * them in small mono capitals and a numbered index. Press a sound to hear it; Expand + opens its details. On a phone, two staggered columns, captions under.
+ */
+// Where each sound sits across the free width (0–1), one per step down the page. Neighbours are always far apart
+// sideways, so nothing overlaps; the outer ones have their caption outside, the middle ones under the picture.
+const SOUND_X = [0.05, 0.62, 0.3, 0.94, 0.12, 0.74, 0.44, 0.02, 0.86, 0.36, 0.68, 0.08, 0.52, 0.96, 0.24]
+function SoundGallery({ t, lang }: { t: T; lang: 'en' | 'es' }) {
+  const names = ITEMS.filter((i) => i.cat === 'sounds').map((i) => i.id.replace(/^snd-/, '') as SoundName)
+  const [box, w] = useWidth<HTMLDivElement>()
+  const [open, setOpen] = useState<SoundName | null>(null)
+  const es = lang === 'es'
+  const phone = w > 0 && w < 640
+  const S = phone ? Math.round(Math.min(150, ((w - 36) / 2) * 0.82)) : Math.round(Math.max(100, Math.min(150, w * 0.1)))
+  const CAP = 128 // a caption's width
+  const step = phone ? (S + 96) / 2 : S * 0.95 // down the page, from one sound to the next
+  const freeCount = names.filter((n) => FREE_SOUNDS.includes(n)).length
+  const cap = 'font-mono text-[10px] uppercase leading-[1.35] tracking-[0.02em]'
+
+  const piece = (name: SoundName, i: number, side: 'l' | 'r' | 'b') => {
+    const info = SOUND_INFO[name]
+    const free = FREE_SOUNDS.includes(name)
+    const caption = (
+      <div className={`flex flex-col gap-1 ${cap} ${side === 'l' ? 'items-start' : ''}`} style={{ width: side === 'b' ? S : CAP }}>
+        <span className="text-fg-dim">({String(i + 1).padStart(2, '0')})</span>
+        <span className="text-[11px] text-ink">{info.label}</span>
+        {side !== 'b' ? <span className="normal-case text-fg-dim">{info.about}</span> : null}
+        <span className="mt-1 flex gap-3">
+          <span className="text-fg-dim">{free ? (es ? 'Gratis' : 'Free') : 'Pro'}</span>
+          <button type="button" onClick={() => setOpen(name)} className="text-ink underline-offset-4 hover:underline">{es ? 'Abrir' : 'Expand'} +</button>
+        </span>
+      </div>
+    )
+    const art = (
+      <div className="grid shrink-0 place-items-center bg-card" style={{ width: S, height: S }}>
+        <SoundOrb sound={name} size={Math.round(S * 0.62)} />
+      </div>
+    )
+    return side === 'b' ? <div className="flex flex-col gap-2">{art}{caption}</div>
+      : <div className={`flex items-start gap-3 ${side === 'l' ? 'flex-row' : 'flex-row-reverse'}`}>{caption}{art}</div>
+  }
+
+  // where each one goes: wide, scattered across; a phone, two staggered columns with the captions under
+  const spots = names.map((_, i) => {
+    if (phone) return { x: i % 2 ? w - S - 12 - (i % 4 === 1 ? 0 : 10) : 12 + (i % 4 === 2 ? 14 : 0), y: 24 + i * step, side: 'b' as const }
+    const fx = SOUND_X[i % SOUND_X.length]
+    const side: 'l' | 'r' | 'b' = fx < 0.25 ? 'l' : fx > 0.75 ? 'r' : 'b'
+    const left = 24 + CAP + 12 + fx * (w - 2 * (24 + CAP + 12) - S)
+    return { x: side === 'l' ? left - CAP - 12 : left, y: 48 + i * step, side }
+  })
+  const height = w ? Math.max(...spots.map((p) => p.y)) + S + (phone ? 110 : 80) : 600
+
+  return (
+    <section className="mx-3 mb-10 bg-paper sm:mx-4">
+      {/* the corners, like a printed page */}
+      <div className={`grid grid-cols-2 gap-3 px-4 py-3 sm:grid-cols-3 ${cap}`}>
+        <span>StackD sounds · {es ? 'Nº' : 'No.'} {names.length}</span>
+        <span className="hidden text-center sm:block">Web Audio + WAV · {es ? 'un archivo cada uno' : 'one file each'}</span>
+        <span className="text-right">{es ? 'Galería' : 'Gallery'} ({names.length})</span>
+      </div>
+      <div ref={box} className="relative" style={{ height }}>
+        {w ? spots.map((p, i) => (
+          <div key={names[i]} className="absolute" style={{ left: p.x, top: p.y }}>{piece(names[i], i, p.side)}</div>
+        )) : null}
+      </div>
+      <div className={`flex justify-between gap-3 px-4 py-3 ${cap}`}>
+        <span>{freeCount} {es ? 'gratis' : 'free'} · {names.length - freeCount} Pro</span>
+        <span>{es ? 'Pulsa uno para oírlo' : 'Press one to hear it'}</span>
+      </div>
+      {open ? <SoundDetail t={t} sound={open} onClose={() => setOpen(null)} /> : null}
+    </section>
   )
 }
 
@@ -5620,9 +5762,9 @@ function RecordsTile({ t }: { t: T }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="absolute bottom-3 right-3 z-10 rounded-full bg-paper px-3 py-1 text-[12px] font-medium text-ink transition-transform hover:scale-105 active:scale-95"
+          className="absolute bottom-3 right-3 z-10 bg-paper px-2.5 py-1.5 text-[10px] uppercase tracking-[0.08em] text-ink transition-opacity hover:opacity-80"
         >
-          {t.open} ›
+          {t.open} +
         </button>
       </article>
 

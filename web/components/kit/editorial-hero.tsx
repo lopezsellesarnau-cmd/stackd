@@ -12,6 +12,8 @@ import { DensityGrid, type DensityProduct } from './density-grid'
  *  · Point at a picture: it turns to colour and the middle label becomes its name and price, letter by letter.
  *  · Scroll down and the mosaic slides sideways, so the pictures past the edge come in.
  *  · [+] opens the shop: every picture flies to its place in a Density grid (and back with [−]).
+ *  · `still`: the mosaic doesn't slide; it's packed to the screen's width (square and tall cells only), and the
+ *    pictures that don't fit aren't shown. `fit="contain"`: each picture whole, with a margin in its `tint`.
  *
  *   <EditorialHero word="ATELIER" products={products} tagline={'Clothes made slowly\nin small runs'} collection="Autumn winter 26" />
  *
@@ -28,6 +30,14 @@ type Props = {
   collection?: string
   /** The middle label when no picture is pointed at. */
   note?: string
+  /** What the pictures are, for the count and the shop's title: "pieces" (default), "products", "components"… */
+  unit?: string
+  /** The mosaic stays put: packed to the width of the screen, no sliding (and no extra scroll). */
+  still?: boolean
+  /** "cover" (default) fills each cell; "contain" shows each picture whole, with a margin in the product's `tint`. */
+  fit?: 'cover' | 'contain'
+  /** With `still`: which pictures take a big square (two by two). Unset: the mosaic's own pattern. */
+  big?: (product: DensityProduct) => boolean
   format?: (price: number) => string
   /** Pressed in the shop: a picture. */
   onOpen?: (product: DensityProduct) => void
@@ -46,7 +56,7 @@ const pad4 = (n: number) => String(Math.round(Math.max(0, Math.min(9999, n)))).p
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function EditorialHero({
-  word, products, tagline = '', collection = '', note = '', format = euro, onOpen, theme = 'light', height, className = '',
+  word, products, tagline = '', collection = '', note = '', unit = 'pieces', still: keep = false, fit = 'cover', big, format = euro, onOpen, theme = 'light', height, className = '',
 }: Props) {
   const ink = theme === 'dark' ? '#F2F0EC' : '#111'
   const paper = theme === 'dark' ? '#0B0A09' : '#EFEFEE'
@@ -80,7 +90,30 @@ export function EditorialHero({
   const topH = Math.round(size.h * (narrow ? 0.4 : 0.44))
   const rowH = Math.max(80, Math.floor((size.h - topH - 44 - pad - 6) / 2))
   const colW = Math.round(rowH * 0.78)
-
+  // Still: as many columns as fit, packed column by column like the mosaic (big squares where they fit, single
+  // cells in the holes); whatever doesn't fit is left out
+  const still = (() => {
+    if (!keep) return null
+    const gap = 6, W = size.w - pad * 2
+    const cols = Math.max(2, Math.round((W + gap) / (colW + gap)))
+    const free = Array.from({ length: cols }, () => [true, true])
+    const fits = (c: number, r: number, k: number) => c + k <= cols && r + k <= 2 && free.slice(c, c + k).every((col) => col.slice(r, r + k).every(Boolean))
+    const cells: { c: number; r: number; k: number }[] = []
+    const squares = SPANS.filter(([c, r]) => c === r)
+    for (let i = 0; i < products.length; i++) {
+      // two columns (a phone): single cells only, or one big square would be the whole mosaic
+      let k = cols <= 2 ? 1 : big ? (big(products[i]) ? 2 : 1) : squares[i % squares.length][0]
+      let at: { c: number; r: number } | null = null
+      for (; k >= 1 && !at; k--) {
+        for (let c = 0; c < cols && !at; c++) for (let r = 0; r < 2 && !at; r++) if (fits(c, r, k)) at = { c, r }
+        if (at) break
+      }
+      if (!at) break
+      for (let c = at.c; c < at.c + k; c++) for (let r = at.r; r < at.r + k; r++) free[c][r] = false
+      cells.push({ ...at, k })
+    }
+    return { cols, cells, gap }
+  })()
   // The giant word fills the width
   const [fs, setFs] = useState(160)
   useLayoutEffect(() => {
@@ -100,12 +133,13 @@ export function EditorialHero({
   useLayoutEffect(() => {
     const t = track.current
     if (!t || mode !== 'hero') return
+    if (keep) { setExtra(0); return }
     const f = () => setExtra(Math.max(0, t.scrollWidth - (size.w - pad * 2)))
     f()
     const ro = new ResizeObserver(f)
     ro.observe(t)
     return () => ro.disconnect()
-  }, [size.w, pad, mode, rowH, products.length])
+  }, [size.w, pad, mode, rowH, products.length, keep])
 
   const scale = () => {
     const r = root.current
@@ -224,9 +258,9 @@ export function EditorialHero({
       </div>
       <div className={`relative grid gap-y-3 ${label}`} style={{ padding: `${Math.round(topH * 0.3)}px ${pad}px 0`, gridTemplateColumns: narrow ? '1fr auto' : '1fr 1fr 1fr' }}>
         <span ref={coords} className="tabular-nums">X.0000 Y.0000</span>
-        {narrow ? <span>{products.length} pieces</span> : null}
+        {narrow ? <span>{still ? still.cells.length : products.length} {unit}</span> : null}
         <span className={`whitespace-pre-line ${narrow ? 'col-span-2' : ''}`}>{tagline}</span>
-        {narrow ? null : <span className="text-right">{products.length} pieces</span>}
+        {narrow ? null : <span className="text-right">{still ? still.cells.length : products.length} {unit}</span>}
       </div>
     </div>
   )
@@ -260,10 +294,13 @@ export function EditorialHero({
               <div
                 ref={track}
                 className="grid will-change-transform"
-                style={{ gridTemplateRows: `repeat(2, ${rowH}px)`, gridAutoColumns: `${colW}px`, gridAutoFlow: 'column dense', gap: 6 }}
+                style={still
+                  ? { gridTemplateColumns: `repeat(${still.cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(2, ${rowH}px)`, gap: still.gap }
+                  : { gridTemplateRows: `repeat(2, ${rowH}px)`, gridAutoColumns: `${colW}px`, gridAutoFlow: 'column dense', gap: 6 }}
               >
-                {products.map((p, i) => {
-                  const [c, r] = SPANS[i % SPANS.length]
+                {(still ? products.slice(0, still.cells.length) : products).map((p, i) => {
+                  const cell = still?.cells[i]
+                  const [c, r] = cell ? [cell.k, cell.k] : SPANS[i % SPANS.length]
                   return (
                     <button
                       key={p.id}
@@ -274,11 +311,16 @@ export function EditorialHero({
                       onPointerLeave={() => setHover((h) => (h?.id === p.id ? null : h))}
                       onFocus={() => setHover(p)}
                       onClick={open}
-                      className="group relative overflow-hidden"
-                      style={{ gridColumn: `span ${c}`, gridRow: `span ${r}`, background: `color-mix(in srgb, ${ink} 8%, ${paper})` }}
+                      className={`group relative overflow-hidden ${fit === 'contain' ? 'grayscale transition-[filter] duration-500 hover:grayscale-0' : ''}`}
+                      style={{
+                        ...(cell ? { gridColumn: `${cell.c + 1} / span ${c}`, gridRow: `${cell.r + 1} / span ${r}` } : { gridColumn: `span ${c}`, gridRow: `span ${r}` }),
+                        background: p.tint ?? `color-mix(in srgb, ${ink} 8%, ${paper})`,
+                      }}
                     >
                       {p.images?.[0] ? (
-                        <img src={p.images[0]} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0" />
+                        fit === 'contain'
+                          ? <img src={p.images[0]} alt="" draggable={false} className="absolute inset-[7%] h-[86%] w-[86%] object-contain" />
+                          : <img src={p.images[0]} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0" />
                       ) : null}
                     </button>
                   )
@@ -292,7 +334,7 @@ export function EditorialHero({
           {top}
           {row}
           <div ref={gridWrap}>
-            <DensityGrid products={products} title="All pieces" format={format} onOpen={onOpen} theme={theme} />
+            <DensityGrid products={products} title={`All ${unit}`} format={format} onOpen={onOpen} theme={theme} />
           </div>
         </div>
       )}

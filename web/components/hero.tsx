@@ -14,7 +14,7 @@ import { HeroFlow } from './hero-flow'
 const MCP = 'https://www.stackd.codes/mcp'
 
 // What each agent needs to reach the MCP server
-const AGENTS = [
+export const AGENTS = [
   { id: 'claude', label: 'Claude Code', code: `claude mcp add --transport http stackd ${MCP}` },
   { id: 'cursor', label: 'Cursor', code: `{ "mcpServers": { "stackd": { "url": "${MCP}" } } }`, where: '~/.cursor/mcp.json' },
   { id: 'codex', label: 'Codex', code: `[mcp_servers.stackd]\nurl = "${MCP}"`, where: '~/.codex/config.toml' },
@@ -22,7 +22,7 @@ const AGENTS = [
   { id: 'shadcn', label: 'shadcn', code: 'npx shadcn add https://www.stackd.codes/r/bot.json' },
 ] as const
 
-const TEXT = {
+export const TEXT = {
   en: {
     title: 'Components your AI can install.',
     intro: 'Interface components with the Figma file and the React code. Ask for one below, or connect your agent and let it add them for you.',

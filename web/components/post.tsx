@@ -1,29 +1,24 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { Post } from '@/lib/posts'
 import { postUrl } from '@/lib/posts'
+import { SiteHeader } from './site-header'
 
-// A blog post page: the StackD top bar, the post in a white card, and its structured data for search engines
-const SANS = '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
-const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+// A blog post page, editorial (8 dec 2026): the thin StackD bar, then the post on white, set like a magazine
+// column (small capitals, thin big title, hairlines). With its structured data for search engines.
+const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
-export function BlogShell({ children, tight = false }: { children: React.ReactNode; tight?: boolean }) {
+export function BlogShell({ children, tight = false, here = 'blog' }: { children: React.ReactNode; tight?: boolean; here?: 'components' | 'blog' }) {
   return (
-    <div className="min-h-screen bg-card p-3 text-[13px] leading-[1.45] tracking-[-0.005em] text-ink" style={{ fontFamily: SANS }}>
-      <header className="flex items-center justify-between gap-4 px-2 pb-3 pt-1">
-        <Link href="/" className="flex items-center gap-2 font-medium">
-          <Image src="/logo.png" alt="" width={20} height={20} className="h-5 w-5" />
-          StackD
-        </Link>
-        <nav className="flex gap-4 text-fg-dim">
-          <Link href="/blog" className="transition-colors hover:text-ink">Blog</Link>
-          <Link href="/" className="transition-colors hover:text-ink">Components ›</Link>
-        </nav>
-      </header>
-      <main id="contenido" className={`rounded-[28px] bg-paper px-4 sm:px-10 ${tight ? 'py-5 sm:py-8' : 'py-14 sm:py-20'}`}>{children}</main>
+    <div className="min-h-screen bg-paper text-[13px] leading-[1.45] tracking-[-0.005em] text-ink">
+      <SiteHeader here={here} />
+      <main id="contenido" className={`px-3 sm:px-4 ${tight ? 'pb-16 pt-5 sm:pt-8' : 'pb-20 pt-10 sm:pt-16'}`}>{children}</main>
     </div>
   )
 }
+
+// The post's text: one column, small-capital headings over a hairline, code on a ruled box
+export const ARTICLE =
+  'text-[15px] leading-[1.65] text-fg-muted [&_code]:mono [&_code]:text-[13px] [&_h2]:mb-3 [&_h2]:mt-12 [&_h2]:border-t [&_h2]:border-ink [&_h2]:pt-2 [&_h2]:text-[11px] [&_h2]:font-normal [&_h2]:uppercase [&_h2]:tracking-[0.08em] [&_h2]:text-ink [&_p]:mt-4 [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-line [&_pre]:p-4 [&_pre]:text-[12.5px] [&_strong]:font-medium [&_strong]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1.5 [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4'
 
 export function PostPage({ post, children }: { post: Post; children: React.ReactNode }) {
   const ld = {
@@ -39,9 +34,14 @@ export function PostPage({ post, children }: { post: Post; children: React.React
   return (
     <BlogShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <article className="mx-auto max-w-[640px] text-[15px] leading-[1.65] text-fg-muted [&_code]:mono [&_code]:text-[13px] [&_h2]:mb-2 [&_h2]:mt-10 [&_h2]:text-[17px] [&_h2]:font-semibold [&_h2]:text-ink [&_p]:mt-4 [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:rounded-[12px] [&_pre]:bg-card [&_pre]:p-4 [&_pre]:text-[13px] [&_strong]:font-medium [&_strong]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1.5 [&_a]:font-medium [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4">
-        <p className="!mt-0 text-[12px] text-fg-dim"><time dateTime={post.date}>{day(post.date)}</time> · Arnau López</p>
-        <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[34px]">{post.title}</h1>
+      <article className={`mx-auto max-w-[640px] overflow-x-clip [&_p_code]:break-words ${ARTICLE}`}>
+        <p className="!mt-0 flex items-baseline justify-between gap-4 text-[11px] uppercase tracking-[0.08em] text-ink">
+          <Link href="/blog" className="underline-offset-4 hover:underline">← Blog</Link>
+          <span className="font-mono text-[10px] tracking-[0.02em] text-fg-dim"><time dateTime={post.date}>{day(post.date)}</time> · Arnau López</span>
+        </p>
+        <h1 className="mt-8 text-[34px] font-light leading-[1.05] tracking-[-0.02em] text-ink sm:text-[48px]">{post.title}</h1>
+        <p className="mt-4 text-[17px] leading-[1.5] text-fg-dim">{post.description}</p>
+        <div className="mt-10 border-t border-line" />
         {children}
       </article>
     </BlogShell>

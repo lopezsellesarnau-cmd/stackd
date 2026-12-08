@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { CopyCommand } from '@/components/copy-command'
-import { SkillRing } from './ring'
+import { SiteHeader } from '@/components/site-header'
 
 // /skill: the StackD skill for AI agents, free. Server-rendered so search engines and AI crawlers read all of it.
 const TITLE = 'StackD skill: teach your AI agent to design apps and SaaS screens'
@@ -16,7 +15,6 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION },
 }
 
-const SANS = '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif'
 const INSTALL = 'curl -sL https://www.stackd.codes/skill/stackd-skill.zip -o /tmp/stackd-skill.zip && mkdir -p ~/.claude/skills && unzip -oq /tmp/stackd-skill.zip -d ~/.claude/skills'
 const MCP = 'claude mcp add --transport http stackd https://www.stackd.codes/mcp'
 
@@ -32,83 +30,108 @@ const FILES = [
   ['references/components.md', 'Every StackD component by need: navigation, forms, data, AI, feedback, media, hero visuals.'],
   ['references/install.md', 'The MCP server, the shadcn CLI and the registry for paid components.'],
 ]
+// What the agent builds with: whole pictures of components on their own colour, as on the home page
+const PICS: [string, string, string][] = [
+  ['hexdash', 'Hex dashboard', '#E9E8E5'], ['lava', 'Lava lines', '#141310'], ['paywall', 'Bot paywall', '#E9E8E5'],
+  ['bot', 'Bot', '#141310'], ['flow', 'Workflow canvas', '#FFFFFF'], ['order', 'Order tracker', '#FFFFFF'],
+]
+
+const cap = 'text-[11px] uppercase tracking-[0.08em]'
+const mono = 'font-mono text-[11px] font-semibold uppercase leading-[1.25] tracking-[0.02em]'
+
+/** A section: its name in small capitals over a hairline on the left, the content beside it */
+function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="grid max-w-[1080px] gap-x-10 gap-y-4 border-t border-ink pt-3 grid-cols-[minmax(0,1fr)] md:grid-cols-[14rem_minmax(0,1fr)]">
+      <h2 id={id} className={`${cap} font-normal`}>{title}</h2>
+      <div className="min-w-0 max-w-[72ch]">{children}</div>
+    </section>
+  )
+}
 
 export default function SkillPage() {
   return (
-    <div className="min-h-screen bg-card p-3 text-[13px] leading-[1.45] tracking-[-0.005em] text-ink" style={{ fontFamily: SANS }}>
-      <header className="flex items-center justify-between gap-4 px-2 pb-3 pt-1">
-        <Link href="/" className="flex items-center gap-2 font-medium">
-          <Image src="/logo.png" alt="" width={20} height={20} className="h-5 w-5" />
-          StackD
-        </Link>
-        <Link href="/" className="text-fg-dim transition-colors hover:text-ink">Components ›</Link>
-      </header>
-
-      <main id="contenido" className="overflow-hidden rounded-[28px] bg-paper">
-        {/* the hero: the ring of components turning behind, a soft white glow so the text reads on top */}
-        <div className="relative flex items-center overflow-hidden px-5 pb-16 pt-[230px] sm:min-h-[min(100svh,880px)] sm:px-10 sm:py-20">
-          {/* the ring fades out at the bottom instead of being cut by a straight line */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 [-webkit-mask-image:linear-gradient(to_bottom,black_72%,transparent)] [mask-image:linear-gradient(to_bottom,black_72%,transparent)]">
-            <SkillRing />
+    <div className="min-h-screen bg-card text-[13px] leading-[1.45] tracking-[-0.005em] text-ink">
+      <SiteHeader here="skill" />
+      <main id="contenido">
+        {/* the top, like the home page: a giant pale word, mono labels on three columns, then whole pictures */}
+        <section className="relative overflow-hidden bg-[#EFEFEE] px-3 pb-3 sm:px-4">
+          {/* the word drawn to exactly the page's width, whatever the screen; the labels sit on its lower part */}
+          <div className="relative pt-3">
+            <svg aria-hidden viewBox="0 0 1000 300" className="pointer-events-none block w-full select-none">
+              <text x="0" y="290" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="390" fontWeight="300" letterSpacing="-12" fill="#E2E2E1" style={{ fontFamily: 'inherit' }}>SKILL</text>
+            </svg>
+            <div className={`absolute inset-x-0 bottom-0 grid grid-cols-2 items-end gap-x-6 gap-y-3 sm:grid-cols-3 ${mono}`}>
+              <span>For AI agents · Free</span>
+              <span className="text-right sm:order-last">{FILES.length} files · 1 line</span>
+              <span className="col-span-2 sm:col-span-1">Teach your agent<br />the StackD style</span>
+            </div>
           </div>
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[62%] h-[820px] sm:top-1/2 w-[min(1000px,140vw)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,#fff_58%,rgba(255,255,255,.88)_74%,rgba(255,255,255,0))]" />
-          <div className="relative mx-auto w-full max-w-[640px]">
-          <p className="text-[12px] text-fg-dim">Skill for AI agents · Free</p>
-          <h1 className="mt-2 text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[34px]">Teach your agent the StackD style.</h1>
-          <p className="mt-4 text-[15px] leading-[1.55] text-fg-muted">
-            Ask your agent for a settings page, a sign-in or a whole dashboard, and it builds it the StackD way: minimal, ink on
-            paper, soft motion, using the real StackD components instead of writing new ones.
-          </p>
-
-          <section className="mt-10" aria-labelledby="install">
-            <h2 id="install" className="text-[15px] font-semibold">Install it in Claude Code</h2>
-            <p className="mt-1 mb-3 text-fg-dim">One line in your terminal. It goes to <code className="mono text-[12px]">~/.claude/skills/stackd</code>.</p>
-            <CopyCommand text={INSTALL} />
-            <p className="mt-3 text-fg-dim">
-              Or <a href="/skill/stackd-skill.zip" download className="font-medium text-ink underline-offset-4 hover:underline">download the zip</a> and
-              put the <code className="mono text-[12px]">stackd</code> folder in your agent&apos;s skills folder.
-            </p>
-            <p className="mt-6 mb-3 text-fg-dim">Then connect the StackD MCP server, so the agent can install the components:</p>
-            <CopyCommand text={MCP} />
-            <p className="mt-3 text-fg-dim">Already connected? Just ask your agent to <span className="text-ink">&ldquo;install the StackD skill&rdquo;</span>: the server hands it the files.</p>
-          </section>
+          <div className="mt-6 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+            {PICS.map(([id, name, tint]) => (
+              <figure key={id} className="relative aspect-[4/5] grayscale transition-[filter] duration-500 hover:grayscale-0" style={{ background: tint }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/hero/live/${id}.webp`} alt={name} loading="lazy" className="absolute inset-[7%] h-[86%] w-[86%] object-contain" />
+              </figure>
+            ))}
           </div>
-        </div>
+        </section>
 
-        <div className="mx-auto max-w-[640px] px-5 pb-20 pt-6 sm:px-0">
-
-          <section className="mt-12" aria-labelledby="what">
-            <h2 id="what" className="text-[15px] font-semibold">What your agent does with it</h2>
-            <ol className="mt-4 flex flex-col gap-4">
-              {STEPS.map(([title, text], i) => (
-                <li key={title} className="grid grid-cols-[2rem_1fr]">
-                  <span className="mono text-[12px] text-fg-faint">{String(i + 1).padStart(2, '0')}</span>
-                  <span><span className="font-medium">{title}.</span> <span className="text-fg-muted">{text}</span></span>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="mt-12" aria-labelledby="inside">
-            <h2 id="inside" className="text-[15px] font-semibold">What&apos;s inside</h2>
-            <dl className="mt-4 flex flex-col gap-3">
-              {FILES.map(([file, text]) => (
-                <div key={file} className="grid gap-1 sm:grid-cols-[13rem_1fr]">
-                  <dt className="mono text-[12px]">{file}</dt>
-                  <dd className="text-fg-muted">{text}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <section className="mt-12" aria-labelledby="try">
-            <h2 id="try" className="text-[15px] font-semibold">Try it</h2>
-            <p className="mt-1 text-fg-muted">
-              Open a React + Tailwind project and ask: <span className="text-ink">&ldquo;Build a settings page for my SaaS&rdquo;</span> or{' '}
-              <span className="text-ink">&ldquo;Add a sign-in screen&rdquo;</span>. See every component live in the{' '}
-              <Link href="/" className="font-medium text-ink underline-offset-4 hover:underline">store</Link>.
+        <div className="bg-paper px-3 pb-24 pt-16 sm:px-4">
+          <div className="max-w-[1080px]">
+            <h1 className="text-[34px] font-light leading-[1.02] tracking-[-0.03em] sm:text-[56px]">Teach your agent the StackD style.</h1>
+            <p className="mt-5 max-w-[56ch] text-[15px] leading-[1.55] text-fg-muted">
+              Ask your agent for a settings page, a sign-in or a whole dashboard, and it builds it the StackD way: minimal, ink on
+              paper, soft motion, using the real StackD components instead of writing new ones.
             </p>
-          </section>
+          </div>
+
+          <div className="mt-20 flex flex-col gap-20 sm:mt-24 sm:gap-24">
+            <Section id="install" title="Install it in Claude Code">
+              <p className="mb-3 text-fg-dim">One line in your terminal. It goes to <code className="mono text-[12px] text-ink">~/.claude/skills/stackd</code>.</p>
+              <CopyCommand text={INSTALL} />
+              <p className="mt-3 text-fg-dim">
+                Or <a href="/skill/stackd-skill.zip" download className="text-ink underline underline-offset-4">download the zip</a> and
+                put the <code className="mono text-[12px] text-ink">stackd</code> folder in your agent&apos;s skills folder.
+              </p>
+              <p className="mb-3 mt-6 text-fg-dim">Then connect the StackD MCP server, so the agent can install the components:</p>
+              <CopyCommand text={MCP} />
+              <p className="mt-3 text-fg-dim">Already connected? Just ask your agent to <span className="text-ink">&ldquo;install the StackD skill&rdquo;</span>: the server hands it the files.</p>
+            </Section>
+
+            <Section id="what" title="What your agent does">
+              <ol>
+                {STEPS.map(([title, text], i) => (
+                  <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-x-4 border-t border-line py-4 first:border-t-0 first:pt-0">
+                    <span className="font-mono text-[10px] text-fg-dim">({String(i + 1).padStart(2, '0')})</span>
+                    <span>
+                      <span className="block text-[20px] font-light leading-[1.15] tracking-[-0.01em]">{title}</span>
+                      <span className="mt-1 block text-[13.5px] text-fg-dim">{text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+
+            <Section id="inside" title="What's inside">
+              <dl>
+                {FILES.map(([file, text]) => (
+                  <div key={file} className="grid gap-1 border-t border-line py-3 first:border-t-0 first:pt-0 sm:grid-cols-[13rem_1fr] sm:gap-4">
+                    <dt className="font-mono text-[11px]">{file}</dt>
+                    <dd className="text-fg-muted">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+
+            <Section id="try" title="Try it">
+              <p className="text-[17px] font-light leading-[1.45]">
+                Open a React + Tailwind project and ask: <span className="text-ink">&ldquo;Build a settings page for my SaaS&rdquo;</span> or{' '}
+                <span className="text-ink">&ldquo;Add a sign-in screen&rdquo;</span>.
+              </p>
+              <Link href="/" className={`mt-5 inline-block underline underline-offset-4 hover:opacity-60 ${cap}`}>See every component live</Link>
+            </Section>
+          </div>
         </div>
       </main>
     </div>

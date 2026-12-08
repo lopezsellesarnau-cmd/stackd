@@ -73,11 +73,11 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
     }
   }
 
-  const field = `h-10 w-full rounded-full px-4 text-[13.5px] outline-none ${dark ? 'bg-white/10 text-paper placeholder:text-paper/40' : 'bg-card text-ink placeholder:text-fg-faint'}`
-  const primary = `flex h-10 flex-1 items-center justify-center rounded-full px-4 text-[13.5px] font-medium transition-opacity hover:opacity-85 disabled:opacity-50 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`
-  const secondary = `flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-4 text-[13.5px] font-medium transition-colors disabled:opacity-50 ${dark ? 'bg-white/10 text-paper hover:bg-white/20' : 'bg-card text-ink hover:bg-ink hover:text-paper'}`
+  const field = `h-10 w-full border-b px-0 text-[15px] outline-none ${dark ? 'border-white/30 bg-transparent text-paper placeholder:text-paper/40' : 'border-ink bg-transparent text-ink placeholder:text-fg-faint'}`
+  const primary = `flex h-11 flex-1 items-center justify-center px-4 text-[11px] uppercase tracking-[0.08em] transition-opacity hover:opacity-85 disabled:opacity-50 ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`
+  const secondary = `flex h-11 flex-1 items-center justify-center gap-1.5 border px-4 text-[11px] uppercase tracking-[0.08em] transition-colors disabled:opacity-50 ${dark ? 'border-white/30 text-paper hover:bg-white/10' : 'border-ink text-ink hover:bg-ink hover:text-paper'}`
   const small = `text-[12px] ${dark ? 'text-paper/50' : 'text-fg-faint'}`
-  const tag = `rounded-full px-1.5 py-px text-[10.5px] font-semibold ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`
+  const tag = `px-1.5 py-px font-mono text-[9.5px] ${dark ? 'bg-paper text-ink' : 'bg-ink text-paper'}`
 
   const codeOpen = free || pro || hasKey // a paid one needs a key (Pro, or an older Gumroad one)
   const checkout = (label: React.ReactNode, cls: string) => (

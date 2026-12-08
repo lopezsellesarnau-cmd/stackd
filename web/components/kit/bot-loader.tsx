@@ -4,13 +4,14 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Bot } from "./bot";
 
 /**
- * Bot loader · StackD Kit 14
- * A loader where the Bot (Kit 01) does the work you're waiting for. Give it the steps of a long task
- * and say what each one is: the Bot reads (its eyes scan line by line), thinks (it looks up and
- * drifts), works (it looks down and chews) or waits. The current step's name shimmers, a segmented
- * bar fills step by step (exactly, if you pass `progress`), a list ticks the steps off, and a clock
- * counts the seconds. Done: happy eyes and a hop. Error: it frowns, the step turns red, and Retry.
- * Two versions: a card, and an inline pill for buttons, toasts and chat rows. White and black.
+ * Bot loader · StackD Kit 14 · editorial
+ * A loader where the Bot (Kit 01) does the work you're waiting for, set like a page. Give it the steps of a long
+ * task and say what each one is: the Bot reads (its eyes scan line by line), thinks (it looks up and drifts),
+ * works (it looks down and chews) or waits. The step's name is set in big thin type, letter by letter, as each
+ * one starts; one hairline fills along the whole task with a small square riding its end (exactly, if you pass
+ * `progress`; a short run of ink inside the step if not); an index lists the steps with the time each one took,
+ * and a clock counts. Done: happy eyes and a DONE stamp with the total time. Error: it frowns, the step is struck
+ * out and Retry. Two versions: the card, and an inline row for buttons, toasts and chat rows. White and black.
  * React + Tailwind, no other dependencies (uses the Bot from Kit 01). Respects reduced motion.
  */
 
@@ -26,7 +27,7 @@ type Props = {
   current: number;
   /** "done" when everything finished, "error" when the current step failed. */
   status?: "loading" | "done" | "error";
-  /** 0–1 within the current step, if you know it. Leave it out for a moving sheen. */
+  /** 0–1 within the current step, if you know it. Leave it out for a moving run of ink. */
   progress?: number;
   /** Shown instead of the step's name when status is "error". */
   error?: string;
@@ -35,14 +36,18 @@ type Props = {
   /** What it says when done. */
   doneLabel?: string;
   variant?: "card" | "inline";
-  /** List the steps under the bar (card only). */
+  /** List the steps under the line (card only). */
   showSteps?: boolean;
   theme?: "light" | "dark";
   /** The Bot's body and eyes (Kit 01). Its colours follow the theme. */
   bot?: Pick<ComponentProps<typeof Bot>, "shape" | "eyes">;
 };
 
+const EASE = "cubic-bezier(.25,1,.5,1)"; // quart out
+const cap = "text-[11px] uppercase tracking-[0.08em]";
+const mono = "font-mono text-[10px] tracking-[0.02em] tabular-nums";
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clockOf = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 // What the Bot's face does, step by step. Small jumps, not a smooth glide: eyes move in saccades.
 function useActivity(activity: LoaderStep["activity"], on: boolean) {
@@ -100,137 +105,102 @@ export function BotLoader({
   const step = steps[at];
   const face = useActivity(step?.activity ?? "wait", loading);
 
-  // The clock: seconds since this run started (a new run = back to step 0 while loading)
+  const ink = dark ? "#F2F0EC" : "#111111";
+  const paper = dark ? "#0B0A09" : "#FFFFFF";
+  const bad = dark ? "#E88A86" : "#A3261B";
+  const line = `color-mix(in srgb, ${ink} 16%, transparent)`;
+
+  // The clock: seconds since this run started (a new run = back to step 0 while loading), and when each step ended
   const [secs, setSecs] = useState(0);
   const started = useRef(Date.now());
+  const ends = useRef<number[]>([]);
+  const [, redraw] = useState(0);
   useEffect(() => {
     if (current === 0 && loading) {
       started.current = Date.now();
+      ends.current = [];
       setSecs(0);
     }
   }, [current, loading]);
+  useEffect(() => {
+    // the steps before this one just finished: note when
+    const t = Math.round((Date.now() - started.current) / 1000);
+    for (let i = 0; i < (done ? n : at); i++) if (ends.current[i] === undefined) ends.current[i] = t;
+    redraw((r) => r + 1);
+  }, [at, done, n]);
   useEffect(() => {
     if (!loading) return;
     const id = window.setInterval(() => setSecs(Math.floor((Date.now() - started.current) / 1000)), 1000);
     return () => window.clearInterval(id);
   }, [loading]);
+  const took = (i: number) => (ends.current[i] === undefined ? null : ends.current[i] - (i ? ends.current[i - 1] ?? 0 : 0));
 
-  // A hop when it finishes
-  const [hop, setHop] = useState(0);
-  useEffect(() => {
-    if (done) setHop((h) => h + 1);
-  }, [done]);
-
-  const fg = dark ? "#FFFFFF" : "#141310";
-  const bg = dark ? "#141310" : "#FFFFFF";
-  const field = dark ? "#26241F" : "#F2F2F0";
-  const ok = dark ? "#A3BF78" : "#6C8544";
-  const bad = dark ? "#E88A86" : "#901919";
   const label = done ? doneLabel : failed ? error : step?.label ?? "";
-  const clock = secs < 60 ? `${secs}s` : `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, "0")}s`;
-
-  // How full each segment is: done ones full, the current one by progress (or a sheen), the rest empty
-  // (a failed step without a known progress shows full, in red, so the bar says where it stopped)
-  const fill = (i: number) =>
-    done || i < at ? 1 : i > at ? 0 : progress === undefined ? (failed ? 1 : 0) : Math.min(1, Math.max(0, progress));
-  const segColor = (i: number) => (done ? ok : failed && i === at ? bad : fg);
+  // The whole task on one line: steps done, plus how far into this one
+  const within = progress === undefined ? 0 : Math.min(1, Math.max(0, progress));
+  const p = done ? 1 : (at + (failed ? 0 : within)) / n;
 
   const css = `
-    @keyframes bl-shine{from{background-position:120% 0}to{background-position:-20% 0}}
-    @keyframes bl-sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
-    @keyframes bl-up{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
-    @keyframes bl-hop{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(2px) scale(1.08,.92)}60%{transform:translateY(-8px) scale(.97,1.03)}}
-    @keyframes bl-spin{to{transform:rotate(360deg)}}
-    @keyframes bl-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+    @keyframes bl-in{from{opacity:0;transform:translateY(.45em)}to{opacity:1;transform:none}}
+    @keyframes bl-run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+    @keyframes bl-stamp{0%{opacity:0;transform:rotate(-9deg) scale(1.7)}55%{opacity:1;transform:rotate(-9deg) scale(.94)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+    @keyframes bl-blink{0%,100%{opacity:1}50%{opacity:.2}}
+    @keyframes bl-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+    @media (prefers-reduced-motion:reduce){.bl-a{animation:none!important;transition:none!important}}
   `;
 
-  // The step's name: shimmers while loading, slides in when it changes
-  const name = (size: string) => (
-    <span
-      key={`${label}-${status}`}
-      className={`block truncate ${size}`}
-      style={{
-        animation: reduced() ? undefined : "bl-up .35s cubic-bezier(.2,.9,.3,1) both",
-        color: done ? ok : failed ? bad : undefined,
-      }}
-    >
-      {loading && !reduced() ? (
-        <span
-          style={{
-            backgroundImage: `linear-gradient(90deg, ${fg} 0%, ${fg} 40%, ${dark ? "rgba(255,255,255,0.35)" : "rgba(20,19,16,0.3)"} 50%, ${fg} 60%, ${fg} 100%)`,
-            backgroundSize: "250% 100%",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-            animation: "bl-shine 1.8s linear infinite",
-          }}
-        >
-          {label}
-        </span>
-      ) : (
-        label
-      )}
-    </span>
-  );
-
-  // The bar: one segment per step
+  // The line: hairline, ink to where the task is, a small square riding its end; no known progress = a run of ink in the step
   const bar = (h: number) => (
-    <div className="flex w-full gap-1" aria-hidden>
-      {steps.map((_, i) => (
-        <span key={i} className="relative flex-1 overflow-hidden rounded-full" style={{ height: h, background: field }}>
-          <span
-            className="absolute inset-y-0 left-0 w-full origin-left rounded-full transition-[transform,background-color] duration-500 ease-out motion-reduce:transition-none"
-            style={{ transform: `scaleX(${fill(i)})`, background: segColor(i), transitionDelay: done ? `${i * 60}ms` : "0ms" }}
-          />
-          {/* No progress known: a sheen moves through the current segment */}
-          {loading && i === at && progress === undefined && !reduced() ? (
-            <span
-              className="absolute inset-y-0 left-0 w-2/5 rounded-full"
-              style={{ background: `linear-gradient(90deg, transparent, ${fg}, transparent)`, opacity: 0.55, animation: "bl-sweep 1.3s cubic-bezier(.45,0,.55,1) infinite" }}
-            />
-          ) : null}
+    <div aria-hidden className="relative w-full" style={{ height: Math.max(7, h) }}>
+      <span className="absolute inset-x-0 top-1/2 h-px" style={{ background: line }} />
+      {/* step ticks */}
+      {steps.map((_, i) => (i ? <span key={i} className="absolute top-1/2 h-[5px] w-px -translate-y-1/2" style={{ left: `${(i / n) * 100}%`, background: line }} /> : null))}
+      <span className="bl-a absolute left-0 top-1/2 h-px w-full origin-left" style={{ background: failed ? bad : ink, transform: `scaleX(${p})`, transition: `transform 640ms ${EASE}` }} />
+      {loading && progress === undefined && !reduced() ? (
+        <span className="absolute top-1/2 h-px overflow-hidden" style={{ left: `${(at / n) * 100}%`, width: `${100 / n}%` }}>
+          <span className="bl-a absolute inset-y-0 left-0 w-1/3" style={{ background: ink, animation: "bl-run 1.3s cubic-bezier(.45,0,.55,1) infinite" }} />
         </span>
-      ))}
+      ) : null}
+      <span
+        className="bl-a absolute top-1/2 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2"
+        style={{ left: `${p * 100}%`, background: failed ? bad : ink, transition: `left 640ms ${EASE}` }}
+      />
     </div>
   );
 
   const theBot = (size: number) => (
-    <div
-      key={hop}
-      className="origin-bottom motion-reduce:![animation:none]"
-      style={{ animation: hop && done ? "bl-hop .45s cubic-bezier(.3,.7,.4,1)" : failed ? "bl-shake .35s ease-in-out 2" : undefined }}
-    >
+    <div className="bl-a" style={{ animation: failed ? "bl-shake .35s ease-in-out 2" : undefined }}>
       <Bot
         size={size}
         shape={bot?.shape ?? "pill"}
         eyes={bot?.eyes ?? "tall"}
-        color={fg}
-        eyeColor={bg}
+        color={ink}
+        eyeColor={paper}
         look={loading ? face.look : done ? { x: 0, y: -0.05 } : { x: 0, y: 0.3 }}
         mouth={loading ? face.mouth : 0}
         mood={failed ? -0.6 : 0}
         happy={done}
+        poke={false}
       />
     </div>
   );
 
   const live = done ? doneLabel : failed ? error : `${step?.label ?? ""} (step ${at + 1} of ${n})`;
+  const count = `${String(Math.min(n, done ? n : at + 1)).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
 
   if (inline) {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="inline-flex h-12 max-w-full items-center gap-3 rounded-full py-1 pl-2 pr-4"
-        style={{ background: bg, color: fg, boxShadow: dark ? "0 10px 30px rgba(20,19,16,0.3)" : "0 0 0 1px rgba(20,19,16,0.06), 0 10px 30px rgba(20,19,16,0.08)" }}
-      >
+      <div role="status" aria-live="polite" className="inline-flex h-11 max-w-full items-center gap-3 pl-2 pr-3" style={{ background: paper, color: ink, boxShadow: `inset 0 0 0 1px ${line}` }}>
         <style>{css}</style>
         <span className="sr-only">{live}</span>
-        <span aria-hidden className="shrink-0">{theBot(34)}</span>
-        <span aria-hidden className="min-w-0 max-w-[220px] text-[14px] font-medium">{name("")}</span>
-        <span aria-hidden className="w-16 shrink-0">{bar(4)}</span>
+        <span aria-hidden className="shrink-0">{theBot(28)}</span>
+        <span aria-hidden key={`${label}-${status}`} className={`bl-a min-w-0 max-w-[220px] truncate ${cap}`} style={{ color: failed ? bad : undefined, animation: `bl-in 360ms ${EASE} both` }}>
+          {label}
+        </span>
+        <span aria-hidden className="w-16 shrink-0">{bar(7)}</span>
+        <span aria-hidden className={`${mono} shrink-0 opacity-60`}>{done || failed ? count : clockOf(secs)}</span>
         {failed && onRetry ? (
-          <button type="button" onClick={onRetry} className="shrink-0 rounded-full px-2.5 py-1 text-[12.5px] font-medium outline-none focus-visible:shadow-[0_0_0_2px_currentColor]" style={{ background: field }}>
+          <button type="button" onClick={onRetry} className={`shrink-0 underline underline-offset-4 outline-none focus-visible:outline focus-visible:outline-1 focus-visible:[outline-color:var(--oc)] ${cap}`}>
             Retry
           </button>
         ) : null}
@@ -239,74 +209,97 @@ export function BotLoader({
   }
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="w-full max-w-[360px] rounded-[28px] p-7"
-      style={{
-        background: bg,
-        color: fg,
-        boxShadow: dark ? "0 20px 50px rgba(20,19,16,0.3)" : "0 0 0 1px rgba(20,19,16,0.05), 0 20px 50px rgba(20,19,16,0.1)",
-      }}
-    >
+    <div role="status" aria-live="polite" className="relative w-full max-w-[400px] p-7" style={{ background: paper, color: ink }}>
       <style>{css}</style>
       <span className="sr-only">{live}</span>
 
-      <div aria-hidden className="flex justify-center">{theBot(80)}</div>
-
-      <div aria-hidden className="mt-5 text-center">
-        {name("text-[17px] font-semibold tracking-[-0.01em]")}
-        <p className="mt-1 text-[13px] tabular-nums opacity-50">
-          {/* The time only once there's some: "0s" says nothing */}
-          {done ? `${n} of ${n}${secs ? ` · ${clock}` : ""}` : failed ? `Stopped at step ${at + 1} of ${n}` : `Step ${at + 1} of ${n}${secs ? ` · ${clock}` : ""}`}
-        </p>
+      {/* The figure, where it is and the clock */}
+      <div aria-hidden className="flex items-end gap-5">
+        <div className="shrink-0">{theBot(52)}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2 pb-1">
+          <span className={`flex items-baseline justify-between ${cap}`}>
+            <span>
+              Step <span className={`${mono} normal-case opacity-60`}>{count}</span>
+            </span>
+            {!done ? <span className={`${mono} opacity-60`}>{clockOf(secs)}</span> : null}
+          </span>
+          <h2 className="line-clamp-2 pb-0.5 text-[24px] font-light leading-[1.1] tracking-[-0.02em]" style={{ color: failed ? bad : undefined }}>
+            <Letters key={`${label}-${status}`} text={label} />
+          </h2>
+        </div>
       </div>
 
-      <div className="mt-5">{bar(5)}</div>
+      {/* Done: a stamp with the total time */}
+      {done ? (
+        <span
+          aria-hidden
+          className={`bl-a absolute right-7 top-7 flex flex-col items-center border-[1.5px] px-3 py-2 ${cap} tracking-[0.22em]`}
+          style={{ borderColor: ink, animation: "bl-stamp 520ms cubic-bezier(.2,.9,.3,1.2) 200ms both" }}
+        >
+          Done
+          <span className="mt-0.5 font-mono text-[9px] normal-case tracking-[0.04em] opacity-70">{clockOf(ends.current[n - 1] ?? secs)}</span>
+        </span>
+      ) : null}
+
+      <div className="mt-6">{bar(7)}</div>
 
       {showSteps ? (
-        <ul aria-hidden className="mt-5 flex flex-col gap-2.5">
+        <ol aria-hidden className="mt-5">
           {steps.map((s, i) => {
             const state = done || i < at ? "done" : i === at ? (failed ? "failed" : "now") : "later";
+            const t = took(i);
             return (
-              <li key={i} className="flex items-center gap-3 text-[14px]" style={{ opacity: state === "later" ? 0.4 : 1 }}>
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center">
-                  {state === "done" ? (
-                    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke={ok} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4.5 10.5 8 14l7.5-8" />
-                    </svg>
-                  ) : state === "now" ? (
-                    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" style={{ animation: reduced() ? undefined : "bl-spin .9s linear infinite" }}>
-                      <circle cx="10" cy="10" r="7" stroke={fg} strokeOpacity=".2" strokeWidth="2.2" />
-                      <path d="M17 10a7 7 0 0 0-7-7" stroke={fg} strokeWidth="2.2" strokeLinecap="round" />
-                    </svg>
-                  ) : state === "failed" ? (
-                    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke={bad} strokeWidth="2" strokeLinecap="round">
-                      <path d="M4 4l8 8M12 4l-8 8" />
-                    </svg>
-                  ) : (
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: fg }} />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1 truncate" style={{ color: state === "failed" ? bad : undefined, fontWeight: state === "now" ? 500 : 400 }}>
+              <li
+                key={i}
+                className="flex items-baseline gap-4 py-2.5 text-[13px]"
+                style={{ borderTop: `1px solid ${line}`, opacity: state === "later" ? 0.35 : 1, transition: `opacity 320ms ${EASE}` }}
+              >
+                <span className={`${mono} w-5 shrink-0 opacity-60`}>{String(i + 1).padStart(2, "0")}</span>
+                <span
+                  className="min-w-0 flex-1 truncate"
+                  style={{ color: state === "failed" ? bad : undefined, textDecoration: state === "failed" ? "line-through" : undefined }}
+                >
                   {s.label}
+                </span>
+                <span className={`${mono} shrink-0`} style={{ color: state === "failed" ? bad : undefined, opacity: state === "failed" ? 1 : 0.6 }}>
+                  {state === "done" ? (t === null ? "✓" : clockOf(Math.max(0, t))) : state === "now" ? (
+                    <span className="bl-a" style={{ animation: "bl-blink 1.2s ease-in-out infinite" }}>Now</span>
+                  ) : state === "failed" ? "Failed" : "—"}
                 </span>
               </li>
             );
           })}
-        </ul>
+        </ol>
       ) : null}
 
       {failed && onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="mt-6 flex h-11 w-full items-center justify-center rounded-full text-[14.5px] font-medium outline-none transition-transform focus-visible:shadow-[0_0_0_2px_currentColor] active:scale-[0.98]"
-          style={{ background: fg, color: bg }}
+          className={`mt-5 flex h-12 w-full items-center justify-center outline-none transition-opacity hover:opacity-85 focus-visible:outline focus-visible:outline-1 focus-visible:[outline-color:var(--oc)] focus-visible:outline-offset-2 ${cap}`}
+          style={{ background: ink, color: paper, ["--oc" as string]: ink }}
         >
           Retry
         </button>
       ) : null}
     </div>
+  );
+}
+
+/** The step's name, set letter by letter; it wraps between words, never inside one. */
+function Letters({ text }: { text: string }) {
+  let n = 0;
+  return (
+    <span aria-label={text}>
+      {text.split(" ").map((word, w) => (
+        <span key={w} className="inline-block whitespace-nowrap">
+          {word.split("").map((ch) => {
+            const i = n++;
+            return <span key={i} aria-hidden className="bl-a inline-block" style={{ animation: `bl-in 460ms ${EASE} ${i * 22}ms both` }}>{ch}</span>;
+          })}
+          {w < text.split(" ").length - 1 ? <span aria-hidden>&nbsp;</span> : null}
+        </span>
+      ))}
+    </span>
   );
 }

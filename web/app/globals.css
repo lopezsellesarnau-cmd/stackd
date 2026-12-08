@@ -42,7 +42,3 @@
   html { scroll-behavior: auto; }
 }
 
-/* /skill: the ring of components behind the hero turns once every 2.5 minutes */
-@keyframes skill-spin { to { transform: rotate(360deg); } }
-.skill-ring { animation: skill-spin 150s linear infinite; will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .skill-ring { animation: none; } }

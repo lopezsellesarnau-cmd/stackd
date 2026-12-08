@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
- * Wheel picker: the options sit on a vertical cylinder you spin.
- * At rest only the chosen one shows; the top and bottom fade away. Start spinning and the
- * neighbours come out of the dark, curving back on the wheel. Let go and it carries on with
- * your flick, then lands on an option with a soft overshoot.
+ * Wheel picker · editorial: the options sit on a vertical cylinder you spin, set in thin type between two hairlines.
+ * At rest only the chosen one shows; the top and bottom fade away. Start spinning and the neighbours come out,
+ * curving back on the wheel, and a tick ruler down the side turns with it like the edge of a dial. Let go and it
+ * carries on with your flick, then lands on an option with a soft overshoot. Its number sits in the band, in mono.
  */
 
 export type WheelItem = { id: string; label: string; icon?: ReactNode }
@@ -36,7 +36,7 @@ type Props = {
 }
 
 const STEP = 22 // degrees between two options on the wheel
-const FONT = '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif'
+const TICKS = 15 // tick marks in the ruler's pool, re-used as the wheel turns
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const mod = (v: number, n: number) => ((v % n) + n) % n
 
@@ -46,13 +46,19 @@ export function WheelPicker({ items, value, defaultValue, onChange, onTick, item
   const h = itemHeight ?? (icons ? 132 : 56)
   const H = Math.round(h * rows)
   const R = h / ((STEP * Math.PI) / 180) // radius so neighbours sit one row apart
-  const ink = theme === 'dark' ? '#F2F0EC' : '#141310'
+  const ink = theme === 'dark' ? '#F2F0EC' : '#111111'
+  const line = `color-mix(in srgb, ${ink} 16%, transparent)`
+  // the ruler and the count need room: only on wheels wider than 140 px
+  const wide = typeof width !== 'number' || width >= 140
 
   const indexOf = (id?: string) => Math.max(0, items.findIndex((it) => it.id === id))
   const [index, setIndex] = useState(() => indexOf(value ?? defaultValue))
+  const indexNow = useRef(index)
 
   const box = useRef<HTMLDivElement>(null)
   const rowsEl = useRef<(HTMLDivElement | null)[]>([])
+  const ticksEl = useRef<(HTMLSpanElement | null)[]>([])
+  const countEl = useRef<HTMLSpanElement>(null)
   const s = useRef({ p: index, v: 0, target: index, drag: false, reveal: 0, last: index, raf: 0, startY: 0, startP: 0, moved: 0, samples: [] as { t: number; p: number }[], acc: 0, wheelT: 0 })
   const held = useRef(reveal)
   held.current = clamp(reveal, 0, 1)
@@ -80,15 +86,35 @@ export function WheelPicker({ items, value, defaultValue, onChange, onTick, item
       el.style.opacity = String(o)
       el.style.transform = `translate(-50%, -50%) translateZ(${-R}px) rotateX(${-a}deg) translateZ(${R}px) scale(${1 / Math.sqrt(stretch)}, ${stretch})`
     })
-  }, [R, dist])
+    // The ruler: a long tick at each option, a short one half way, placed where the cylinder puts them
+    const first = Math.floor(st.p * 2) - (TICKS >> 1)
+    ticksEl.current.forEach((el, k) => {
+      if (!el) return
+      const j = first + k // in half rows
+      const a = (j / 2 - st.p) * STEP
+      if (Math.abs(a) >= 85) { el.style.visibility = 'hidden'; return }
+      const y = Math.sin((a * Math.PI) / 180) * R
+      el.style.visibility = 'visible'
+      el.style.width = j % 2 ? '5px' : '10px'
+      el.style.transform = `translateY(${(H / 2 + y).toFixed(2)}px)`
+      el.style.opacity = String(Math.cos((a * Math.PI) / 180) ** 2)
+    })
+    if (countEl.current) {
+      const { n, loop } = props.current
+      const k = loop ? mod(Math.round(st.p), n) : clamp(Math.round(st.p), 0, n - 1)
+      countEl.current.textContent = `${String(k + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}`
+    }
+  }, [R, dist, H])
 
   const settle = useCallback((i: number) => {
     const { items, onChange, n } = props.current
     const k = mod(i, n)
-    setIndex((prev) => {
-      if (prev !== k) onChange?.(items[k], k)
-      return k
-    })
+    // tell the parent outside of a state update (calling its setState inside ours is a React error)
+    if (indexNow.current !== k) {
+      indexNow.current = k
+      setIndex(k)
+      onChange?.(items[k], k)
+    }
   }, [])
 
   // one loop runs while anything moves, then stops
@@ -150,6 +176,7 @@ export function WheelPicker({ items, value, defaultValue, onChange, onTick, item
     const st = s.current
     if (mod(st.target, n) !== i) {
       st.target = st.target + dist(i, mod(st.target, n))
+      indexNow.current = i
       setIndex(i)
       run()
     }
@@ -248,17 +275,24 @@ export function WheelPicker({ items, value, defaultValue, onChange, onTick, item
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
-      className={`relative cursor-grab touch-none select-none overflow-hidden rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#BE9344] active:cursor-grabbing ${className}`}
+      className={`relative cursor-grab touch-none select-none overflow-hidden outline-none focus-visible:outline focus-visible:outline-1 focus-visible:[outline-color:var(--oc)] focus-visible:-outline-offset-1 active:cursor-grabbing ${className}`}
       style={{
         width,
         height: H,
         perspective: R * 3.2,
-        fontFamily: FONT,
         color: ink,
+        ["--oc" as string]: ink,
         WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent)',
         maskImage: 'linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent)',
       }}
     >
+      {/* The band the chosen one sits in: two hairlines, and its number in mono */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0" style={{ top: H / 2 - h / 2, height: h, borderTop: `1px solid ${line}`, borderBottom: `1px solid ${line}` }} />
+      {wide ? <span ref={countEl} aria-hidden className="pointer-events-none absolute right-1 font-mono text-[9px] tabular-nums tracking-[0.02em] opacity-50" style={{ top: H / 2 - h / 2 + 5 }} /> : null}
+      {/* The ruler down the left side, turning with the wheel */}
+      {wide && Array.from({ length: TICKS }, (_, k) => (
+        <span key={k} ref={(el) => { ticksEl.current[k] = el }} aria-hidden className="pointer-events-none absolute left-0 top-0 h-px" style={{ background: ink, visibility: 'hidden' }} />
+      ))}
       {items.map((it, i) => (
         <div
           key={it.id}
@@ -270,10 +304,10 @@ export function WheelPicker({ items, value, defaultValue, onChange, onTick, item
           {it.icon ? (
             <>
               <div className="flex items-center justify-center" style={{ height: h * 0.62 }}>{it.icon}</div>
-              <span className="mt-1 text-[13px] font-medium opacity-55">{it.label}</span>
+              <span className="mt-1 text-[11px] uppercase tracking-[0.08em] opacity-60">{it.label}</span>
             </>
           ) : (
-            <span className="text-[24px] font-medium tabular-nums tracking-[-0.01em]">{it.label}</span>
+            <span className="text-[30px] font-light tabular-nums tracking-[-0.02em]">{it.label}</span>
           )}
         </div>
       ))}
