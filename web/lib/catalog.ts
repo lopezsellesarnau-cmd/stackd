@@ -15,6 +15,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'order-tracker': { id: 'order', cat: 'commerce', wide: true },
   'size-guide': { id: 'size', cat: 'commerce', wide: true },
   'fit-preview': { id: 'fit', cat: 'commerce', wide: true },
+  'fold': { id: 'fold', cat: 'commerce', wide: true },
   'editorial-hero': { id: 'edhero', cat: 'commerce', wide: true },
   'bot': { id: 'bot', cat: 'characters' },
   'live-dashboard': { id: 'dash', cat: 'templates', wide: true },
