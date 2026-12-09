@@ -149,6 +149,9 @@ export function SwatchFan({ swatches = DEFAULT_SWATCHES, onPick, autoplay = fals
     let raf = 0
     let last = performance.now()
     const c = (n - 1) / 2
+    // what was last written to each chip: the same value isn't written again, so a deck at rest costs nothing
+    const wrote: string[] = []
+    const wroteFace: string[] = []
     const tick = (now: number) => {
       const u = ui.current
       const dt = Math.min(0.05, (now - last) / 1000)
@@ -188,18 +191,33 @@ export function SwatchFan({ swatches = DEFAULT_SWATCHES, onPick, autoplay = fals
         const bend = still ? 0 : Math.max(-4, Math.min(4, s.va * 0.011))
         const el = els.current[i]
         if (el) {
-          el.style.transform = `rotate(${s.a}deg) translateY(${-s.l}px) skewX(${bend}deg)`
-          el.style.zIndex = String(i === u.picked ? 50 : i + 1)
           const lift = Math.max(0, s.l)
-          el.style.filter = lift > 0.5 ? `drop-shadow(0 ${2 + lift * 0.12}px ${3 + lift * 0.14}px rgba(0,0,0,${0.12 + Math.min(lift, 40) * 0.003}))` : 'drop-shadow(-1px 0 1.5px rgba(0,0,0,.10))'
+          const t = `rotate(${s.a.toFixed(2)}deg) translateY(${(-s.l).toFixed(2)}px) skewX(${bend.toFixed(2)}deg)`
+          // a box shadow, not a filter: a filter on twelve moving chips is redrawn every frame
+          const sh = lift > 0.5 ? `0 ${(2 + lift * 0.12).toFixed(1)}px ${(4 + lift * 0.2).toFixed(1)}px rgba(0,0,0,${(0.12 + Math.min(lift, 40) * 0.003).toFixed(3)})` : '-1px 0 2px rgba(0,0,0,.10)'
+          const key = `${t}|${sh}|${i === u.picked}`
+          if (wrote[i] !== key) {
+            wrote[i] = key
+            el.style.transform = t
+            el.style.boxShadow = sh
+            el.style.zIndex = String(i === u.picked ? 50 : i + 1)
+          }
         }
         const face = faces.current[i]
-        if (face) face.style.transform = `perspective(700px) rotateY(${s.f}deg) scale(${1 + Math.sin((s.f * Math.PI) / 180) * 0.04})`
+        const ft = `perspective(700px) rotateY(${s.f.toFixed(2)}deg) scale(${(1 + Math.sin((s.f * Math.PI) / 180) * 0.04).toFixed(4)})`
+        if (face && wroteFace[i] !== ft) { wroteFace[i] = ft; face.style.transform = ft }
       }
-      raf = requestAnimationFrame(tick)
+      raf = visible ? requestAnimationFrame(tick) : 0
     }
+    // only while it's on screen
+    let visible = true
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick) }
+    })
+    if (root.current) io.observe(root.current)
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => { cancelAnimationFrame(raf); io.disconnect() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n])
 
@@ -359,7 +377,7 @@ export function SwatchFan({ swatches = DEFAULT_SWATCHES, onPick, autoplay = fals
                 aria-selected={i === picked}
                 aria-label={`${s.name} ${s.hex}`}
                 ref={(el) => { els.current[i] = el }}
-                className="absolute"
+                className="absolute rounded-[3px]"
                 style={{ left: PX - CW / 2, top: PY - CH + HOLE, width: CW, height: CH, transformOrigin: `${CW / 2}px ${CH - HOLE}px`, willChange: 'transform' }}
               >
                 <div ref={(el) => { faces.current[i] = el }} className="absolute inset-0" style={{ transformStyle: 'preserve-3d' }}>

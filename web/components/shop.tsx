@@ -729,21 +729,29 @@ const tile = 'relative h-full min-h-[inherit] overflow-hidden'
 /**
  * A tile only exists while it's on screen or about to be. Further away it's an empty square of the same size, so its
  * animations, timers and canvases stop: with dozens of live components, keeping them all running made laptops hot.
- * It mounts a screen ahead (so it's ready when you get there) and lets go two screens behind.
+ * It mounts just over half a screen ahead (so it's ready when you get there) and lets go a screen behind; while it's
+ * mounted but not on screen, the browser skips drawing it (content-visibility), so only what you see costs anything.
  * A tile with its pop-up open stays, whatever the scroll.
  */
 function Near({ children }: { children: React.ReactNode }) {
   const el = useRef<HTMLDivElement>(null)
   const [on, setOn] = useState(false)
+  const [seen, setSeen] = useState(false)
   useEffect(() => {
     const d = el.current
     if (!d) return
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) setOn(true) }, { rootMargin: '100% 0px' })
-    const far = new IntersectionObserver(([e]) => { if (!e.isIntersecting && !d.querySelector('dialog[open]')) setOn(false) }, { rootMargin: '200% 0px' })
-    near.observe(d); far.observe(d)
-    return () => { near.disconnect(); far.disconnect() }
+    const open = () => !!d.querySelector('dialog[open]')
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) setOn(true) }, { rootMargin: '60% 0px' })
+    const far = new IntersectionObserver(([e]) => { if (!e.isIntersecting && !open()) setOn(false) }, { rootMargin: '120% 0px' })
+    const here = new IntersectionObserver(([e]) => setSeen(e.isIntersecting || open()), { rootMargin: '40px 0px' })
+    near.observe(d); far.observe(d); here.observe(d)
+    return () => { near.disconnect(); far.disconnect(); here.disconnect() }
   }, [])
-  return <div ref={el} className="h-full">{on ? children : <div className={`${tile} bg-paper`} aria-hidden />}</div>
+  return (
+    <div ref={el} className="h-full" style={{ contentVisibility: on && !seen ? 'hidden' : undefined }}>
+      {on ? children : <div className={`${tile} bg-paper`} aria-hidden />}
+    </div>
+  )
 }
 
 // Each component's name in the shadcn registry (www.stackd.codes/r/{name}.json)

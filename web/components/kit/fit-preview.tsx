@@ -131,10 +131,17 @@ export function FitPreview({ sizes = DEFAULT_SIZES, size, defaultSize = 'M', onS
       draw(ctx, el, s, m, cloth, ink, current, dark, W, H)
       const isBack = Math.cos(s.angle) < 0
       setBack((b) => (b === isBack ? b : isBack))
-      raf = requestAnimationFrame(frame)
+      raf = visible ? requestAnimationFrame(frame) : 0
     }
+    // only while it's on screen: the cloth is redrawn every frame, which is wasted work out of sight
+    let visible = true
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting
+      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+    })
+    io.observe(el)
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    return () => { cancelAnimationFrame(raf); io.disconnect() }
   }, [W, H])
 
   // turning on the hanger: drag sets its angle; let go and it springs to the nearer side
