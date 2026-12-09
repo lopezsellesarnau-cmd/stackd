@@ -2,7 +2,7 @@
 // The download buttons of a component: Code and Figma.
 // Code: free ones need an email; paid ones need StackD Pro (or an older Gumroad key for that component).
 // Figma: the StackD Kit plugin, with every component, for StackD Pro only. Once a Pro key is in, it shows as a download.
-// Every download asks for the email first (filled in with the last one used here). The key is remembered in this browser.
+// Every download asks for the email first, typed each time (never filled in from an earlier one). The key is remembered in this browser.
 // The install commands (EmailGate) show once an email has been given.
 import Script from 'next/script'
 import { useEffect, useState } from 'react'
@@ -22,9 +22,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const e = localStorage.getItem(EMAIL_KEY) ?? ''
     const k = localStorage.getItem(PRO_KEY) ?? ''
-    setEmail(e)
     setKey(k); setHasKey(!!k)
     if (k) checkPro(k)
   }, [])
