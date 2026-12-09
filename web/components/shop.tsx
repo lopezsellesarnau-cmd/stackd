@@ -576,28 +576,30 @@ type Id = SndId | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
-  { id: 'snow', cat: 'seasonal' },
+  // the most visual first (9 dec 2026): the newest editorial pieces and Radial menu, the most downloaded
+  { id: 'lookbook', cat: 'commerce' },
+  { id: 'fold', cat: 'commerce' },
+  { id: 'swatch', cat: 'inputs' },
+  { id: 'atelier', cat: 'templates' },
+  { id: 'radial', cat: 'navigation' },
   { id: 'lava', cat: 'text' },
   { id: 'edhero', cat: 'commerce' },
   { id: 'bagdrop', cat: 'commerce' },
   { id: 'density', cat: 'commerce' },
   { id: 'product', cat: 'commerce' },
-  { id: 'order', cat: 'commerce' },
-  { id: 'size', cat: 'commerce' },
+  { id: 'chrome', cat: 'text' },
+  { id: 'globe', cat: 'widgets' },
+  { id: 'records', cat: 'media' },
   { id: 'fit', cat: 'commerce' },
-  { id: 'fold', cat: 'commerce' },
-  { id: 'lookbook', cat: 'commerce' },
-  { id: 'swatch', cat: 'inputs' },
+  { id: 'size', cat: 'commerce' },
+  { id: 'order', cat: 'commerce' },
   { id: 'bot', cat: 'characters' },
-  { id: 'hexdash', cat: 'templates' },
   { id: 'paywall', cat: 'templates' },
   { id: 'promo', cat: 'text' },
-  { id: 'chrome', cat: 'text' },
   { id: 'cookies', cat: 'notifications' },
   { id: 'avatar', cat: 'inputs' },
-  { id: 'globe', cat: 'widgets' },
+  { id: 'hexdash', cat: 'templates' },
   { id: 'folder', cat: 'widgets' },
-  { id: 'records', cat: 'media' },
   { id: 'gen', cat: 'ai' },
   { id: 'chat', cat: 'ai' },
   { id: 'hex', cat: 'cards' },
@@ -605,9 +607,6 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'flow', cat: 'widgets' },
   { id: 'side', cat: 'navigation' },
   { id: 'wheel', cat: 'inputs' },
-  { id: 'radial', cat: 'navigation' },
-  // Off the store (4 dec 2026), too close to Bencho's blocks; to be redesigned in our own style: Card swap, Image
-  // accordion, Dot morph, Heat word, ASCII Bot, Voice memo, Before/after, Spending ring, Stacked bars.
   { id: 'pull', cat: 'loaders' },
   { id: 'palette', cat: 'navigation' },
   { id: 'prompt', cat: 'ai' },
@@ -619,7 +618,6 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'flap', cat: 'text' },
   { id: 'dial', cat: 'inputs' },
   { id: 'glass', cat: 'media' },
-  { id: 'atelier', cat: 'templates' },
   { id: 'drop', cat: 'inputs' },
   { id: 'tabs', cat: 'navigation' },
   { id: 'pay', cat: 'buttons' },
@@ -631,6 +629,9 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'loader', cat: 'loaders' },
   { id: 'otp', cat: 'inputs' },
   { id: 'feedback', cat: 'inputs' },
+  { id: 'snow', cat: 'seasonal' },
+  // Off the store (4 dec 2026), too close to Bencho's blocks; to be redesigned in our own style: Card swap, Image
+  // accordion, Dot morph, Heat word, ASCII Bot, Voice memo, Before/after, Spending ring, Stacked bars.
   // the sounds, last: in their own category
   // Rainbow first: the newest, and the one for the best moment (paid, all done)
   ...[...SOUND_NAMES].sort((a, b) => +(b === 'rainbow') - +(a === 'rainbow')).map((n) => ({ id: `snd-${n}` as SndId, cat: 'sounds' as Cat })),
@@ -1031,7 +1032,12 @@ export function Shop() {
             // The wide ones (with their text) are spread evenly down the grid, as before
             const pairItems = shown.filter((it) => PAIR_TEXT[it.id])
             const singles = shown.filter((it) => !PAIR_TEXT[it.id])
-            const at = pairItems.map((_, j) => Math.round(Math.min(2, singles.length) + (j * Math.max(0, singles.length - 2)) / pairItems.length))
+            // the first few come at the top, a couple of singles between them (the most visual go first in ITEMS);
+            // the rest are spread evenly down the grid, as before
+            const TOP = cat === 'all' && !found ? Math.min(4, pairItems.length) : 0
+            const start = Math.min(TOP * 2, singles.length)
+            const rest = pairItems.length - TOP
+            const at = pairItems.map((_, j) => (j < TOP ? j * 2 : Math.round(Math.min(Math.max(2, start), singles.length) + ((j - TOP) * Math.max(0, singles.length - start)) / Math.max(1, rest))))
             const arranged: typeof shown = []
             singles.forEach((it, i) => {
               pairItems.forEach((p, j) => { if (at[j] === i) arranged.push(p) })
