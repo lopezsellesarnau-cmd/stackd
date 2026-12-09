@@ -56,7 +56,9 @@ import { WheelPicker, type WheelItem } from './kit/wheel-picker'
 import { DottedGlobe, GLOBE_ARCS } from './kit/dotted-globe'
 import { BotChat } from './kit/bot-chat'
 import { JellyFolder } from './kit/jelly-folder'
-import { LiveDashboard } from './kit/live-dashboard'
+import { AtelierDashboard } from './kit/atelier'
+import { Lookbook } from './kit/lookbook'
+import { SwatchFan } from './kit/swatch-fan'
 import { HexDashboard } from './kit/hex-dashboard'
 import { ChromeWord, type ChromeShape, type ChromeMaterial } from './kit/chrome-word'
 import { BotCookies } from './kit/bot-cookies'
@@ -168,6 +170,12 @@ const COPY = {
     fitIncludes: ['React + Tailwind code, one canvas, no other libraries', 'One piece of fabric that turns on the hanger', 'Measure lines from your size chart', 'Your colour, light and dark, reduced motion'],
     foldAbout: 'A T-shirt that folds itself like a shop assistant does it: the left side with its sleeve goes behind, then the right, then the bottom half up behind, and the folded shirt is laid on a pile. The next one comes in, in the next colour. Tap the pile and the top shirt is lifted back and unfolds. Autoplay folds and unfolds on a loop, for a shop window or a video.',
     foldIncludes: ['React + Tailwind code, CSS 3D, no other libraries', 'Six pieces that fold about their hinges', 'A pile in your colours, tap it to unfold', 'Autoplay, light and dark, reduced motion'],
+    swatchAbout: 'A deck of colour chips on a metal pin. Tap it and it fans open, the outer chips whipping out last; move along it and the chips lift under your finger while their neighbours lean away. Pick one and it is pulled up out of the fan and turns over to show the colour full bleed, with its name, hex and RGB. Every chip is a spring: it overshoots, settles and bends a little when it swings.',
+    swatchIncludes: ['React + Tailwind code, no other libraries', 'Every chip a spring, with flex and overshoot', 'Pick, flip, copy hex; keyboard too', 'Autoplay, light and dark, reduced motion'],
+    lookbookAbout: 'A small printed lookbook you turn with your finger. The page curls from the corner you grab, its back comes over with its own shading, a crease catches the light and the page below darkens under it. It stays bound at the spine, so it never stretches; let go past the middle and it turns, before that it falls back. Each look is a magazine spread: the name in a huge serif, a close-up, the reference and price, and the picture full bleed.',
+    lookbookIncludes: ['React + Tailwind code, no 3D library', 'A real page curl from any corner', 'Magazine spreads from your pictures', 'Autoplay, light and dark, reduced motion'],
+    atelierAbout: 'A clothing store’s dashboard laid out like a fashion magazine, and alive. Today’s takings roll up digit by digit; each new order slides in with its garment, size and city; the bestsellers and the cities slide past each other when the ranking changes; the stock grid by size fades as it sells, the last units in red; and the day’s sales draw themselves against yesterday’s.',
+    atelierIncludes: ['React + Tailwind code, one file, no other libraries', 'Live orders, bestsellers, cities, stock by size', 'Sales by hour against yesterday', 'Phone to desktop, light and dark'],
     bagdropAbout: 'A small shop in one piece, editorial: tall product columns, small mono type, the bag in the header. Drag a picture and the bag grows to show where it goes; let go and it slips in, the bag dips and BAG (2) rolls to 3. Tap the bag for the order, then Pay prints a paper ticket with what was paid.',
     bagdropIncludes: ['React + Tailwind code and the StackD sounds', 'Drag to the bag or Add, sizes, save', 'Bag panel with − / +, Pay with a running line', 'Paper ticket with a barcode, light and dark'],
     densityAbout: 'A product listing with one control: how many columns. 1 is a lookbook with the details beside each picture, 2 and 4 are the shop, 8 is a contact sheet of index numbers. Every picture travels to its new place, row after row like a wave, and the one you were looking at stays still. Change it with the dial, + and −, or a pinch.',
@@ -399,6 +407,12 @@ const COPY = {
     fitIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Una sola tela que gira en la percha', 'Líneas de medida desde tu tabla de tallas', 'Tu color, claro y oscuro, movimiento reducido'],
     foldAbout: 'Una camiseta que se dobla sola como lo hace un dependiente: el lado izquierdo con su manga va detrás, luego el derecho, luego la mitad de abajo sube por detrás, y la camiseta doblada se deja en una pila. Entra la siguiente, en el siguiente color. Toca la pila y la de arriba vuelve y se desdobla. Con autoplay dobla y desdobla en bucle, para un escaparate o un vídeo.',
     foldIncludes: ['Código en React + Tailwind, CSS 3D, sin otras librerías', 'Seis piezas que se doblan por sus bisagras', 'Una pila en tus colores, tócala para desdoblar', 'Autoplay, claro y oscuro, movimiento reducido'],
+    swatchAbout: 'Un muestrario de colores en un pasador de metal. Tócalo y se abre en abanico, las muestras de fuera salen las últimas; recórrelo y las muestras se levantan bajo tu dedo mientras las vecinas se apartan. Elige una y sale del abanico y se da la vuelta para enseñar el color entero, con su nombre, hex y RGB. Cada muestra es un muelle: se pasa, se asienta y se dobla un poco al moverse.',
+    swatchIncludes: ['Código en React + Tailwind, sin otras librerías', 'Cada muestra un muelle, con flexión y rebote', 'Elegir, girar, copiar el hex; también con teclado', 'Autoplay, claro y oscuro, movimiento reducido'],
+    lookbookAbout: 'Un pequeño lookbook impreso que pasas con el dedo. La página se curva desde la esquina que coges, su dorso llega con su propia sombra, el pliegue coge la luz y la página de abajo se oscurece. Sigue cosida al lomo, así que nunca se estira; suéltala pasada la mitad y se pasa, antes vuelve. Cada look es una doble página de revista: el nombre en una serif enorme, un detalle, la referencia y el precio, y la foto a sangre.',
+    lookbookIncludes: ['Código en React + Tailwind, sin librería 3D', 'Una página que se curva de verdad desde cualquier esquina', 'Dobles páginas de revista con tus fotos', 'Autoplay, claro y oscuro, movimiento reducido'],
+    atelierAbout: 'El dashboard de una tienda de ropa maquetado como una revista de moda, y vivo. La caja del día rueda dígito a dígito; cada pedido entra con su prenda, talla y ciudad; los más vendidos y las ciudades se adelantan cuando cambia el ranking; el stock por talla se apaga al venderse, las últimas unidades en rojo; y las ventas del día se dibujan frente a las de ayer.',
+    atelierIncludes: ['Código en React + Tailwind, un archivo, sin otras librerías', 'Pedidos en vivo, más vendidos, ciudades, stock por talla', 'Ventas por hora frente a ayer', 'Del móvil al escritorio, claro y oscuro'],
     snowIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Funciona con cualquier componente: añade data-snow', 'Limpiar, parar, y en toda la página o en una caja', 'StackD Snow para Mac: nieve en tus ventanas'],
     bagdropAbout: 'Una pequeña tienda en una pieza, editorial: productos en columnas altas, tipo mono pequeño y la bolsa en la cabecera. Arrastra una foto y la bolsa crece para enseñar dónde va; suéltala y entra, la bolsa baja un poco y BAG (2) rueda a 3. Toca la bolsa para ver el pedido y Pagar imprime un ticket de papel con lo pagado.',
     bagdropIncludes: ['Código en React + Tailwind y los sonidos de StackD', 'Arrastrar a la bolsa o Añadir, tallas, guardar', 'Panel de la bolsa con − / +, Pagar con línea', 'Ticket de papel con código de barras, claro y oscuro'],
@@ -558,7 +572,7 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'dash' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
@@ -572,6 +586,8 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'size', cat: 'commerce' },
   { id: 'fit', cat: 'commerce' },
   { id: 'fold', cat: 'commerce' },
+  { id: 'lookbook', cat: 'commerce' },
+  { id: 'swatch', cat: 'inputs' },
   { id: 'bot', cat: 'characters' },
   { id: 'hexdash', cat: 'templates' },
   { id: 'paywall', cat: 'templates' },
@@ -603,7 +619,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'flap', cat: 'text' },
   { id: 'dial', cat: 'inputs' },
   { id: 'glass', cat: 'media' },
-  { id: 'dash', cat: 'templates' },
+  { id: 'atelier', cat: 'templates' },
   { id: 'drop', cat: 'inputs' },
   { id: 'tabs', cat: 'navigation' },
   { id: 'pay', cat: 'buttons' },
@@ -685,6 +701,8 @@ const GUMROAD: Record<Id, string> = {
   size: '/components/size-guide', // free, downloaded from the site
   fit: '/components/fit-preview', // free, downloaded from the site
   fold: '/components/fold', // free, downloaded from the site
+  lookbook: '/components/lookbook', // free, downloaded from the site
+  swatch: '/components/swatch-fan', // free, downloaded from the site
   edhero: '/components/editorial-hero', // free, downloaded from the site
   // Not on Gumroad yet: the button says Coming soon
   label: 'https://arnolop.gumroad.com/l/label_maker?wanted=true',
@@ -696,7 +714,7 @@ const GUMROAD: Record<Id, string> = {
   wheel: 'https://arnolop.gumroad.com/l/wheel_picker?wanted=true',
   globe: 'https://arnolop.gumroad.com/l/dotted_globe?wanted=true',
   chat: 'https://arnolop.gumroad.com/l/bot_chat?wanted=true',
-  dash: 'https://arnolop.gumroad.com/l/live_dashboard?wanted=true',
+  atelier: '/components/atelier', // free, downloaded from the site
   hexdash: 'https://arnolop.gumroad.com/l/hex_dashboard?wanted=true',
   promo: 'https://arnolop.gumroad.com/l/pixel_promo?wanted=true',
   paywall: 'https://arnolop.gumroad.com/l/bot_paywall?wanted=true',
@@ -744,6 +762,8 @@ const REGISTRY_NAME: Record<Id, string> = {
   size: 'size-guide',
   fit: 'fit-preview',
   fold: 'fold',
+  lookbook: 'lookbook',
+  swatch: 'swatch-fan',
   edhero: 'editorial-hero',
   ...(Object.fromEntries(SOUND_NAMES.map((n) => [`snd-${n}`, `sound-${n}`])) as Record<SndId, string>),
   squeeze: 'squeeze-button',
@@ -760,7 +780,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   wheel: 'wheel-picker',
   globe: 'dotted-globe',
   chat: 'bot-chat',
-  dash: 'live-dashboard',
+  atelier: 'atelier',
   hexdash: 'hex-dashboard',
   folder: 'jelly-folder',
   records: 'record-flow',
@@ -791,7 +811,9 @@ const FIND: Record<Id, [string, string]> = {
   chrome: ['Chrome word', 'chrome metal liquid melt text word bot hexagon cursor hover hero headline heat map neon cromo metal liquido derretir texto palabra titular'],
   heat: ['Heat word', 'heat text word glow hover cursor hero headline title thermal texto palabra calor titular'],
   records: ['Record flow', 'record flow cover carousel gallery pictures photos 3d albums slider coverflow discos carrusel galeria fotos portadas'],
-  dash: ['Live dashboard', 'live dashboard template admin saas analytics panel stats chart globe feed sidebar realtime plantilla panel administracion analitica estadisticas grafica tiempo real'],
+  atelier: ['Atelier', 'atelier dashboard template admin store shop ecommerce fashion clothing clothes orders sales stock inventory sizes bestsellers revenue live editorial magazine plantilla panel tienda moda ropa pedidos ventas stock inventario tallas mas vendidos ingresos'],
+  lookbook: ['Lookbook', 'lookbook flipbook book magazine catalogue catalog page turn curl flip fashion clothing editorial lookbook revista catalogo libro pasar pagina moda ropa'],
+  swatch: ['Swatch fan', 'swatch fan colour color picker palette chips pantone deck paint fabric product variant selector muestrario abanico colores selector paleta pintura tela'],
   chat: ['Bot chat', 'bot chat assistant ai chatbot messages conversation support widget llm agent face eyes mood typing chat asistente ia mensajes conversacion soporte'],
   folder: ['Jelly folder', 'jelly folder files photos upload drag drop dashboard documents squash spring carpeta archivos fotos subir arrastrar soltar panel documentos'],
   globe: ['Dotted globe', 'dotted globe world map earth dots spin users live pings arcs dashboard hero saas visual canvas globo mundo mapa tierra puntos usuarios arcos panel'],
@@ -1053,7 +1075,7 @@ const HERO_BIG: [Id, string, string][] = (
 ).map(([id, tint]) => [id, `/hero/live/${id}.webp`, tint])
 const HERO_SMALL: [Id, string, string][] = [
   ...([['fit', '#F6F6F5'], ['snow', '#141310'], ['paywall', '#E9E8E5'], ['bot', '#141310'], ['order', '#FFFFFF'], ['promo', '#E6E5E2'],
-    ['cookies', '#E9E8E5'], ['size', '#FFFFFF'], ['flow', '#FFFFFF'], ['dash', '#E9E8E5']] as [Id, string][]).map(([id, tint]) => [id, `/hero/live/${id}.webp`, tint] as [Id, string, string]),
+    ['cookies', '#E9E8E5'], ['size', '#FFFFFF'], ['flow', '#FFFFFF']] as [Id, string][]).map(([id, tint]) => [id, `/hero/live/${id}.webp`, tint] as [Id, string, string]),
   ['radial', '/hero/radial-menu.webp', '#141211'], ['dial', '/hero/rotary-dial.webp', '#FFFFFF'], ['folder', '/hero/jelly-folder.webp', '#FFFFFF'],
 ]
 // A big one, two small, a big one, two small… (the hero packs them to the screen's width and leaves out the rest)
@@ -1114,7 +1136,9 @@ const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
   density: { en: 'One control for a product listing: 1, 2, 4 or 8 columns, and you never lose your place.', es: 'Un control para un listado: 1, 2, 4 u 8 columnas, sin perder nunca tu sitio.' },
   product: { en: 'The size you pick becomes the Add button, then a tick.', es: 'La talla que eliges se convierte en el botón de Añadir, y luego en un tick.' },
   order: { en: 'A thin line draws itself to where the order is. Delivered gets a stamp.', es: 'Una línea fina se dibuja hasta donde está el pedido. Entregado lleva un sello.' },
-  dash: { en: 'A whole dashboard that feels alive, from phone to desktop.', es: 'Un dashboard entero que se siente vivo, del móvil al escritorio.' },
+  atelier: { en: 'A clothing store’s dashboard like a magazine, alive.', es: 'El dashboard de una tienda de ropa como una revista, vivo.' },
+  lookbook: { en: 'A lookbook whose pages curl under your finger.', es: 'Un lookbook cuyas páginas se curvan bajo tu dedo.' },
+  swatch: { en: 'A fan of colour chips: spread it, pull one out.', es: 'Un abanico de muestras de color: ábrelo, saca una.' },
   hexdash: { en: 'A store dashboard in ink: a live funnel and a hexagon radar.', es: 'Un dashboard de tienda en tinta: un embudo en vivo y un radar hexagonal.' },
   paywall: { en: 'Plans as picture cards that tilt toward the cursor.', es: 'Planes como tarjetas con foto que se inclinan hacia el cursor.' },
   flow: { en: 'An automation editor: drag nodes, wire them, run it.', es: 'Un editor de automatizaciones: arrastra nodos, conéctalos, ejecútalo.' },
@@ -1135,7 +1159,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'dash' ? <DashTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -4999,7 +5023,7 @@ const ORDER_SIZE = { desktop: { w: 920, h: 480 }, mobile: { w: 390, h: 470 } } /
 /** On a phone, the pop-ups open on their mobile view (most shopping, and most of our visits, are on an iPhone) */
 const isPhone = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
 
-function SimpleCommerceTile({ t, name, about, includes, href, w, render, usage }: { t: T; name: string; about: string; includes: string[]; href: string; w: number; render: (theme: 'light' | 'dark', key: string, height?: number) => React.ReactNode; usage: (dark: boolean) => string }) {
+function SimpleCommerceTile({ t, name, about, includes, href, w, render, usage, cat, wide }: { t: T; name: string; about: string; includes: string[]; href: string; w: number; cat?: string; wide?: boolean; render: (theme: 'light' | 'dark', key: string, height?: number) => React.ReactNode; usage: (dark: boolean) => string }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [card, cw, ch] = useSize<HTMLElement>()
@@ -5019,8 +5043,9 @@ function SimpleCommerceTile({ t, name, about, includes, href, w, render, usage }
         <Detail
           t={t}
           dark={dark}
-          cat={t.cats.commerce}
+          cat={cat ?? t.cats.commerce}
           name={name}
+          wide={wide}
           about={about}
           includes={includes}
           usage={usage(dark)}
@@ -5052,6 +5077,36 @@ function FoldTile({ t }: { t: T }) {
     // in the grid: it plays on its own, and leaves the bottom strip to the tile's Open button
     <div className="absolute inset-0 pb-12" style={{ background: theme === 'dark' ? '#0B0A09' : '#FFFFFF' }}><Fold key={key} theme={theme} autoplay /></div>
   ) : <Fold key={key} theme={theme} width={400} height={520} />)} usage={(dark) => `<Fold${dark ? '\n  theme="dark"' : ''}\n  colors={colors}\n  onFold={(count) => setFolded(count)}\n/>`} />
+}
+
+function LookbookTile({ t }: { t: T }) {
+  return <SimpleCommerceTile t={t} name="Lookbook" about={t.lookbookAbout} includes={t.lookbookIncludes} href={GUMROAD.lookbook} w={440} render={(theme, key, height) => (height ? (
+    <div className="absolute inset-0 pb-12" style={{ background: theme === 'dark' ? '#0B0A09' : '#FFFFFF' }}><Lookbook key={key} theme={theme} autoplay /></div>
+  ) : <Lookbook key={key} theme={theme} width={440} height={560} />)} usage={(dark) => `<Lookbook${dark ? '\n  theme="dark"' : ''}\n  looks={looks}\n  cover="/looks/cover.jpg"\n/>`} />
+}
+
+function SwatchTile({ t }: { t: T }) {
+  return <SimpleCommerceTile t={t} name="Swatch fan" cat={t.cats.inputs} about={t.swatchAbout} includes={t.swatchIncludes} href={GUMROAD.swatch} w={440} render={(theme, key, height) => (height ? (
+    <div className="absolute inset-0 pb-12" style={{ background: theme === 'dark' ? '#0B0A09' : '#FFFFFF' }}><SwatchFan key={key} theme={theme} autoplay /></div>
+  ) : <SwatchFan key={key} theme={theme} width={440} height={560} />)} usage={(dark) => `<SwatchFan${dark ? '\n  theme="dark"' : ''}\n  swatches={swatches}\n  onPick={(s) => setColour(s?.hex)}\n/>`} />
+}
+
+// In the grid: the desktop layout scaled to cover the tile (top-left), so it fills it whatever its shape
+function AtelierFill({ theme }: { theme: 'light' | 'dark' }) {
+  const [box, w, h] = useSize<HTMLDivElement>()
+  const k = w && h ? Math.max(w / 1200, h / 980) : 0
+  return (
+    <div ref={box} className="pointer-events-none absolute inset-0 overflow-hidden" style={{ background: theme === 'dark' ? '#0B0A09' : '#FFFFFF' }}>
+      {k ? <div className="origin-top-left" style={{ width: 1200, transform: `scale(${k})` }}><AtelierDashboard theme={theme} /></div> : null}
+    </div>
+  )
+}
+
+// Atelier: drawn at desktop width and scaled down in the tile; the pop-up shows it at full width (its phone layout on a phone)
+function AtelierTile({ t }: { t: T }) {
+  return <SimpleCommerceTile t={t} name="Atelier" cat={t.cats.templates} wide about={t.atelierAbout} includes={t.atelierIncludes} href={GUMROAD.atelier} w={1200} render={(theme, key, height) => (height ? (
+    <AtelierFill key={key} theme={theme} />
+  ) : <AtelierDashboard key={key} theme={theme} />)} usage={(dark) => `<AtelierDashboard${dark ? '\n  theme="dark"' : ''}\n  brand="Atelier"\n  products={products}\n/>`} />
 }
 
 function OrderTile({ t }: { t: T }) {
@@ -5424,11 +5479,10 @@ const DASH_SQ = 960 // a square, where it lays itself out with the sidebar folde
 const DASH_WIDE = { w: 1280, h: 628 } // the tile: two columns wide, the desktop layout
 // the two dashboard templates share the tile and the pop-up
 const DASHES = {
-  dash: { C: LiveDashboard, name: 'Live dashboard', img: 'dash', usage: (dark: boolean) => `<LiveDashboard${dark ? ' theme="dark"' : ''} name="Ada" height={820} />` },
   hexdash: { C: HexDashboard, name: 'Hex dashboard', img: 'hexdash', usage: (dark: boolean) => `<HexDashboard${dark ? ' theme="dark"' : ''} name="Ada" />` },
 }
 type DashKind = keyof typeof DASHES
-function DashFit({ theme, kind = 'dash' }: { theme: 'light' | 'dark'; kind?: DashKind }) {
+function DashFit({ theme, kind = 'hexdash' }: { theme: 'light' | 'dark'; kind?: DashKind }) {
   const LiveDashboard = DASHES[kind].C
   // Wide stage: the desktop layout, scaled to the stage's width and filling its height.
   // Narrow stage (a phone): the dashboard's own phone layout at real size, one column as tall as its content
@@ -5459,7 +5513,7 @@ function DashFit({ theme, kind = 'dash' }: { theme: 'light' | 'dark'; kind?: Das
   )
 }
 
-function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
+function DashTile({ t, kind = 'hexdash' }: { t: T; kind?: DashKind }) {
   const { C: LiveDashboard, name, img, usage } = DASHES[kind]
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
@@ -5502,8 +5556,8 @@ function DashTile({ t, kind = 'dash' }: { t: T; kind?: DashKind }) {
           cat={t.cats.templates}
           name={name}
           wide
-          about={kind === 'dash' ? t.dashAbout : t.hexdashAbout}
-          includes={kind === 'dash' ? t.dashIncludes : t.hexdashIncludes}
+          about={t.hexdashAbout}
+          includes={t.hexdashIncludes}
           usage={usage(dark)}
           href={GUMROAD[kind]}
           price={PRICE[kind]}
