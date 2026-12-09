@@ -2,7 +2,8 @@
 // The download buttons of a component: Code and Figma.
 // Code: free ones need an email; paid ones need StackD Pro (or an older Gumroad key for that component).
 // Figma: the StackD Kit plugin, with every component, for StackD Pro only. Once a Pro key is in, it shows as a download.
-// The email and the key are remembered in this browser.
+// Every download asks for the email first (filled in with the last one used here). The key is remembered in this browser.
+// The install commands (EmailGate) show once an email has been given.
 import Script from 'next/script'
 import { useEffect, useState } from 'react'
 import { PRO_PRICE, PRO_URL } from '@/lib/pro'
@@ -13,7 +14,6 @@ const PRO_KEY = 'stackd:key'
 export function GetFiles({ name, free, dark }: { name: string; free: boolean; dark?: boolean }) {
   const [email, setEmail] = useState('')
   const [key, setKey] = useState('')
-  const [saved, setSaved] = useState(false) // an email from an earlier download
   const [hasKey, setHasKey] = useState(false) // a key is saved in this browser
   const [pro, setPro] = useState(false) // and it is an active Pro key
   const [askKey, setAskKey] = useState(false)
@@ -24,7 +24,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
   useEffect(() => {
     const e = localStorage.getItem(EMAIL_KEY) ?? ''
     const k = localStorage.getItem(PRO_KEY) ?? ''
-    setEmail(e); setSaved(!!e)
+    setEmail(e)
     setKey(k); setHasKey(!!k)
     if (k) checkPro(k)
   }, [])
@@ -54,7 +54,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
   }
 
   async function download(what: 'code' | 'figma' | 'snow-mac') {
-    if (!email) { setError('Please enter your email.'); return }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setError('Please enter your email first.'); return }
     setBusy(what); setError('')
     try {
       const res = await fetch('/api/download', {
@@ -64,7 +64,8 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
       })
       const data = await res.json()
       if (!res.ok) { setError(data.error ?? 'Something went wrong. Try again.'); return }
-      localStorage.setItem(EMAIL_KEY, email); setSaved(true)
+      localStorage.setItem(EMAIL_KEY, email)
+      window.dispatchEvent(new Event(EMAIL_KEY))
       window.location.href = data.url
     } catch {
       setError('Something went wrong. Try again.')
@@ -87,7 +88,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
   return (
     <div className="w-full space-y-2">
       <Script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js" strategy="lazyOnload" data-auto-init />
-      {!saved && (codeOpen || pro) && (
+      {(codeOpen || pro) && (
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" autoComplete="email" className={field} />
       )}
 
@@ -126,12 +127,21 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
       ) : (
         <p className={small}>
           {pro ? 'StackD Pro: code and Figma for every component.' : free ? 'Code is free. Figma comes with StackD Pro.' : 'Code and Figma for every component, new ones almost every day.'}{' '}
-          {saved && (codeOpen || pro) ? (
-            <>As {email}. <button type="button" onClick={() => { setSaved(false); setEmail('') }} className="underline underline-offset-2">Change</button></>
-          ) : null}
           {!pro && !askKey ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
         </p>
       )}
     </div>
   )
+}
+
+/** Shows its children (the install commands) only once an email has been given for a download in this browser */
+export function EmailGate({ children, note = 'Enter your email and get the code to see the install command.' }: { children: React.ReactNode; note?: string }) {
+  const [ok, setOk] = useState(false)
+  useEffect(() => {
+    const check = () => setOk(!!localStorage.getItem(EMAIL_KEY))
+    check()
+    window.addEventListener(EMAIL_KEY, check)
+    return () => window.removeEventListener(EMAIL_KEY, check)
+  }, [])
+  return ok ? <>{children}</> : <p className="text-[12px] text-fg-faint">{note}</p>
 }

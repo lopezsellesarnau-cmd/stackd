@@ -16,12 +16,12 @@ export const metadata: Metadata = {
 }
 
 const INSTALL = 'curl -sL https://www.stackd.codes/skill/stackd-skill.zip -o /tmp/stackd-skill.zip && mkdir -p ~/.claude/skills && unzip -oq /tmp/stackd-skill.zip -d ~/.claude/skills'
-const MCP = 'claude mcp add --transport http stackd https://www.stackd.codes/mcp'
+const MCP = 'claude mcp add --transport http stackd https://www.stackd.codes/mcp --header "Authorization: Bearer YOUR_STACKD_PRO_KEY"'
 
 const STEPS = [
   ['Plans the screen in parts', 'Navigation, the main task, secondary info, actions, and the empty, loading, error and success states.'],
   ['Picks a StackD component for each part', 'Sign-in gets Bot login, KPIs get Live stat cards, an admin gets the Live dashboard. 47 components, mapped by need.'],
-  ['Installs them', 'Through the StackD MCP server or the shadcn CLI. Free ones straight away; for a paid one it tells you the price and leaves a placeholder.'],
+  ['Installs them', 'Through the StackD MCP server (StackD Pro) or the shadcn CLI. Without Pro it tells you where to get each one and leaves a placeholder.'],
   ['Builds the rest in the StackD style', 'Ink on paper, small calm type, soft corners, space instead of lines, springy motion that stops when nothing happens.'],
 ]
 const FILES = [
@@ -94,7 +94,7 @@ export default function SkillPage() {
                 Or <a href="/skill/stackd-skill.zip" download className="text-ink underline underline-offset-4">download the zip</a> and
                 put the <code className="mono text-[12px] text-ink">stackd</code> folder in your agent&apos;s skills folder.
               </p>
-              <p className="mb-3 mt-6 text-fg-dim">Then connect the StackD MCP server, so the agent can install the components:</p>
+              <p className="mb-3 mt-6 text-fg-dim">With StackD Pro, connect the StackD MCP server with your licence key, so the agent can install the components:</p>
               <CopyCommand text={MCP} />
               <p className="mt-3 text-fg-dim">Already connected? Just ask your agent to <span className="text-ink">&ldquo;install the StackD skill&rdquo;</span>: the server hands it the files.</p>
             </Section>

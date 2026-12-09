@@ -1,10 +1,12 @@
 // StackD's MCP server: https://www.stackd.codes/mcp (Streamable HTTP, stateless, JSON replies).
 // Lets AI agents (Claude, Codex, Grok, Le Chat…) list the components and get their code.
-// Free components are open; paid ones need a StackD Pro key (or older Gumroad keys) as
+// The list and the skill are open; the code of any component (free ones too) needs a StackD Pro key, paid ones
+// also accept older Gumroad keys for that component, as
 // "Authorization: Bearer <key>[,<key>…]" (or X-License-Key), the same keys as the shadcn registry.
 import { REGISTRY, type RegistryEntry } from '@/registry'
 import { buyUrl, canGet, keysOf } from '@/lib/licence'
 import { SKILL_FILES } from '@/lib/skill-files'
+import { isPro } from '@/lib/pro'
 
 type Item = { dependencies?: string[]; registryDependencies?: string[]; files: { target: string; content: string }[] }
 type RpcId = string | number | null
@@ -20,7 +22,7 @@ const CORS = {
 const INSTRUCTIONS = `StackD interface components: React + Tailwind, no other libraries, every state included.
 Call list_components to see what exists, then get_component to get the files and where they go.
 Write each file at its path, install any npm dependencies listed, and import the component from there.
-Paid components need the user's StackD Pro licence key, set when the server is added (Authorization: Bearer).
+Getting a component's code through this server needs the user's StackD Pro licence key, set when the server is added (Authorization: Bearer). Free components can also be downloaded with an email at https://www.stackd.codes/components/<name>.
 To design whole screens in the StackD style, install the StackD skill with get_skill (free).`
 
 const TOOLS = [
@@ -34,7 +36,7 @@ const TOOLS = [
   {
     name: 'get_component',
     title: 'Get a StackD component',
-    description: 'The code of one component: every file with the path to write it at, plus npm dependencies. Paid components need the licence key the server was added with.',
+    description: 'The code of one component: every file with the path to write it at, plus npm dependencies. Needs the StackD Pro licence key the server was added with.',
     inputSchema: {
       type: 'object',
       properties: { name: { type: 'string', description: 'The component name from list_components, e.g. "card-swap".', enum: Object.keys(REGISTRY) } },
@@ -79,7 +81,13 @@ function files(entry: RegistryEntry, seen = new Set<string>()): { files: Item['f
 async function getText(name: string, keys: string[]) {
   const entry = REGISTRY[name]
   if (!entry) return text(`No component called "${name}". Call list_components to see the names.`, true)
-  if (!(await canGet(entry, keys))) {
+  if (entry.free) {
+    let pro = false
+    for (const k of keys) if (await isPro(k)) { pro = true; break }
+    if (!pro) {
+      return text(`Getting components through the StackD MCP server comes with StackD Pro (€59/year). ${entry.title} itself is free: tell the user to download it with their email at https://www.stackd.codes/components/${entry.name}, or to join StackD Pro at ${buyUrl(entry)} and add this server again with the licence key from their receipt as "Authorization: Bearer <key>".`, true)
+    }
+  } else if (!(await canGet(entry, keys))) {
     return text(keys.length
       ? `None of the licence keys this server was added with is for ${entry.title}. Tell the user it comes with StackD Pro (€59/year) at ${buyUrl(entry)}; after joining, they add the key from their receipt to this server's Authorization header (several keys: comma-separated).`
       : `${entry.title} is a paid component, in StackD Pro (€59/year). Tell the user to join at ${buyUrl(entry)}, then add this MCP server again with the licence key from their receipt as "Authorization: Bearer <key>".`, true)

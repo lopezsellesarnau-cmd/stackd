@@ -84,7 +84,7 @@ import { RecordFlow, type FlowPicture } from './kit/record-flow'
 import { useLanguage } from './language-context'
 import { StackdTop, type TopComponent } from './stackd-top'
 import { SiteHeader } from './site-header'
-import { GetFiles } from './get-files'
+import { EmailGate, GetFiles } from './get-files'
 
 const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif'
 
@@ -320,6 +320,7 @@ const COPY = {
     get: 'Get it free',
     emailNote: 'Checkout on Gumroad. The Figma file and the code arrive in your inbox.',
     install: 'Install with shadcn',
+    installAfterEmail: 'Get the code with your email below to see the install command.',
     copy: 'Copy',
     copied: 'Copied',
     setup: 'Set up once after buying',
@@ -558,6 +559,7 @@ const COPY = {
     get: 'Consíguelo gratis',
     emailNote: 'Se consigue a través de Gumroad. El archivo de Figma y el código llegan a tu correo.',
     install: 'Instalar con shadcn',
+    installAfterEmail: 'Consigue el código con tu email abajo para ver el comando.',
     copy: 'Copiar',
     copied: 'Copiado',
     setup: 'Configúralo una vez tras comprar',
@@ -924,7 +926,9 @@ function Install({ t, name, paid }: { t: T; name: string; paid: boolean }) {
   return (
     <div className="mt-5">
       <p className="mb-1.5 text-fg-faint">{t.install}</p>
-      <Copyable t={t} text={paid ? `npx shadcn@latest add @stackd/${name}` : `npx shadcn@latest add https://www.stackd.codes/r/${name}.json`} />
+      {paid ? <Copyable t={t} text={`npx shadcn@latest add @stackd/${name}`} /> : (
+        <EmailGate note={t.installAfterEmail}><Copyable t={t} text={`npx shadcn@latest add https://www.stackd.codes/r/${name}.json`} /></EmailGate>
+      )}
       {paid ? (
         <details className="group mt-2">
           <summary className="cursor-pointer list-none text-[12px] text-fg-dim transition-colors hover:text-ink [&::-webkit-details-marker]:hidden">

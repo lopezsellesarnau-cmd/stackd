@@ -6,7 +6,7 @@ import { BlogShell } from '@/components/post'
 import { CopyCommand } from '@/components/copy-command'
 import { LiveTile } from '@/components/live-tile'
 import { BackButton } from '@/components/back-button'
-import { GetFiles } from '@/components/get-files'
+import { EmailGate, GetFiles } from '@/components/get-files'
 import { PRO_URL } from '@/lib/pro'
 import { REGISTRY } from '@/registry'
 import { CATALOG, CAT_LABEL } from '@/lib/catalog'
@@ -136,13 +136,13 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
               </>
             )}
             <p className="mb-3 mt-5 text-[14px] text-fg-muted first:mt-2">With the shadcn CLI:</p>
-            <CopyCommand text={install} />
-            <p className="mb-3 mt-5 text-[14px] text-fg-muted">Or let your agent add it through the StackD MCP server:</p>
-            <CopyCommand text="claude mcp add --transport http stackd https://www.stackd.codes/mcp" />
+            {e.free ? <EmailGate><CopyCommand text={install} /></EmailGate> : <CopyCommand text={install} />}
+            <p className="mb-3 mt-5 text-[14px] text-fg-muted">Or let your agent add it through the StackD MCP server (StackD Pro), with your licence key:</p>
+            <CopyCommand text={'claude mcp add --transport http stackd https://www.stackd.codes/mcp --header "Authorization: Bearer YOUR_STACKD_PRO_KEY"'} />
           </Section>
 
           <Section title="Prompt for your agent">
-            <p className="mb-3 mt-2 text-[14px] text-fg-muted">Paste it into Claude Code, Cursor, Codex or VS Code once the MCP server is connected.</p>
+            <p className="mb-3 mt-2 text-[14px] text-fg-muted">Paste it into Claude Code, Cursor, Codex or VS Code once the MCP server is connected with your StackD Pro key.</p>
             <CopyCommand text={prompt} wrap />
           </Section>
 
