@@ -1,0 +1,92 @@
+// Rebuilds the StackD Pro zip (the file on Polar) from what is in the store today:
+//   npx tsx scripts/build-pro.ts   →  ~/StackD/kit/release/pro/stackd-pro.zip  (and figma.zip)
+// components/<name>/stackd-<name>/  every store component, from kit/release/stackd-<name>/
+// components/sounds/stackd-sounds/   the sounds pack
+// figma/stackd-kit/                  the StackD Kit plugin (fig_plugins/stackd-kit)
+// mac/StackD-Snow.zip                StackD Snow for Mac
+// After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
+import { execSync } from 'child_process'
+import { homedir, tmpdir } from 'os'
+import { join } from 'path'
+import { REGISTRY } from '../registry'
+import { CATALOG } from '../lib/catalog'
+
+const ROOT = join(homedir(), 'StackD')
+const RELEASE = join(ROOT, 'kit/release')
+const OUT = join(RELEASE, 'pro')
+const work = join(tmpdir(), 'stackd-pro-build')
+const pro = join(work, 'stackd-pro')
+
+rmSync(work, { recursive: true, force: true })
+mkdirSync(join(pro, 'components'), { recursive: true })
+
+const names = Object.keys(REGISTRY).filter((n) => (CATALOG as Record<string, unknown>)[n] && !n.startsWith('sound-') && n !== 'stackd-sounds')
+const FOLDER: Record<string, string> = { 'activity-grid': 'stackd-activity' } // release folders with an older name
+const missing: string[] = []
+for (const n of names) {
+  const src = join(RELEASE, FOLDER[n] ?? `stackd-${n}`)
+  if (!existsSync(src)) { missing.push(n); continue }
+  cpSync(src, join(pro, 'components', n, `stackd-${n}`), { recursive: true })
+}
+cpSync(join(RELEASE, 'stackd-sounds'), join(pro, 'components/sounds/stackd-sounds'), { recursive: true })
+
+const kit = join(ROOT, 'fig_plugins/stackd-kit')
+mkdirSync(join(pro, 'figma/stackd-kit'), { recursive: true })
+for (const f of ['manifest.json', 'code.js', 'ui.html']) cpSync(join(kit, f), join(pro, 'figma/stackd-kit', f))
+
+mkdirSync(join(pro, 'mac'))
+cpSync(join(ROOT, 'snow-mac/release/StackD-Snow.zip'), join(pro, 'mac/StackD-Snow.zip'))
+
+writeFileSync(join(pro, 'README.md'), `# StackD Pro
+
+Thanks for joining. This folder has every StackD component (${names.length - missing.length}), the sounds, and the StackD Kit plugin for Figma.
+
+## Code
+\`components/\` has one folder per component. Each one has its React files and a README with how to use it.
+
+You can also install any component with your license key:
+
+    npx shadcn@latest add "https://www.stackd.codes/r/<name>.json?key=YOUR_KEY"
+
+Or let your agent install them through the StackD MCP server:
+
+    claude mcp add --transport http stackd https://www.stackd.codes/mcp --header "Authorization: Bearer YOUR_KEY"
+
+## Figma
+1. In Figma: Plugins > Development > Import plugin from manifest.
+2. Pick \`figma/stackd-kit/manifest.json\`.
+3. Paste your license key in the plugin to unlock the paid components.
+
+## Mac
+\`mac/StackD-Snow.zip\`: StackD Snow, snow that falls on your Mac and settles on your windows. Unzip it, drag the app to Applications and open it. It lives in the menu bar (the snowflake).
+
+## Your key
+Your key is in your Polar receipt email. It works while your plan is active.
+New components come out often, so download this file again from Polar now and then.
+
+Questions: reply to your Polar receipt email.
+`)
+
+mkdirSync(OUT, { recursive: true })
+rmSync(join(OUT, 'stackd-pro.zip'), { force: true })
+execSync(`zip -qrX "${join(OUT, 'stackd-pro.zip')}" stackd-pro -x "*.DS_Store"`, { cwd: work })
+// figma.zip (the Figma button on the site): the same plugin in stackd-figma-kit/, with its own README
+const fk = join(work, 'stackd-figma-kit')
+cpSync(join(pro, 'figma/stackd-kit'), fk, { recursive: true })
+writeFileSync(join(fk, 'README.md'), `# StackD Kit for Figma
+
+Every StackD component as a Figma component set, built right in your file.
+
+1. Open Figma desktop and a design file.
+2. Plugins > Development > Import plugin from manifest, and pick \`manifest.json\` from this folder.
+3. Run StackD Kit, paste your StackD Pro key, and pick a component. It builds on a new page.
+
+Your key is in your Polar receipt email. New components come out often: download the plugin again from stackd.codes to get them.
+`)
+rmSync(join(OUT, 'figma.zip'), { force: true })
+execSync(`zip -qrX "${join(OUT, 'figma.zip')}" stackd-figma-kit -x "*.DS_Store"`, { cwd: work })
+
+console.log(`stackd-pro.zip: ${names.length - missing.length} components, sounds, Figma kit, Mac app`)
+if (missing.length) console.log(`NOT INCLUDED (no kit/release/stackd-<name>/ folder): ${missing.join(', ')}`)
+console.log(readdirSync(join(pro, 'components')).length, 'folders in components/')
