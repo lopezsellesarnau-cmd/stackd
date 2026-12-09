@@ -20,7 +20,8 @@ export function BlogShell({ children, tight = false, here = 'blog' }: { children
 export const ARTICLE =
   'text-[15px] leading-[1.65] text-fg-muted [&_code]:mono [&_code]:text-[13px] [&_h2]:mb-3 [&_h2]:mt-12 [&_h2]:border-t [&_h2]:border-ink [&_h2]:pt-2 [&_h2]:text-[11px] [&_h2]:font-normal [&_h2]:uppercase [&_h2]:tracking-[0.08em] [&_h2]:text-ink [&_p]:mt-4 [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-line [&_pre]:p-4 [&_pre]:text-[12.5px] [&_strong]:font-medium [&_strong]:text-ink [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1.5 [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4'
 
-export function PostPage({ post, children }: { post: Post; children: React.ReactNode }) {
+/** `faq`: the post's questions and short answers, also given to search engines as FAQPage data. */
+export function PostPage({ post, children, faq }: { post: Post; children: React.ReactNode; faq?: { q: string; a: string }[] }) {
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -31,9 +32,13 @@ export function PostPage({ post, children }: { post: Post; children: React.React
     author: { '@type': 'Person', name: 'Arnau López', url: 'https://arnau-lopez.com' },
     publisher: { '@type': 'Organization', name: 'StackD', url: 'https://www.stackd.codes' },
   }
+  const faqLd = faq?.length
+    ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }
+    : null
   return (
     <BlogShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      {faqLd ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} /> : null}
       <article className={`mx-auto max-w-[640px] overflow-x-clip [&_p_code]:break-words ${ARTICLE}`}>
         <p className="!mt-0 flex items-baseline justify-between gap-4 text-[11px] uppercase tracking-[0.08em] text-ink">
           <Link href="/blog" className="underline-offset-4 hover:underline">← Blog</Link>
@@ -43,6 +48,17 @@ export function PostPage({ post, children }: { post: Post; children: React.React
         <p className="mt-4 text-[17px] leading-[1.5] text-fg-dim">{post.description}</p>
         <div className="mt-10 border-t border-line" />
         {children}
+        {faq?.length ? (
+          <>
+            <h2>Questions</h2>
+            {faq.map((f) => (
+              <div key={f.q}>
+                <p><strong>{f.q}</strong></p>
+                <p className="!mt-1">{f.a}</p>
+              </div>
+            ))}
+          </>
+        ) : null}
       </article>
     </BlogShell>
   )

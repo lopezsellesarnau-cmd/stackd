@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: 'react-page-curl-flipbook',
+    title: 'How to make a page curl flipbook in React, without a library',
+    description: 'A page that curls from the corner you grab, shows its back, stays bound at the spine and lands without a jump. The geometry in 30 lines of TypeScript (a fold line, clip-path and a mirror matrix), the shading, and the Safari bug that made the page vanish.',
+    date: '2026-12-09',
+  },
+  {
     slug: 't-shirt-on-a-hanger-without-3d',
     title: 'A T-shirt that turns on a hanger, without a 3D library',
     description: 'Two more components for online shops: a size guide and a T-shirt of fabric on a hanger, drawn from its measurements. The four tries it took to make it turn without looking flat or shaking like jelly, and what broke on the iPhone.',
