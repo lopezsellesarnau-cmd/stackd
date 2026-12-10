@@ -72,6 +72,7 @@ import { OrderTracker, type OrderItem, type OrderStep } from './kit/order-tracke
 import { SizeGuide } from './kit/size-guide'
 import { FitPreview } from './kit/fit-preview'
 import { Fold } from './kit/fold'
+import { WorkspaceSetup } from './kit/workspace-setup'
 import { EditorialHero } from './kit/editorial-hero'
 import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
@@ -172,6 +173,8 @@ const COPY = {
     foldIncludes: ['React + Tailwind code, CSS 3D, no other libraries', 'Six pieces that fold about their hinges', 'A pile in your colours, tap it to unfold', 'Autoplay, light and dark, reduced motion'],
     swatchAbout: 'A deck of colour chips on a metal pin. Tap it and it fans open, the outer chips whipping out last; move along it and the chips lift under your finger while their neighbours lean away. Pick one and it is pulled up out of the fan and turns over to show the colour full bleed, with its name, hex and RGB. Every chip is a spring: it overshoots, settles and bends a little when it swings.',
     swatchIncludes: ['React + Tailwind code, no other libraries', 'Every chip a spring, with flex and overshoot', 'Pick, flip, copy hex; keyboard too', 'Autoplay, light and dark, reduced motion'],
+    setupAbout: 'An onboarding with no form and no steps to click through: the questions sit inside the empty app, and each answer becomes the part it builds. Type the name and its letters fly into the sidebar. Pick a colour and it drips and spreads through the app like ink. Invite your team and each avatar flips into the stack like a tossed coin. Choose what it is for and its panels drop into the grid, then the app grows to fill the screen. On a phone the questions come up in a sheet at the bottom.',
+    setupIncludes: ['React + Tailwind code, no other libraries', 'Name, colour, team and use, with your own colours and panels', 'A phone layout with a tab bar and a bottom sheet', 'Keyboard, autoplay for previews, light and dark'],
     lookbookAbout: 'A small printed lookbook you turn with your finger. The page curls from the corner you grab, its back comes over with its own shading, a crease catches the light and the page below darkens under it. It stays bound at the spine, so it never stretches; let go past the middle and it turns, before that it falls back. Each look is a magazine spread: the name in a huge serif, a close-up, the reference and price, and the picture full bleed.',
     lookbookIncludes: ['React + Tailwind code, no 3D library', 'A real page curl from any corner', 'Magazine spreads from your pictures', 'Autoplay, light and dark, reduced motion'],
     atelierAbout: 'A clothing store’s dashboard laid out like a fashion magazine, and alive. Today’s takings roll up digit by digit; each new order slides in with its garment, size and city; the bestsellers and the cities slide past each other when the ranking changes; the stock grid by size fades as it sells, the last units in red; and the day’s sales draw themselves against yesterday’s.',
@@ -410,6 +413,8 @@ const COPY = {
     foldIncludes: ['Código en React + Tailwind, CSS 3D, sin otras librerías', 'Seis piezas que se doblan por sus bisagras', 'Una pila en tus colores, tócala para desdoblar', 'Autoplay, claro y oscuro, movimiento reducido'],
     swatchAbout: 'Un muestrario de colores en un pasador de metal. Tócalo y se abre en abanico, las muestras de fuera salen las últimas; recórrelo y las muestras se levantan bajo tu dedo mientras las vecinas se apartan. Elige una y sale del abanico y se da la vuelta para enseñar el color entero, con su nombre, hex y RGB. Cada muestra es un muelle: se pasa, se asienta y se dobla un poco al moverse.',
     swatchIncludes: ['Código en React + Tailwind, sin otras librerías', 'Cada muestra un muelle, con flexión y rebote', 'Elegir, girar, copiar el hex; también con teclado', 'Autoplay, claro y oscuro, movimiento reducido'],
+    setupAbout: 'Un onboarding sin formulario y sin pasos que ir pulsando: las preguntas están dentro de la app vacía, y cada respuesta se convierte en la pieza que construye. Escribes el nombre y sus letras vuelan a la barra lateral. Eliges un color y gotea y se extiende por la app como tinta. Invitas a tu equipo y cada avatar salta a la pila como una moneda lanzada. Eliges para qué es y sus paneles caen en la rejilla; luego la app crece hasta llenar la pantalla. En el móvil las preguntas suben en una hoja desde abajo.',
+    setupIncludes: ['Código en React + Tailwind, sin otras librerías', 'Nombre, color, equipo y uso, con tus colores y paneles', 'Versión de móvil con barra de pestañas y hoja inferior', 'Teclado, reproducción automática para previews, claro y oscuro'],
     lookbookAbout: 'Un pequeño lookbook impreso que pasas con el dedo. La página se curva desde la esquina que coges, su dorso llega con su propia sombra, el pliegue coge la luz y la página de abajo se oscurece. Sigue cosida al lomo, así que nunca se estira; suéltala pasada la mitad y se pasa, antes vuelve. Cada look es una doble página de revista: el nombre en una serif enorme, un detalle, la referencia y el precio, y la foto a sangre.',
     lookbookIncludes: ['Código en React + Tailwind, sin librería 3D', 'Una página que se curva de verdad desde cualquier esquina', 'Dobles páginas de revista con tus fotos', 'Autoplay, claro y oscuro, movimiento reducido'],
     atelierAbout: 'El dashboard de una tienda de ropa maquetado como una revista de moda, y vivo. La caja del día rueda dígito a dígito; cada pedido entra con su prenda, talla y ciudad; los más vendidos y las ciudades se adelantan cuando cambia el ranking; el stock por talla se apaga al venderse, las últimas unidades en rojo; y las ventas del día se dibujan frente a las de ayer.',
@@ -574,12 +579,13 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'setup' | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   // the most visual first (9 dec 2026): the newest editorial pieces and Radial menu, the most downloaded
   { id: 'lookbook', cat: 'commerce' },
+  { id: 'setup', cat: 'templates' },
   { id: 'fold', cat: 'commerce' },
   { id: 'swatch', cat: 'inputs' },
   { id: 'atelier', cat: 'templates' },
@@ -701,6 +707,7 @@ const GUMROAD: Record<Id, string> = {
   density: '/components/density-grid', // free, downloaded from the site
   product: '/components/product-page', // free, downloaded from the site
   order: '/components/order-tracker', // free, downloaded from the site
+  setup: '/components/workspace-setup', // free, downloaded from the site
   size: '/components/size-guide', // free, downloaded from the site
   fit: '/components/fit-preview', // free, downloaded from the site
   fold: '/components/fold', // free, downloaded from the site
@@ -770,6 +777,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   density: 'density-grid',
   product: 'product-page',
   order: 'order-tracker',
+  setup: 'workspace-setup',
   size: 'size-guide',
   fit: 'fit-preview',
   fold: 'fold',
@@ -812,6 +820,7 @@ const FIND: Record<Id, [string, string]> = {
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
   edhero: ['Editorial hero', 'editorial hero header landing first screen homepage home page shop store ecommerce e-commerce fashion brand big type giant word mosaic gallery photos black and white coordinates scroll horizontal lookbook portada cabecera inicio tienda moda marca mosaico fotos'],
   order: ['Order tracker', 'order tracker tracking delivery shipping status shipment parcel package progress steps timeline delivered shipped carrier tracking number ecommerce e-commerce shop store editorial pedido seguimiento envio entrega estado paquete transportista entregado enviado tienda'],
+  setup: ['Workspace setup', 'workspace setup onboarding sign up signup welcome first run setup wizard get started new account team invite invitations colour color theme brand name saas app dashboard template steps flow configurar bienvenida registro primeros pasos asistente equipo invitar color nombre plantilla'],
   product: ['Product page', 'product page detail pdp item single product shop store ecommerce e-commerce fashion editorial gallery size picker sizes add to bag cart button colour color swatch variant sold out pagina de producto ficha detalle talla tallas color añadir bolsa carrito tienda moda'],
   density: ['Density grid', 'density grid product listing list catalog catalogue products shop store ecommerce e-commerce fashion editorial lookbook columns zoom pinch grid view contact sheet category page plp listado productos catalogo tienda moda columnas cuadricula'],
   bagdrop: ['Bag drop', 'bag drop shop store ecommerce e-commerce cart basket shopping bag checkout product card drag drop add to cart receipt pay order tienda carrito cesta bolsa compra pagar pedido recibo producto'],
@@ -1153,6 +1162,7 @@ const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
   bagdrop: { en: 'Drag the picture into the bag. The receipt rises out of it.', es: 'Arrastra la foto a la bolsa. El recibo sale de ella.' },
   density: { en: 'One control for a product listing: 1, 2, 4 or 8 columns, and you never lose your place.', es: 'Un control para un listado: 1, 2, 4 u 8 columnas, sin perder nunca tu sitio.' },
   product: { en: 'The size you pick becomes the Add button, then a tick.', es: 'La talla que eliges se convierte en el botón de Añadir, y luego en un tick.' },
+  setup: { en: 'An onboarding with no form: each answer becomes the part of the app it builds.', es: 'Un onboarding sin formulario: cada respuesta se convierte en la pieza de la app que construye.' },
   order: { en: 'A thin line draws itself to where the order is. Delivered gets a stamp.', es: 'Una línea fina se dibuja hasta donde está el pedido. Entregado lleva un sello.' },
   atelier: { en: 'A clothing store’s dashboard like a magazine, alive.', es: 'El dashboard de una tienda de ropa como una revista, vivo.' },
   lookbook: { en: 'A lookbook whose pages curl under your finger.', es: 'Un lookbook cuyas páginas se curvan bajo tu dedo.' },
@@ -1177,7 +1187,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'setup' ? <SetupTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -5088,6 +5098,13 @@ function SizeTile({ t }: { t: T }) {
 
 function FitTile({ t }: { t: T }) {
   return <SimpleCommerceTile t={t} name="Fit preview" about={t.fitAbout} includes={t.fitIncludes} href={GUMROAD.fit} w={560} render={(theme, key, height) => <FitPreview key={key} theme={theme} height={height} />} usage={(dark) => `<FitPreview${dark ? '\n  theme="dark"' : ''}\n  sizes={garmentSizes}\n  size={size}\n  onSize={setSize}\n/>`} />
+}
+
+// Workspace setup: in the grid it plays the setup by itself; the pop-up is yours to try
+function SetupTile({ t }: { t: T }) {
+  return <SimpleCommerceTile t={t} name="Workspace setup" cat={t.cats.templates} wide about={t.setupAbout} includes={t.setupIncludes} href={GUMROAD.setup} w={960} render={(theme, key, height) => (height ? (
+    <div className="absolute inset-0 pb-12" style={{ background: theme === 'dark' ? '#0B0A09' : '#FFFFFF' }}><WorkspaceSetup key={key} theme={theme} autoplay height={height - 48} /></div>
+  ) : <WorkspaceSetup key={key} theme={theme} height={isPhone() ? 660 : 600} />)} usage={(dark) => `<WorkspaceSetup${dark ? '\n  theme="dark"' : ''}\n  height={600}\n  onDone={({ name, color, team, use }) => save({ name, color, team, use })}\n/>`} />
 }
 
 function FoldTile({ t }: { t: T }) {
