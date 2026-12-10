@@ -64,6 +64,7 @@ import { ChromeWord, type ChromeShape, type ChromeMaterial } from './kit/chrome-
 import { BotCookies } from './kit/bot-cookies'
 import { BotAvatar } from './kit/bot-avatar'
 import { SnowLayer } from './kit/snow-layer'
+import { Contrail } from './kit/contrail'
 import { LavaLines, type LavaPaint, type LavaShape } from './kit/lava-lines'
 import { BagDrop } from './kit/bag-drop'
 import { DensityGrid, type DensityProduct } from './kit/density-grid'
@@ -163,6 +164,12 @@ const COPY = {
     chromeAbout: 'A shape in flat, dull grey, until the cursor comes. Around it the shape is painted in hard bands from the rim of every stroke to its core: polished chrome, or a colour map like a heat camera. Right under the pointer the cores open into rings and the strokes thin, like something melting. Press it for the next shape: the Bot (it watches you and blinks), your word, an asterisk, a flower or waves.',
     cookiesAbout: 'A cookie banner where the Bot holds the cookie, and the cookie is the consent: every kind you allow adds its chocolate chips, every one you turn off takes them away. Accept all and the Bot eats it, bite by bite. Only the necessary ones and it keeps a plain biscuit and nods. Customize opens a jelly switch for each kind. It remembers the choice and tells your code.',
     avatarAbout: 'A profile picture uploader set like a portrait in a magazine. Empty, the Bot stands in for you between crop marks, watching your cursor; drag a photo over it and the marks close in. Drop it (or choose one) and the photo is uncovered from the top. Drag to move it, scroll or pinch to zoom, with thirds on the frame while you move it. Save gives your code a square image, and the caption reads its size.',
+    contrailAbout: 'Your cursor leaves a trail of code behind it, like the line a plane draws across the sky. Small coloured blocks stack into a staircase along your path, and a second later they flicker and fold shut, the oldest first. Put it in one section or over the whole page, with your own lines and colours. With StackD Pro, the same trail follows your cursor across your whole Mac.',
+    contrailIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Your own lines of code, colours, size and timing', 'One section or the whole page, mouse and touch', 'StackD Contrail for Mac, with StackD Pro'],
+    contrailCursor: 'Cursor',
+    contrailArrow: 'Arrow',
+    contrailPlain: 'Yours',
+    contrailHint: 'Move over it',
     snowAbout: 'Snow that falls over your page and settles on your interface. Mark any element with data-snow and a soft drift builds on its top edge, following its rounded corners. Drag it and the drift goes with it; shake it and the snow slides off. Comes with StackD Snow, the same snow for your Mac.',
     snowIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Works with any component: add data-snow', 'Clear, stop and full-page or in one box', 'StackD Snow for Mac: snow on your windows'],
     sizeAbout: 'Which size, editorial: height and weight on two tape measures you drag, how you like it to fit, and the size appears huge and thin, rolling to the one that suits you. Under it the size chart in small type: a thin frame slides to the recommended column and a dot marks where your measurements fall.',
@@ -404,6 +411,12 @@ const COPY = {
     chromeAbout: 'Una forma en gris plano y apagado, hasta que llega el cursor. A su alrededor se pinta en bandas duras del borde de cada trazo a su núcleo: cromo pulido, o un mapa de color como una cámara térmica. Justo bajo el puntero los núcleos se abren en anillos y los trazos se adelgazan, como algo que se derrite. Púlsala para cambiar de forma: el Bot (te mira y parpadea), tu palabra, un asterisco, una flor u ondas.',
     cookiesAbout: 'Un banner de cookies donde el Bot sostiene la galleta, y la galleta es el consentimiento: cada tipo que permites añade sus pepitas de chocolate, cada uno que apagas se las quita. Acepta todo y el Bot se la come, mordisco a mordisco. Solo las necesarias y se queda una galleta sencilla y asiente. Personalizar abre un interruptor de gelatina para cada tipo. Recuerda la elección y se la cuenta a tu código.',
     avatarAbout: 'Para subir la foto de perfil, compuesto como un retrato de revista. Vacío, el Bot ocupa tu sitio entre marcas de corte y sigue tu cursor; arrastra una foto encima y las marcas se cierran. Suéltala (o elígela) y la foto se destapa desde arriba. Arrástrala para moverla y haz scroll o pellizca para el zoom, con los tercios en el marco mientras la mueves. Guardar le da a tu código una imagen cuadrada y el pie dice su tamaño.',
+    contrailAbout: 'Tu cursor deja detrás una estela de código, como la línea que dibuja un avión en el cielo. Pequeños bloques de color se apilan en escalera siguiendo tu camino, y un segundo después parpadean y se pliegan, los más antiguos primero. Ponla en una sección o en toda la página, con tus propias líneas y colores. Con StackD Pro, la misma estela sigue tu cursor por todo tu Mac.',
+    contrailIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Tus líneas de código, colores, tamaño y duración', 'En una sección o en toda la página, con ratón o con el dedo', 'StackD Contrail para Mac, con StackD Pro'],
+    contrailCursor: 'Cursor',
+    contrailArrow: 'Flecha',
+    contrailPlain: 'El tuyo',
+    contrailHint: 'Pasa por encima',
     snowAbout: 'Nieve que cae sobre tu página y se posa en tu interfaz. Marca cualquier elemento con data-snow y en su borde de arriba se forma un montoncito que sigue sus esquinas redondeadas. Arrástralo y la nieve va con él; sacúdelo y se cae. Incluye StackD Snow, la misma nieve para tu Mac.',
     sizeAbout: 'Qué talla, editorial: altura y peso en dos cintas métricas que arrastras, cómo te gusta que quede, y la talla aparece enorme y fina, rodando hasta la tuya. Debajo, la tabla de tallas en tipo pequeño: un marco fino se desliza a la columna recomendada y un punto marca dónde caen tus medidas.',
     sizeIncludes: ['Código en React + Tailwind, sin otras librerías', 'Cintas métricas que se arrastran, con rueda o teclado', 'Tu propia tabla de tallas y textos en cualquier idioma', 'Talla que rueda, marco que se desliza, claro y oscuro'],
@@ -579,12 +592,13 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'setup' | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
+type Id = SndId | 'contrail' | 'setup' | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   // the most visual first (9 dec 2026): the newest editorial pieces and Radial menu, the most downloaded
   { id: 'lookbook', cat: 'commerce' },
+  { id: 'contrail', cat: 'text' },
   { id: 'setup', cat: 'templates' },
   { id: 'fold', cat: 'commerce' },
   { id: 'swatch', cat: 'inputs' },
@@ -707,6 +721,7 @@ const GUMROAD: Record<Id, string> = {
   density: '/components/density-grid', // free, downloaded from the site
   product: '/components/product-page', // free, downloaded from the site
   order: '/components/order-tracker', // free, downloaded from the site
+  contrail: '/components/contrail', // free, downloaded from the site
   setup: '/components/workspace-setup', // free, downloaded from the site
   size: '/components/size-guide', // free, downloaded from the site
   fit: '/components/fit-preview', // free, downloaded from the site
@@ -777,6 +792,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   density: 'density-grid',
   product: 'product-page',
   order: 'order-tracker',
+  contrail: 'contrail',
   setup: 'workspace-setup',
   size: 'size-guide',
   fit: 'fit-preview',
@@ -820,6 +836,7 @@ const FIND: Record<Id, [string, string]> = {
   promo: ['Pixel promo', 'pixel promo discount badge sale coupon black friday offer percent halftone dots retro 8bit price tag descuento oferta cupon rebajas porcentaje semitono puntos etiqueta precio'],
   edhero: ['Editorial hero', 'editorial hero header landing first screen homepage home page shop store ecommerce e-commerce fashion brand big type giant word mosaic gallery photos black and white coordinates scroll horizontal lookbook portada cabecera inicio tienda moda marca mosaico fotos'],
   order: ['Order tracker', 'order tracker tracking delivery shipping status shipment parcel package progress steps timeline delivered shipped carrier tracking number ecommerce e-commerce shop store editorial pedido seguimiento envio entrega estado paquete transportista entregado enviado tienda'],
+  contrail: ['Contrail', 'contrail cursor trail mouse follow code text blocks plane line pointer arrow effect background hero developer terminal matrix mac app estela cursor rastro ratón código avión efecto fondo flecha'],
   setup: ['Workspace setup', 'workspace setup onboarding sign up signup welcome first run setup wizard get started new account team invite invitations colour color theme brand name saas app dashboard template steps flow configurar bienvenida registro primeros pasos asistente equipo invitar color nombre plantilla'],
   product: ['Product page', 'product page detail pdp item single product shop store ecommerce e-commerce fashion editorial gallery size picker sizes add to bag cart button colour color swatch variant sold out pagina de producto ficha detalle talla tallas color añadir bolsa carrito tienda moda'],
   density: ['Density grid', 'density grid product listing list catalog catalogue products shop store ecommerce e-commerce fashion editorial lookbook columns zoom pinch grid view contact sheet category page plp listado productos catalogo tienda moda columnas cuadricula'],
@@ -1162,6 +1179,7 @@ const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
   bagdrop: { en: 'Drag the picture into the bag. The receipt rises out of it.', es: 'Arrastra la foto a la bolsa. El recibo sale de ella.' },
   density: { en: 'One control for a product listing: 1, 2, 4 or 8 columns, and you never lose your place.', es: 'Un control para un listado: 1, 2, 4 u 8 columnas, sin perder nunca tu sitio.' },
   product: { en: 'The size you pick becomes the Add button, then a tick.', es: 'La talla que eliges se convierte en el botón de Añadir, y luego en un tick.' },
+  contrail: { en: 'Your cursor leaves a trail of code, like a plane in the sky.', es: 'Tu cursor deja una estela de código, como un avión en el cielo.' },
   setup: { en: 'An onboarding with no form: each answer becomes the part of the app it builds.', es: 'Un onboarding sin formulario: cada respuesta se convierte en la pieza de la app que construye.' },
   order: { en: 'A thin line draws itself to where the order is. Delivered gets a stamp.', es: 'Una línea fina se dibuja hasta donde está el pedido. Entregado lleva un sello.' },
   atelier: { en: 'A clothing store’s dashboard like a magazine, alive.', es: 'El dashboard de una tienda de ropa como una revista, vivo.' },
@@ -1187,7 +1205,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'setup' ? <SetupTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'contrail' ? <ContrailTile t={t} /> : id === 'setup' ? <SetupTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -3328,6 +3346,55 @@ function SnowTile({ t }: { t: T }) {
               <Pick on={!falling} label={t.off} onClick={() => setFalling(false)}><span className="px-1">{t.off}</span></Pick>
               <Pick on={false} label={t.snowClear} onClick={() => setClear((c) => c + 1)}><span className="px-1">{t.snowClear}</span></Pick>
             </Choice>
+            </>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Contrail: it draws by itself until you move over it, in the tile and in the pop-up
+function ContrailTile({ t }: { t: T }) {
+  const [open, setOpen] = useOpen()
+  const [dark, setDark] = useState(false)
+  const [arrow, setArrow] = useState(true)
+  const theme = dark ? 'dark' : 'light'
+  const ground = { background: dark ? '#0B0A09' : '#FFFFFF' }
+  return (
+    <>
+      <article className={`group ${tile}`} style={ground}>
+        {open ? null : <div className="absolute inset-0 isolate"><Contrail theme={theme} arrow={arrow} autoplay /></div>}
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          wide
+          cat={t.cats.text}
+          name="Contrail"
+          about={t.contrailAbout}
+          includes={t.contrailIncludes}
+          usage={`<section className="relative">\n  …\n  <Contrail${arrow ? ' arrow' : ''}${dark ? ' theme="dark"' : ''} />\n</section>`}
+          href={GUMROAD.contrail}
+          onClose={() => setOpen(false)}
+          stage={
+            <div className="relative isolate aspect-[4/5] w-full overflow-hidden sm:aspect-[16/10]" style={ground}>
+              <span className={`absolute left-4 top-4 font-mono text-[10px] uppercase tracking-[0.08em] ${dark ? 'text-paper/50' : 'text-ink/50'}`}>{t.contrailHint}</span>
+              <Contrail theme={theme} arrow={arrow} autoplay />
+            </div>
+          }
+          options={
+            <>
+              <Choice label={t.contrailCursor}>
+                <Pick on={arrow} label={t.contrailArrow} onClick={() => setArrow(true)}><span className="px-1">{t.contrailArrow}</span></Pick>
+                <Pick on={!arrow} label={t.contrailPlain} onClick={() => setArrow(false)}><span className="px-1">{t.contrailPlain}</span></Pick>
+              </Choice>
+              <Choice label={t.theme}>
+                <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
+                <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+              </Choice>
             </>
           }
         />

@@ -4,6 +4,7 @@
 // components/sounds/stackd-sounds/   the sounds pack
 // figma/stackd-kit/                  the StackD Kit plugin (fig_plugins/stackd-kit)
 // mac/StackD-Snow.zip                StackD Snow for Mac
+// mac/StackD-Contrail.zip            StackD Contrail for Mac
 // After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
@@ -37,6 +38,7 @@ for (const f of ['manifest.json', 'code.js', 'ui.html']) cpSync(join(kit, f), jo
 
 mkdirSync(join(pro, 'mac'))
 cpSync(join(ROOT, 'snow-mac/release/StackD-Snow.zip'), join(pro, 'mac/StackD-Snow.zip'))
+cpSync(join(ROOT, 'contrail-mac/release/StackD-Contrail.zip'), join(pro, 'mac/StackD-Contrail.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -60,6 +62,8 @@ Or let your agent install them through the StackD MCP server:
 
 ## Mac
 \`mac/StackD-Snow.zip\`: StackD Snow, snow that falls on your Mac and settles on your windows. Unzip it, drag the app to Applications and open it. It lives in the menu bar (the snowflake).
+
+\`mac/StackD-Contrail.zip\`: StackD Contrail, a trail of code behind your cursor, over every app. Open it the same way. It lives in the menu bar (the moving arrow), where you can pause it.
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.
@@ -87,6 +91,6 @@ Your key is in your Polar receipt email. New components come out often: download
 rmSync(join(OUT, 'figma.zip'), { force: true })
 execSync(`zip -qrX "${join(OUT, 'figma.zip')}" stackd-figma-kit -x "*.DS_Store"`, { cwd: work })
 
-console.log(`stackd-pro.zip: ${names.length - missing.length} components, sounds, Figma kit, Mac app`)
+console.log(`stackd-pro.zip: ${names.length - missing.length} components, sounds, Figma kit, Mac apps`)
 if (missing.length) console.log(`NOT INCLUDED (no kit/release/stackd-<name>/ folder): ${missing.join(', ')}`)
 console.log(readdirSync(join(pro, 'components')).length, 'folders in components/')

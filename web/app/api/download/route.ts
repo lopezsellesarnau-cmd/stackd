@@ -1,6 +1,6 @@
 // POST /api/download { name, email, key? } → { url }: a one-minute link to the component's zip.
 // Free components need an email; paid ones also need a StackD Pro key (or an older Gumroad key for that
-// component). name "pro" is the whole bundle, "figma" the StackD Kit plugin and "snow-mac" the Mac app: Pro key only. Every download is logged with its email.
+// component). name "pro" is the whole bundle, "figma" the StackD Kit plugin and "snow-mac" / "contrail-mac" the Mac apps: Pro key only. Every download is logged with its email.
 import { REGISTRY } from '@/registry'
 import { canGet } from '@/lib/licence'
 import { isPro } from '@/lib/pro'
@@ -8,6 +8,7 @@ import { logDownload, signedZip, zipOf } from '@/lib/downloads'
 
 export const dynamic = 'force-dynamic'
 
+const MAC: Record<string, string> = { 'snow-mac': 'StackD Snow', 'contrail-mac': 'StackD Contrail' }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const no = (error: string, status: number) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
 
@@ -21,9 +22,9 @@ export async function POST(req: Request) {
 
   let file: string
   let pro = false
-  if (name === 'pro' || name === 'figma' || name === 'snow-mac') {
-    // the whole bundle, the StackD Kit plugin for Figma, or the StackD Snow app for Mac: Pro only
-    if (!(await isPro(key))) return no(name === 'figma' ? 'The Figma plugin comes with StackD Pro.' : name === 'snow-mac' ? 'StackD Snow for Mac comes with StackD Pro.' : 'That key is not an active StackD Pro key.', 403)
+  if (name === 'pro' || name === 'figma' || Object.hasOwn(MAC, name)) {
+    // the whole bundle, the StackD Kit plugin for Figma, or a Mac app: Pro only
+    if (!(await isPro(key))) return no(name === 'figma' ? 'The Figma plugin comes with StackD Pro.' : MAC[name] ? `${MAC[name]} for Mac comes with StackD Pro.` : 'That key is not an active StackD Pro key.', 403)
     file = `${name}.zip`; pro = true
   } else {
     const entry = REGISTRY[name]

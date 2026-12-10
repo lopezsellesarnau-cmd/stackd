@@ -11,14 +11,21 @@ import { PRO_PRICE, PRO_URL } from '@/lib/pro'
 const EMAIL_KEY = 'stackd:email'
 const PRO_KEY = 'stackd:key'
 
+// These come with an app for the Mac (Pro) and have no Figma version: they are all motion
+type MacApp = 'snow-mac' | 'contrail-mac'
+const MAC: Record<string, { file: MacApp; label: string }> = {
+  'snow-layer': { file: 'snow-mac', label: 'StackD Snow for Mac' },
+  'contrail': { file: 'contrail-mac', label: 'StackD Contrail for Mac' },
+}
+
 export function GetFiles({ name, free, dark }: { name: string; free: boolean; dark?: boolean }) {
   const [email, setEmail] = useState('')
   const [key, setKey] = useState('')
   const [hasKey, setHasKey] = useState(false) // a key is saved in this browser
   const [pro, setPro] = useState(false) // and it is an active Pro key
   const [askKey, setAskKey] = useState(false)
-  const [busy, setBusy] = useState<'' | 'code' | 'figma' | 'snow-mac' | 'key'>('')
-  const mac = name === 'snow-layer' // Snow comes with its Mac app
+  const [busy, setBusy] = useState<'' | 'code' | 'figma' | MacApp | 'key'>('')
+  const mac = MAC[name]
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -51,7 +58,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
     if (!ok && free) setError('That key is not an active StackD Pro key.')
   }
 
-  async function download(what: 'code' | 'figma' | 'snow-mac') {
+  async function download(what: 'code' | 'figma' | MacApp) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setError('Please enter your email first.'); return }
     setBusy(what); setError('')
     try {
@@ -98,7 +105,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
         {codeOpen ? (
           <button type="button" onClick={() => download('code')} disabled={!!busy} className={primary}>{busy === 'code' ? 'Getting it…' : 'Code'}</button>
         ) : null}
-        {pro ? (
+        {mac ? null : pro ? (
           <button type="button" onClick={() => download('figma')} disabled={!!busy} className={secondary}>{busy === 'figma' ? 'Getting it…' : 'Figma'}</button>
         ) : (
           checkout(<>Figma <span className={tag}>Pro</span></>, secondary)
@@ -107,9 +114,9 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
       )}
       {mac ? (
         pro ? (
-          <button type="button" onClick={() => download('snow-mac')} disabled={!!busy} className={`${secondary} w-full`}>{busy === 'snow-mac' ? 'Getting it…' : 'StackD Snow for Mac'}</button>
+          <button type="button" onClick={() => download(mac.file)} disabled={!!busy} className={`${secondary} w-full`}>{busy === mac.file ? 'Getting it…' : mac.label}</button>
         ) : (
-          checkout(<>StackD Snow for Mac <span className={tag}>Pro</span></>, `${secondary} w-full`)
+          checkout(<>{mac.label} <span className={tag}>Pro</span></>, `${secondary} w-full`)
         )
       ) : null}
 
@@ -124,7 +131,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
         <p className="text-[12px] text-[#c0392b]">{error}</p>
       ) : (
         <p className={small}>
-          {pro ? 'StackD Pro: code and Figma for every component.' : free ? 'Code is free. Figma comes with StackD Pro.' : 'Code and Figma for every component, new ones almost every day.'}{' '}
+          {pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? 'Code is free. The Mac app comes with StackD Pro.' : 'Code is free. Figma comes with StackD Pro.') : 'Code and Figma for every component, new ones almost every day.'}{' '}
           {!pro && !askKey ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
         </p>
       )}
