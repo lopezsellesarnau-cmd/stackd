@@ -278,7 +278,8 @@ export function Lookbook({ looks = DEFAULT_LOOKS, cover: coverProp, onChange, au
   }, [fill])
   const width = fill ? box.w : w0 ?? BW
   const height = fill ? box.h : h0 ?? BH
-  const scale = Math.min(width / BW, height / BH)
+  // it needs at least 440 px of height for the book, its header and its footer (more is shared out around the book)
+  const scale = Math.min(width / BW, height / 440)
   const bh = height / scale
   const bookTop = Math.round((bh - H) / 2 - 6)
 
