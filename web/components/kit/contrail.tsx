@@ -10,8 +10,9 @@ import { useEffect, useRef } from 'react'
  * second later its blocks flicker to random characters and fold shut, the oldest first.
  *
  * The text sits on a fixed grid (a monospace column and a row), so the blocks line up like a terminal. One canvas,
- * pointer-events off: it never gets in the way of what is under it, and it sleeps when nothing moves. Works with
- * touch. With `arrow`, a large arrow takes the cursor's place and points the way you move. Respects reduced motion
+ * pointer-events off: it never gets in the way of what is under it, and it sleeps when nothing moves. With `arrow`,
+ * a large arrow takes the cursor's place and points the way you move. On a phone there is no arrow: your finger draws
+ * the trail, and a flick keeps gliding after you let go. Respects reduced motion
  * (the blocks just appear and fade).
  */
 
@@ -33,6 +34,9 @@ type Props = {
   autoplay?: boolean
   /** Over the whole page (fixed) instead of filling its parent (give the parent position: relative). Default false. */
   page?: boolean
+  /** On a touch screen, a finger dragged over it always draws and doesn't scroll the page. For a box made to play
+   *  with. Without it, sideways swipes draw and swipes up or down scroll as usual. Default false. */
+  draw?: boolean
   /** The arrow's colour: black on light, white on dark. Default 'light'. */
   theme?: 'light' | 'dark'
   className?: string
@@ -86,7 +90,7 @@ type Row = { text: string; parts: { off: number; len: number }[]; phase: number;
 // A block: lo..hi is what shows now, wantLo..wantHi what it is opening to (characters, from its start)
 type Block = { row: number; start: number; text: string; pair: ContrailColor; born: number; die: number; lo: number; hi: number; wantLo: number; wantHi: number }
 
-export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800, arrow = false, autoplay = false, page = false, theme = 'light', className }: Props) {
+export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800, arrow = false, autoplay = false, page = false, draw = false, theme = 'light', className }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const cvs = useRef<HTMLCanvasElement>(null)
   const dart = useRef<SVGSVGElement>(null)
@@ -183,7 +187,7 @@ export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800
     const tail = { x: 0, y: 0, row: 0, col: 0, on: false }
     const pull = (x: number, y: number, now: number) => {
       const dx = x - tail.x, dy = y - tail.y, d = Math.hypot(dx, dy)
-      const rope = arrow ? DART * 0.9 : lh * 1.4
+      const rope = arrow && !finger ? DART * 0.9 : lh * 1.4
       if (d <= rope) return
       const ux = dx / d, uy = dy / d
       tail.x = x - ux * rope; tail.y = y - uy * rope
@@ -214,6 +218,7 @@ export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800
       wake()
     }
     const leave = () => { tip = null; wake() }
+    let finger = matchMedia('(hover: none)').matches // the last one to move it was a finger (or it's a touch screen)
     let angle = -24 // of the arrow, degrees
 
     let lastUser = -1e9
@@ -228,13 +233,46 @@ export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800
       lastUser = performance.now()
       go(p.x, p.y, lastUser)
     }
-    const onPointer = (e: PointerEvent) => { if (e.pointerType !== 'touch') onMove(e.clientX, e.clientY) }
-    const onTouch = (e: TouchEvent) => {
-      const t = e.touches[0]
-      if (e.type === 'touchstart') tip = null // a new finger starts a new trail
-      if (t) onMove(t.clientX, t.clientY)
+    const onPointer = (e: PointerEvent) => { if (e.pointerType === 'touch') onFinger(e); else { finger = false; glide = null; onMove(e.clientX, e.clientY) } }
+    const onLeave = () => { if (!finger) leave() }
+
+    // a finger: it draws the trail itself (no arrow: a phone has no cursor), and a flick keeps gliding when it lifts.
+    // A swipe up or down is left to the page's scroll, unless `draw`
+    let touch: { id: number; x: number; y: number; on: boolean } | null = null
+    let path: { x: number; y: number; t: number }[] = [] // the last moments of the finger, for its speed
+    let glide: { vx: number; vy: number } | null = null
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') return
+      if (!e.isPrimary) { touch = null; return } // a second finger: a pinch, not a drawing
+      const p = local(e.clientX, e.clientY)
+      touch = p.inside ? { id: e.pointerId, x: p.x, y: p.y, on: false } : null
     }
-    const onLeave = leave
+    const onFinger = (e: PointerEvent) => {
+      if (!touch || e.pointerId !== touch.id) return
+      const p = local(e.clientX, e.clientY), now = performance.now()
+      if (!touch.on) {
+        const dx = Math.abs(p.x - touch.x), dy = Math.abs(p.y - touch.y)
+        if (Math.hypot(dx, dy) < 6) return
+        if (!draw && dy > dx) { touch = null; return }
+        touch.on = true; finger = true; playing = false; glide = null; tip = null; path = []
+        go(touch.x, touch.y, now)
+      }
+      lastUser = now
+      path.push({ x: p.x, y: p.y, t: now })
+      while (path.length > 2 && now - path[0].t > 80) path.shift()
+      go(p.x, p.y, now)
+    }
+    const onUp = (e: PointerEvent) => {
+      if (!touch || e.pointerId !== touch.id) return
+      const a = path[0], b = path[path.length - 1], now = performance.now()
+      if (touch.on && e.type === 'pointerup' && !still && path.length > 1 && now - b.t < 60) {
+        const t = Math.max(16, b.t - a.t), vx = (b.x - a.x) / t, vy = (b.y - a.y) / t
+        const k = Math.min(1, 2.5 / Math.max(0.001, Math.hypot(vx, vy))) // a hard flick, but not out of sight at once
+        glide = { vx: vx * k, vy: vy * k }
+        wake()
+      } else if (touch.on) leave()
+      touch = null
+    }
 
     // autoplay: strokes from low left to high right, each a little different
     let playing = false
@@ -256,6 +294,15 @@ export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800
       const dt = Math.min(50, now - before)
       before = now
       if (opts.current.autoplay && now - lastUser > 2500) play(now)
+      if (glide && tip) {
+        // the flick goes on by itself, slower and slower, until it stops or leaves the box
+        const x = tip.x + glide.vx * dt, y = tip.y + glide.vy * dt
+        const slow = Math.exp(-dt / 280)
+        glide.vx *= slow; glide.vy *= slow
+        lastUser = now
+        go(x, y, now)
+        if (Math.hypot(glide.vx, glide.vy) < 0.06 || x < -40 || y < -40 || x > w + 40 || y > h + 40) { glide = null; tip = null }
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
       ctx.font = font()
@@ -305,10 +352,10 @@ export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800
           }
           dart.current.style.transform = `translate(${tip.x}px, ${tip.y}px) rotate(${angle}deg)`
         }
-        dart.current.style.opacity = tip ? '1' : '0'
+        dart.current.style.opacity = tip && !finger ? '1' : '0'
       }
       // (wake, not a plain request: autoplay may already have asked for this frame)
-      if (blocks.size || turning || opts.current.autoplay) wake()
+      if (blocks.size || turning || glide || opts.current.autoplay) wake()
     }
 
     resize()
@@ -318,28 +365,29 @@ export function Contrail({ lines = LINES, colors = COLORS, size = 15, life = 800
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() })
     io.observe(el)
     addEventListener('pointermove', onPointer, { passive: true })
-    addEventListener('touchmove', onTouch, { passive: true })
-    addEventListener('touchstart', onTouch, { passive: true })
-    addEventListener('touchend', onLeave)
-    addEventListener('touchcancel', onLeave)
+    addEventListener('pointerdown', onDown, { passive: true })
+    addEventListener('pointerup', onUp)
+    addEventListener('pointercancel', onUp)
     document.documentElement.addEventListener('pointerleave', onLeave)
     // with the arrow, the system cursor is hidden over the area
     const host = page ? document.documentElement : el.parentElement
     const was = host?.style.cursor ?? ''
     if (arrow && host) host.style.cursor = 'none'
+    // what the page may still do with a finger over it: scroll up and down and zoom, or only zoom
+    const wasTouch = host?.style.touchAction ?? ''
+    if (host) host.style.touchAction = draw ? 'pinch-zoom' : 'pan-y pinch-zoom'
     wake()
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect(); io.disconnect()
       removeEventListener('pointermove', onPointer)
-      removeEventListener('touchmove', onTouch)
-      removeEventListener('touchstart', onTouch)
-      removeEventListener('touchend', onLeave)
-      removeEventListener('touchcancel', onLeave)
+      removeEventListener('pointerdown', onDown)
+      removeEventListener('pointerup', onUp)
+      removeEventListener('pointercancel', onUp)
       document.documentElement.removeEventListener('pointerleave', onLeave)
-      if (host) host.style.cursor = was
+      if (host) { host.style.cursor = was; host.style.touchAction = wasTouch }
     }
-  }, [arrow, page])
+  }, [arrow, page, draw])
 
   const ink = theme === 'dark' ? '#FFFFFF' : '#0A0A0A'
   return (

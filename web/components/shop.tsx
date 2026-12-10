@@ -170,6 +170,7 @@ const COPY = {
     contrailArrow: 'Arrow',
     contrailPlain: 'Yours',
     contrailHint: 'Move over it',
+    contrailFinger: 'Draw with your finger, or flick it',
     snowAbout: 'Snow that falls over your page and settles on your interface. Mark any element with data-snow and a soft drift builds on its top edge, following its rounded corners. Drag it and the drift goes with it; shake it and the snow slides off. Comes with StackD Snow, the same snow for your Mac.',
     snowIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Works with any component: add data-snow', 'Clear, stop and full-page or in one box', 'StackD Snow for Mac: snow on your windows'],
     sizeAbout: 'Which size, editorial: height and weight on two tape measures you drag, how you like it to fit, and the size appears huge and thin, rolling to the one that suits you. Under it the size chart in small type: a thin frame slides to the recommended column and a dot marks where your measurements fall.',
@@ -417,6 +418,7 @@ const COPY = {
     contrailArrow: 'Flecha',
     contrailPlain: 'El tuyo',
     contrailHint: 'Pasa por encima',
+    contrailFinger: 'Dibuja con el dedo, o lánzala',
     snowAbout: 'Nieve que cae sobre tu página y se posa en tu interfaz. Marca cualquier elemento con data-snow y en su borde de arriba se forma un montoncito que sigue sus esquinas redondeadas. Arrástralo y la nieve va con él; sacúdelo y se cae. Incluye StackD Snow, la misma nieve para tu Mac.',
     sizeAbout: 'Qué talla, editorial: altura y peso en dos cintas métricas que arrastras, cómo te gusta que quede, y la talla aparece enorme y fina, rodando hasta la tuya. Debajo, la tabla de tallas en tipo pequeño: un marco fino se desliza a la columna recomendada y un punto marca dónde caen tus medidas.',
     sizeIncludes: ['Código en React + Tailwind, sin otras librerías', 'Cintas métricas que se arrastran, con rueda o teclado', 'Tu propia tabla de tallas y textos en cualquier idioma', 'Talla que rueda, marco que se desliza, claro y oscuro'],
@@ -3359,6 +3361,8 @@ function ContrailTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   const [dark, setDark] = useState(false)
   const [arrow, setArrow] = useState(true)
+  const [touch, setTouch] = useState(false) // a touch screen: no cursor, so no arrow to choose
+  useEffect(() => setTouch(matchMedia('(hover: none)').matches), [])
   const theme = dark ? 'dark' : 'light'
   const ground = { background: dark ? '#0B0A09' : '#FFFFFF' }
   return (
@@ -3381,16 +3385,18 @@ function ContrailTile({ t }: { t: T }) {
           onClose={() => setOpen(false)}
           stage={
             <div className="relative isolate aspect-[4/5] w-full overflow-hidden sm:aspect-[16/10]" style={ground}>
-              <span className={`absolute left-4 top-4 font-mono text-[10px] uppercase tracking-[0.08em] ${dark ? 'text-paper/50' : 'text-ink/50'}`}>{t.contrailHint}</span>
-              <Contrail theme={theme} arrow={arrow} autoplay />
+              <span className={`absolute left-4 top-4 font-mono text-[10px] uppercase tracking-[0.08em] ${dark ? 'text-paper/50' : 'text-ink/50'}`}>{touch ? t.contrailFinger : t.contrailHint}</span>
+              <Contrail theme={theme} arrow={arrow} draw autoplay />
             </div>
           }
           options={
             <>
-              <Choice label={t.contrailCursor}>
-                <Pick on={arrow} label={t.contrailArrow} onClick={() => setArrow(true)}><span className="px-1">{t.contrailArrow}</span></Pick>
-                <Pick on={!arrow} label={t.contrailPlain} onClick={() => setArrow(false)}><span className="px-1">{t.contrailPlain}</span></Pick>
-              </Choice>
+              {touch ? null : (
+                <Choice label={t.contrailCursor}>
+                  <Pick on={arrow} label={t.contrailArrow} onClick={() => setArrow(true)}><span className="px-1">{t.contrailArrow}</span></Pick>
+                  <Pick on={!arrow} label={t.contrailPlain} onClick={() => setArrow(false)}><span className="px-1">{t.contrailPlain}</span></Pick>
+                </Choice>
+              )}
               <Choice label={t.theme}>
                 <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
                 <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
