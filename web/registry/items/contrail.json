@@ -16,8 +16,8 @@
     }
   ],
   "meta": {
-    "free": true,
-    "price": 0,
+    "free": false,
+    "price": 7,
     "gumroad": "https://arnolop.gumroad.com/l/contrail"
   }
 }

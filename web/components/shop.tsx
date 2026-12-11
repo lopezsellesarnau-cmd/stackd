@@ -164,8 +164,8 @@ const COPY = {
     chromeAbout: 'A shape in flat, dull grey, until the cursor comes. Around it the shape is painted in hard bands from the rim of every stroke to its core: polished chrome, or a colour map like a heat camera. Right under the pointer the cores open into rings and the strokes thin, like something melting. Press it for the next shape: the Bot (it watches you and blinks), your word, an asterisk, a flower or waves.',
     cookiesAbout: 'A cookie banner where the Bot holds the cookie, and the cookie is the consent: every kind you allow adds its chocolate chips, every one you turn off takes them away. Accept all and the Bot eats it, bite by bite. Only the necessary ones and it keeps a plain biscuit and nods. Customize opens a jelly switch for each kind. It remembers the choice and tells your code.',
     avatarAbout: 'A profile picture uploader set like a portrait in a magazine. Empty, the Bot stands in for you between crop marks, watching your cursor; drag a photo over it and the marks close in. Drop it (or choose one) and the photo is uncovered from the top. Drag to move it, scroll or pinch to zoom, with thirds on the frame while you move it. Save gives your code a square image, and the caption reads its size.',
-    contrailAbout: 'Your cursor leaves a trail of code behind it, like the line a plane draws across the sky. Small coloured blocks stack into a staircase along your path, and a second later they flicker and fold shut, the oldest first. Put it in one section or over the whole page, with your own lines and colours. With StackD Pro, the same trail follows your cursor across your whole Mac.',
-    contrailIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Your own lines of code, colours, size and timing', 'One section or the whole page, mouse and touch', 'StackD Contrail for Mac, with StackD Pro'],
+    contrailAbout: 'Your cursor leaves a trail of code behind it, like the line a plane draws across the sky. Small coloured blocks stack into a staircase along your path, and a second later they flicker and fold shut, the oldest first. Put it in one section or over the whole page, with your own lines and colours. Comes with StackD Contrail, the same trail behind your cursor across your whole Mac.',
+    contrailIncludes: ['React + Tailwind code, one canvas, no other libraries', 'Your own lines of code, colours, size and timing', 'One section or the whole page, mouse and touch', 'StackD Contrail for Mac: the trail over every app'],
     contrailCursor: 'Cursor',
     contrailArrow: 'Arrow',
     contrailPlain: 'Yours',
@@ -412,8 +412,8 @@ const COPY = {
     chromeAbout: 'Una forma en gris plano y apagado, hasta que llega el cursor. A su alrededor se pinta en bandas duras del borde de cada trazo a su núcleo: cromo pulido, o un mapa de color como una cámara térmica. Justo bajo el puntero los núcleos se abren en anillos y los trazos se adelgazan, como algo que se derrite. Púlsala para cambiar de forma: el Bot (te mira y parpadea), tu palabra, un asterisco, una flor u ondas.',
     cookiesAbout: 'Un banner de cookies donde el Bot sostiene la galleta, y la galleta es el consentimiento: cada tipo que permites añade sus pepitas de chocolate, cada uno que apagas se las quita. Acepta todo y el Bot se la come, mordisco a mordisco. Solo las necesarias y se queda una galleta sencilla y asiente. Personalizar abre un interruptor de gelatina para cada tipo. Recuerda la elección y se la cuenta a tu código.',
     avatarAbout: 'Para subir la foto de perfil, compuesto como un retrato de revista. Vacío, el Bot ocupa tu sitio entre marcas de corte y sigue tu cursor; arrastra una foto encima y las marcas se cierran. Suéltala (o elígela) y la foto se destapa desde arriba. Arrástrala para moverla y haz scroll o pellizca para el zoom, con los tercios en el marco mientras la mueves. Guardar le da a tu código una imagen cuadrada y el pie dice su tamaño.',
-    contrailAbout: 'Tu cursor deja detrás una estela de código, como la línea que dibuja un avión en el cielo. Pequeños bloques de color se apilan en escalera siguiendo tu camino, y un segundo después parpadean y se pliegan, los más antiguos primero. Ponla en una sección o en toda la página, con tus propias líneas y colores. Con StackD Pro, la misma estela sigue tu cursor por todo tu Mac.',
-    contrailIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Tus líneas de código, colores, tamaño y duración', 'En una sección o en toda la página, con ratón o con el dedo', 'StackD Contrail para Mac, con StackD Pro'],
+    contrailAbout: 'Tu cursor deja detrás una estela de código, como la línea que dibuja un avión en el cielo. Pequeños bloques de color se apilan en escalera siguiendo tu camino, y un segundo después parpadean y se pliegan, los más antiguos primero. Ponla en una sección o en toda la página, con tus propias líneas y colores. Incluye StackD Contrail, la misma estela detrás de tu cursor por todo tu Mac.',
+    contrailIncludes: ['Código en React + Tailwind, un canvas, sin otras librerías', 'Tus líneas de código, colores, tamaño y duración', 'En una sección o en toda la página, con ratón o con el dedo', 'StackD Contrail para Mac: la estela sobre todas las apps'],
     contrailCursor: 'Cursor',
     contrailArrow: 'Flecha',
     contrailPlain: 'El tuyo',
@@ -665,7 +665,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 // Squeeze button and Split list are free, like the next new ones for now
 const PRICE: Partial<Record<Id, string>> = {
   // a Pro sound (the free five have no price)
-  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro' }
+  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro', contrail: 'Pro' }
 
 
 // Body colour, and the eye colour that reads on it
@@ -723,7 +723,7 @@ const GUMROAD: Record<Id, string> = {
   density: '/components/density-grid', // free, downloaded from the site
   product: '/components/product-page', // free, downloaded from the site
   order: '/components/order-tracker', // free, downloaded from the site
-  contrail: '/components/contrail', // free, downloaded from the site
+  contrail: '/components/contrail', // StackD Pro only (code and Mac app): no Gumroad product
   setup: '/components/workspace-setup', // free, downloaded from the site
   size: '/components/size-guide', // free, downloaded from the site
   fit: '/components/fit-preview', // free, downloaded from the site
@@ -3382,6 +3382,7 @@ function ContrailTile({ t }: { t: T }) {
           includes={t.contrailIncludes}
           usage={`<section className="relative">\n  …\n  <Contrail${arrow ? ' arrow' : ''}${dark ? ' theme="dark"' : ''} />\n</section>`}
           href={GUMROAD.contrail}
+          price={PRICE.contrail}
           onClose={() => setOpen(false)}
           stage={
             <div className="relative isolate aspect-[4/5] w-full overflow-hidden sm:aspect-[16/10]" style={ground}>

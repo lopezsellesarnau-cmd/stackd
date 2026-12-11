@@ -131,7 +131,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
         <p className="text-[12px] text-[#c0392b]">{error}</p>
       ) : (
         <p className={small}>
-          {pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? 'Code is free. The Mac app comes with StackD Pro.' : 'Code is free. Figma comes with StackD Pro.') : 'Code and Figma for every component, new ones almost every day.'}{' '}
+          {pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? 'Code is free. The Mac app comes with StackD Pro.' : 'Code is free. Figma comes with StackD Pro.') : mac ? `The code and ${mac.label} come with StackD Pro.` : 'Code and Figma for every component, new ones almost every day.'}{' '}
           {!pro && !askKey ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
         </p>
       )}
