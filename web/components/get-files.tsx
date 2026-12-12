@@ -11,9 +11,10 @@ import { PRO_PRICE, PRO_URL } from '@/lib/pro'
 const EMAIL_KEY = 'stackd:email'
 const PRO_KEY = 'stackd:key'
 
-// These come with an app for the Mac (Pro) and have no Figma version: they are all motion
-type MacApp = 'snow-mac' | 'contrail-mac'
-const MAC: Record<string, { file: MacApp; label: string }> = {
+// These come with an app for the Mac (Pro). Most are all motion and have no Figma version; the Bot has both.
+type MacApp = 'snow-mac' | 'contrail-mac' | 'bot-mac'
+const MAC: Record<string, { file: MacApp; label: string; figma?: boolean }> = {
+  'bot': { file: 'bot-mac', label: 'StackD Bot for Mac', figma: true },
   'snow-layer': { file: 'snow-mac', label: 'StackD Snow for Mac' },
   'contrail': { file: 'contrail-mac', label: 'StackD Contrail for Mac' },
 }
@@ -105,7 +106,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
         {codeOpen ? (
           <button type="button" onClick={() => download('code')} disabled={!!busy} className={primary}>{busy === 'code' ? 'Getting it…' : 'Code'}</button>
         ) : null}
-        {mac ? null : pro ? (
+        {mac && !mac.figma ? null : pro ? (
           <button type="button" onClick={() => download('figma')} disabled={!!busy} className={secondary}>{busy === 'figma' ? 'Getting it…' : 'Figma'}</button>
         ) : (
           checkout(<>Figma <span className={tag}>Pro</span></>, secondary)
@@ -131,7 +132,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
         <p className="text-[12px] text-[#c0392b]">{error}</p>
       ) : (
         <p className={small}>
-          {pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? 'Code is free. The Mac app comes with StackD Pro.' : 'Code is free. Figma comes with StackD Pro.') : mac ? `The code and ${mac.label} come with StackD Pro.` : 'Code and Figma for every component, new ones almost every day.'}{' '}
+          {pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? (mac.figma ? 'Code is free. Figma and the Mac app come with StackD Pro.' : 'Code is free. The Mac app comes with StackD Pro.') : 'Code is free. Figma comes with StackD Pro.') : mac ? `The code and ${mac.label} come with StackD Pro.` : 'Code and Figma for every component, new ones almost every day.'}{' '}
           {!pro && !askKey ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
         </p>
       )}

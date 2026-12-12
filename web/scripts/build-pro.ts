@@ -5,6 +5,7 @@
 // figma/stackd-kit/                  the StackD Kit plugin (fig_plugins/stackd-kit)
 // mac/StackD-Snow.zip                StackD Snow for Mac
 // mac/StackD-Contrail.zip            StackD Contrail for Mac
+// mac/StackD-Bot.zip                 StackD Bot for Mac
 // After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
@@ -39,6 +40,7 @@ for (const f of ['manifest.json', 'code.js', 'ui.html']) cpSync(join(kit, f), jo
 mkdirSync(join(pro, 'mac'))
 cpSync(join(ROOT, 'snow-mac/release/StackD-Snow.zip'), join(pro, 'mac/StackD-Snow.zip'))
 cpSync(join(ROOT, 'contrail-mac/release/StackD-Contrail.zip'), join(pro, 'mac/StackD-Contrail.zip'))
+cpSync(join(ROOT, 'bot-mac/release/StackD-Bot.zip'), join(pro, 'mac/StackD-Bot.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -64,6 +66,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Snow.zip\`: StackD Snow, snow that falls on your Mac and settles on your windows. Unzip it, drag the app to Applications and open it. It lives in the menu bar (the snowflake).
 
 \`mac/StackD-Contrail.zip\`: StackD Contrail, a trail of code behind your cursor, over every app. Open it the same way. It lives in the menu bar (the moving arrow), where you can pause it.
+
+\`mac/StackD-Bot.zip\`: StackD Bot, the hex Bot living on your Mac. Its eyes follow your cursor; click it to chat with Claude (your own API key), find files and save them to folders, and it watches your sites and worries if one goes down. Open it the same way. It lives in the menu bar (the hexagon), where you pick its shape and colour.
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.
