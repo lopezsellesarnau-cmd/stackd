@@ -2,10 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BlogShell } from '@/components/post'
 import { CopyCommand } from '@/components/copy-command'
 import { LiveTile } from '@/components/live-tile'
-import { BackButton } from '@/components/back-button'
 import { EmailGate, GetFiles } from '@/components/get-files'
 import { PRO_URL } from '@/lib/pro'
 import { REGISTRY } from '@/registry'
@@ -37,15 +35,21 @@ export function generateMetadata({ params }: { params: { name: string } }): Meta
   }
 }
 
-const PROSE =
-  'text-[15px] leading-[1.65] text-fg-muted [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_code]:mono [&_code]:text-[13px] [&_code]:text-ink [&_h3]:mt-6 [&_h3]:text-[11px] [&_h3]:uppercase [&_h3]:tracking-[0.08em] [&_h3]:text-ink [&_li]:mt-1 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-line [&_pre]:p-4 [&_pre]:text-[12.5px] [&_strong]:font-medium [&_strong]:text-ink [&_table]:mt-3 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-[13.5px] [&_td]:border-t [&_td]:border-line [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top [&_th]:pb-2 [&_th]:pr-4 [&_th]:text-left [&_th]:font-medium [&_th]:text-ink [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5'
+// Since 12 dec 2026 in the home's black, 6TM-like style: the live tile on the left, a big title, the price and the
+// downloads on the right, a ticker, then the details as ruled sections and four related cards.
+const GROTESK = '"Helvetica Neue", Helvetica, Arial, sans-serif'
+const SERIF = '"Iowan Old Style", "Times New Roman", Georgia, serif'
+const MINI = new Set(['bot', 'contrail', 'snow-layer'])
 
-// A section: its name in small capitals over a hairline, on the left on wide screens, the text beside it
+const PROSE =
+  'text-[14px] leading-[1.6] text-white/70 [&_a]:text-white [&_a]:underline [&_a]:underline-offset-4 [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-white [&_h3]:mt-6 [&_h3]:text-[12px] [&_h3]:font-medium [&_h3]:text-white [&_li]:mt-1 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-white/20 [&_pre]:p-4 [&_pre]:text-[12px] [&_strong]:font-medium [&_strong]:text-white [&_table]:mt-3 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-[13px] [&_td]:border-t [&_td]:border-white/15 [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top [&_th]:pb-2 [&_th]:pr-4 [&_th]:text-left [&_th]:font-medium [&_th]:text-white [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5'
+
+// A section: its name on the left over a hairline, the text beside it
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-14 grid gap-x-10 gap-y-3 border-t border-ink pt-2 grid-cols-[minmax(0,1fr)] md:grid-cols-[14rem_minmax(0,1fr)]">
-      <h2 className="text-[11px] font-normal uppercase tracking-[0.08em]">{title}</h2>
-      <div className="min-w-0 max-w-[72ch]">{children}</div>
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-3 border-b border-white/15 px-3.5 pb-10 pt-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <h2 className="text-[12px] font-medium">{title}</h2>
+      <div className="min-w-0 max-w-[76ch]">{children}</div>
     </section>
   )
 }
@@ -61,7 +65,8 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
   const needsBot = item.registryDependencies?.some((d) => d.endsWith('/bot.json'))
   const deps = item.dependencies ?? []
   const { intro, sections } = readmeParts(e.readme)
-  const related = Object.entries(CATALOG).filter(([n, c]) => c.cat === place.cat && n !== e.name && REGISTRY[n]).slice(0, 6)
+  const others = Object.entries(CATALOG).filter(([n]) => n !== e.name && REGISTRY[n])
+  const related = [...others.filter(([, c]) => c.cat === place.cat), ...others.filter(([, c]) => c.cat !== place.cat && c.cat !== 'sounds')].slice(0, 4)
   const install = e.free ? `npx shadcn@latest add ${SITE}/r/${e.name}.json` : `npx shadcn@latest add @stackd/${e.name}`
   const prompt = `Add the StackD ${e.title} component to this project. Use the StackD MCP server: call get_component with { "name": "${e.name}" }, write the files at the paths it gives and install any npm packages it lists. Then use it where it fits, following its README for the props, and keep its own styles.${e.free ? '' : ' It is a paid component: if the server says it needs a licence, tell me where to buy it.'}`
   const ld = {
@@ -75,112 +80,124 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
     brand: { '@type': 'Brand', name: 'StackD' },
     offers: { '@type': 'Offer', price: e.free ? '0' : '59', priceCurrency: 'EUR', url: e.free ? `${SITE}/components/${e.name}` : PRO_URL, availability: 'https://schema.org/InStock' },
   }
+  const facts: [string, string[]][] = [
+    ['What you get', [sound ? 'TypeScript, Web Audio, and the WAV' : 'React + Tailwind, TypeScript', `${lines.toLocaleString('en')} lines in ${files.length} file${files.length > 1 ? 's' : ''}`, ...(MINI.has(e.name) ? ['An app for your Mac (StackD Pro)'] : [])]],
+    ['Needs', [needsBot ? 'The Bot (installed with it)' : '', ...deps].filter(Boolean).length ? [needsBot ? 'The Bot (installed with it)' : '', ...deps].filter(Boolean) : [sound ? 'Nothing: any web app' : 'React and Tailwind only']],
+    ['For your AI', ['StackD MCP server', 'shadcn registry']],
+  ]
+  const tick = `${e.title} - ${CAT_LABEL[place.cat]} by StackD`
 
   return (
-    <BlogShell tight here="components">
+    <div className="min-h-screen bg-[#0B0B0A] text-[12px] leading-[1.4] text-white" style={{ fontFamily: GROTESK }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
-      <div className="mx-auto max-w-[1240px]">
-        <div className="flex items-baseline justify-between gap-4">
-          <BackButton />
-          <nav aria-label="Breadcrumb" className="hidden font-mono text-[10px] uppercase tracking-[0.02em] text-fg-dim sm:block">
-            <Link href="/" className="hover:text-ink">Components</Link> / {CAT_LABEL[place.cat]} / <span className="text-ink">{e.title}</span>
-          </nav>
-        </div>
+      <style>{'@keyframes cp-tick { to { transform: translateX(-50%) } }'}</style>
 
-        {/* the component, live (the store's own tile; Open shows every option), and what it is beside it */}
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-          <div className="w-full">
-            <LiveTile id={place.id}>
-              <Image src={`/components/${e.name}.webp`} alt={`${e.title}, the StackD component`} width={720} height={720} priority className={`h-auto w-full ${place.wide ? 'max-h-[520px] object-cover' : ''}`} />
-            </LiveTile>
+      <header className="grid grid-cols-[auto_1fr_auto] items-center gap-10 border-b border-white/15 px-3.5 py-2.5">
+        <Link href="/" className="text-[22px] leading-none" style={{ fontFamily: SERIF }}>StackD<sup className="text-[.45em]">®</sup></Link>
+        <nav aria-label="Breadcrumb" className="hidden justify-center gap-2 text-white/60 sm:flex">
+          <Link href="/#components" className="hover:text-white">Components</Link><span>/</span><span>{CAT_LABEL[place.cat]}</span><span>/</span><span className="text-white">{e.title}</span>
+        </nav>
+        <nav className="flex gap-5"><Link href="/skill" className="hover:opacity-60">Agent skill</Link><Link href="/blog" className="hover:opacity-60">Blog</Link></nav>
+      </header>
+
+      <main id="contenido">
+        {/* the component, live, on the left; what it is and how to get it on the right */}
+        <div className="grid grid-cols-[minmax(0,1fr)] border-b border-white/15 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <div className="border-white/15 p-3.5 lg:border-r">
+            {/* the tiles draw their own controls in ink, so they sit on the store's light grey */}
+            <div className="overflow-hidden bg-card text-ink">
+              <LiveTile id={place.id}>
+                <Image src={`/components/${e.name}.webp`} alt={`${e.title}, the StackD component`} width={720} height={720} priority className={`h-auto w-full ${place.wide ? 'max-h-[520px] object-cover' : ''}`} />
+              </LiveTile>
+            </div>
+            <p className="pb-3 pt-8 text-center text-[11px] font-medium uppercase tracking-[0.04em]">Files</p>
+            <ul className="border border-white/15 p-4 font-mono text-[11px] leading-[1.9] text-white/70">
+              {files.map((f) => <li key={f}>{f}</li>)}
+            </ul>
           </div>
 
-          <div className="lg:sticky lg:top-16">
-            <p className="flex items-baseline justify-between text-[11px] uppercase tracking-[0.08em]">
-              <span>{CAT_LABEL[place.cat]}</span>
-              <span className="font-mono text-[10px] tracking-[0.02em] text-fg-dim">{e.free ? 'Free' : 'StackD Pro'}</span>
-            </p>
-            <h1 className="mt-5 text-[40px] font-light leading-[0.98] tracking-[-0.03em] sm:text-[60px]">{e.title}</h1>
-            <p className="mt-5 max-w-[48ch] text-[15px] leading-[1.55] text-fg-muted">{e.description}</p>
-            <div className="mt-7 max-w-[360px]">
-              <GetFiles name={e.name} free={e.free} />
-            </div>
-            <Link href={`/#${place.id}`} className="mt-5 inline-block text-[11px] uppercase tracking-[0.08em] underline underline-offset-4 hover:opacity-60">See it in the store</Link>
-
-            {/* the facts, one per ruled line */}
-            <dl className="mt-10 border-b border-line text-[13px]">
-              {([
-                ['Code', `${sound ? 'TypeScript, Web Audio' : 'React + Tailwind, TypeScript'} · ${lines.toLocaleString('en')} lines`],
-                ['Files', files.join(', ')],
-                ['Needs', [needsBot ? 'The Bot (installed with it)' : '', ...deps].filter(Boolean).join(', ') || (sound ? 'Nothing: any web app' : 'React and Tailwind only')],
-                ['Agents', 'MCP server and shadcn registry'],
-              ] as [string, string][]).map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-4 border-t border-line py-2.5">
-                  <dt className="text-[11px] uppercase tracking-[0.08em] text-fg-dim">{k}</dt>
-                  <dd className={k === 'Files' ? 'break-words font-mono text-[11px] leading-[1.8]' : ''}>{v}</dd>
+          <div className="self-start px-3.5 pb-14 pt-3.5 lg:sticky lg:top-0">
+            <h1 className="text-[clamp(40px,4.9vw,74px)] font-normal leading-[1.02] tracking-[-0.03em]">{e.title}{sound ? '' : MINI.has(e.name) ? ' - React + Mac App' : ' - React Component'}</h1>
+            <p className="mt-1.5">{CAT_LABEL[place.cat]} · StackD</p>
+            <p className="mb-6 mt-6 text-[26px] tracking-[-0.02em]">{e.free ? 'Free' : '€59 / year'}{e.free ? null : <span className="ml-2 text-[12px] tracking-normal text-white/60">with StackD Pro, every component</span>}</p>
+            <div className="max-w-[520px]"><GetFiles name={e.name} free={e.free} dark /></div>
+            <p className="mt-6 max-w-[76ch] text-[13px] leading-[1.55] text-white/80">{e.description}</p>
+            <div className="mt-6 grid gap-5 sm:grid-cols-3">
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <h3 className="font-medium text-white/80">{k}</h3>
+                  <ul className="text-white/55">{v.map((x) => <li key={x}>• {x}</li>)}</ul>
                 </div>
               ))}
-            </dl>
+            </div>
           </div>
         </div>
 
-        {/* the details, as sections with their names on the left */}
-        <div className="mt-6">
-          {intro ? <Section title="About"><div className={PROSE} dangerouslySetInnerHTML={{ __html: markdown(intro) }} /></Section> : null}
-
-          <Section title="Install">
-            {e.free ? null : (
-              <>
-                <p className="mb-3 mt-2 text-[14px] text-fg-muted">Once: add the StackD registry to <code className="mono text-[13px]">components.json</code>, with the licence key from your receipt in <code className="mono text-[13px]">STACKD_LICENSE_KEY</code> (in <code className="mono text-[13px]">.env.local</code>):</p>
-                <CopyCommand text={'"registries": {\n  "@stackd": {\n    "url": "https://www.stackd.codes/r/{name}.json",\n    "headers": { "X-License-Key": "${STACKD_LICENSE_KEY}" }\n  }\n}'} />
-              </>
-            )}
-            <p className="mb-3 mt-5 text-[14px] text-fg-muted first:mt-2">With the shadcn CLI:</p>
-            {e.free ? <EmailGate><CopyCommand text={install} /></EmailGate> : <CopyCommand text={install} />}
-            <p className="mb-3 mt-5 text-[14px] text-fg-muted">Or let your agent add it through the StackD MCP server (StackD Pro), with your licence key:</p>
-            <CopyCommand text={'claude mcp add --transport http stackd https://www.stackd.codes/mcp --header "Authorization: Bearer YOUR_STACKD_PRO_KEY"'} />
-          </Section>
-
-          <Section title="Prompt for your agent">
-            <p className="mb-3 mt-2 text-[14px] text-fg-muted">Paste it into Claude Code, Cursor, Codex or VS Code once the MCP server is connected with your StackD Pro key.</p>
-            <CopyCommand text={prompt} wrap />
-          </Section>
-
-          {sections.map((s) => (
-            <Section key={s.title} title={s.title}>
-              <div className={PROSE} dangerouslySetInnerHTML={{ __html: markdown(s.body) }} />
-            </Section>
-          ))}
+        {/* the ticker */}
+        <div className="overflow-hidden whitespace-nowrap border-b border-white/15 py-2" aria-hidden>
+          <div className="inline-flex items-center gap-8 text-[34px] tracking-[-0.02em]" style={{ animation: 'cp-tick 40s linear infinite' }}>
+            {Array.from({ length: 8 }, (_, i) => <span key={i} className="inline-flex items-center gap-8">{tick}<i className="inline-block h-0.5 w-36 bg-white" /></span>)}
+          </div>
         </div>
 
+        {/* the details */}
+        <h2 className="border-b border-white/15 px-3.5 pb-7 pt-24 text-[clamp(36px,4.6vw,68px)] font-normal leading-none tracking-[-0.025em]">Details</h2>
+        {intro ? <Section title="About"><div className={PROSE} dangerouslySetInnerHTML={{ __html: markdown(intro) }} /></Section> : null}
+
+        <Section title="Install">
+          {e.free ? null : (
+            <>
+              <p className="mb-3 text-[14px] text-white/70">Once: add the StackD registry to <code className="font-mono text-[12.5px] text-white">components.json</code>, with the licence key from your receipt in <code className="font-mono text-[12.5px] text-white">STACKD_LICENSE_KEY</code> (in <code className="font-mono text-[12.5px] text-white">.env.local</code>):</p>
+              <CopyCommand dark text={'"registries": {\n  "@stackd": {\n    "url": "https://www.stackd.codes/r/{name}.json",\n    "headers": { "X-License-Key": "${STACKD_LICENSE_KEY}" }\n  }\n}'} />
+            </>
+          )}
+          <p className="mb-3 mt-5 text-[14px] text-white/70 first:mt-0">With the shadcn CLI:</p>
+          {e.free ? <EmailGate dark><CopyCommand dark text={install} /></EmailGate> : <CopyCommand dark text={install} />}
+          <p className="mb-3 mt-5 text-[14px] text-white/70">Or let your agent add it through the StackD MCP server (StackD Pro), with your licence key:</p>
+          <CopyCommand dark text={'claude mcp add --transport http stackd https://www.stackd.codes/mcp --header "Authorization: Bearer YOUR_STACKD_PRO_KEY"'} />
+        </Section>
+
+        <Section title="Prompt for your agent">
+          <p className="mb-3 text-[14px] text-white/70">Paste it into Claude Code, Cursor, Codex or VS Code once the MCP server is connected with your StackD Pro key.</p>
+          <CopyCommand dark text={prompt} wrap />
+        </Section>
+
+        {sections.map((s) => (
+          <Section key={s.title} title={s.title}>
+            <div className={PROSE} dangerouslySetInnerHTML={{ __html: markdown(s.body) }} />
+          </Section>
+        ))}
+
+        {/* related, as the home's cards */}
         {related.length ? (
-          <div><Section title={`More in ${CAT_LABEL[place.cat]}`}>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <>
+            <h2 className="border-b border-white/15 px-3.5 pb-7 pt-28 text-[clamp(36px,4.6vw,68px)] font-normal leading-none tracking-[-0.025em]">More like this</h2>
+            <ul className="grid grid-cols-2 sm:grid-cols-4">
               {related.map(([n]) => (
-                <li key={n}>
+                <li key={n} className="border-b border-r border-white/15 p-3.5 pb-5 sm:[&:nth-child(4n)]:border-r-0">
                   <Link href={`/components/${n}`} className="group block">
-                    <Image src={`/components/${n}.webp`} alt="" width={360} height={360} className="h-auto w-full bg-card transition-opacity group-hover:opacity-85" />
-                    <p className="mt-2 flex items-baseline justify-between gap-3 text-[11px] uppercase tracking-[0.08em]">
-                      <span className="truncate underline-offset-4 group-hover:underline">{REGISTRY[n].title}</span>
-                      <span className="shrink-0 font-mono text-[10px] tracking-[0.02em] text-fg-dim">{REGISTRY[n].free ? 'Free' : 'Pro'}</span>
-                    </p>
+                    <div className="aspect-square overflow-hidden bg-[#161615]">
+                      <Image src={`/components/${n}.webp`} alt="" width={360} height={360} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                    </div>
+                    <span className="mt-3 block">{REGISTRY[n].title}</span>
+                    <span className={REGISTRY[n].free ? 'text-[#C6F432]' : 'text-white/60'}>{REGISTRY[n].free ? 'Free' : 'StackD Pro'}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </Section></div>
+          </>
         ) : null}
 
         {POSTS.length ? (
-          <div><Section title="From the blog">
-            <ul className="mt-3 flex flex-col gap-2">
+          <Section title="From the blog">
+            <ul className="flex flex-col gap-2">
               {POSTS.map((p) => (
-                <li key={p.slug}><Link href={`/blog/${p.slug}`} className="text-[17px] font-light underline-offset-4 hover:underline">{p.title} →</Link></li>
+                <li key={p.slug}><Link href={`/blog/${p.slug}`} className="text-[17px] underline-offset-4 hover:underline">{p.title} →</Link></li>
               ))}
             </ul>
-          </Section></div>
+          </Section>
         ) : null}
-      </div>
-    </BlogShell>
+      </main>
+    </div>
   )
 }
