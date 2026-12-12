@@ -46,6 +46,7 @@ cpSync(join(ROOT, 'bot-mac/release/StackD-Bot.zip'), join(pro, 'mac/StackD-Bot.z
 cpSync(join(ROOT, 'radial-mac/release/StackD-Radial.zip'), join(pro, 'mac/StackD-Radial.zip'))
 cpSync(join(ROOT, 'finish-mac/release/StackD-Finish.zip'), join(pro, 'mac/StackD-Finish.zip'))
 cpSync(join(ROOT, 'ship-mac/release/StackD-Ship.zip'), join(pro, 'mac/StackD-Ship.zip'))
+cpSync(join(ROOT, 'sale-mac/release/StackD-Sale.zip'), join(pro, 'mac/StackD-Sale.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -79,6 +80,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Finish.zip\`: StackD Finish, the Focus timer's notch for your terminal. A command that runs a while shows in the notch with the Bot and the time, then how it ended; Claude Code shows when it finishes and when it wants to run something, with Allow and Deny in the notch. Open it the same way: on first launch it asks to connect your terminal (one line in ~/.zshrc) and Claude Code (hooks in ~/.claude/settings.json, a copy is kept). It lives in the menu bar (the checkered flag).
 
 \`mac/StackD-Ship.zip\`: StackD Ship, the Rolling status card under your menu bar. Your Vercel deployments and GitHub Actions runs show in a card while they run, the word rolling with each step, then green or red at the end. Open it the same way: on first launch it asks for a read-only Vercel or GitHub token (it stays in your Keychain). It lives in the menu bar (the arrow).
+
+\`mac/StackD-Sale.zip\`: StackD Sale, the Sale card under your menu bar. Today's total in the menu bar; each new Stripe or Polar sale drops in as a bank card that floats and tilts, with the rainbow sound. Open it the same way: on first launch it asks for a read-only Stripe key or Polar token (it stays in your Keychain). It lives in the menu bar (today's total).
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.

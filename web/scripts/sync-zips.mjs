@@ -3,7 +3,7 @@
 //   node scripts/sync-zips.mjs          → shows what would change
 //   node scripts/sync-zips.mjs --upload → uploads it
 // What goes up: the zip of every component and sound with a page (lib/catalog.ts), whatever is already in the
-// bucket, StackD Pro (pro.zip), the Figma plugin (figma.zip) and the Mac apps (snow-mac.zip, contrail-mac.zip, bot-mac.zip, radial-mac.zip, finish-mac.zip, ship-mac.zip).
+// bucket, StackD Pro (pro.zip), the Figma plugin (figma.zip) and the Mac apps (snow-mac.zip, contrail-mac.zip, bot-mac.zip, radial-mac.zip, finish-mac.zip, ship-mac.zip, sale-mac.zip).
 // A zip counts as changed when its MD5 differs from the bucket's eTag. Needs SUPABASE_URL and SUPABASE_SECRET_KEY
 // (web/.env.local).
 import { readFileSync, existsSync } from 'node:fs'
@@ -33,6 +33,7 @@ const OTHER = {
   'radial-mac.zip': join(homedir(), 'StackD/radial-mac/release/StackD-Radial.zip'),
   'finish-mac.zip': join(homedir(), 'StackD/finish-mac/release/StackD-Finish.zip'),
   'ship-mac.zip': join(homedir(), 'StackD/ship-mac/release/StackD-Ship.zip'),
+  'sale-mac.zip': join(homedir(), 'StackD/sale-mac/release/StackD-Sale.zip'),
 }
 const local = (file) => OTHER[file] ?? join(RELEASE, `stackd-${file}`)
 

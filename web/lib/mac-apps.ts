@@ -1,6 +1,6 @@
 // The StackD apps for the Mac (StackD Pro): one page each at /mac/<slug>
 export type MacApp = {
-  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'contrail' | 'snow'
+  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -75,6 +75,22 @@ export const MAC_APPS: MacApp[] = [
       ['Your tokens stay here', 'Connect with a read-only token for Vercel, GitHub or both. They stay in your Keychain and the app talks only to Vercel and GitHub, every 15 seconds while something runs and every minute otherwise.'],
     ],
     size: '280 KB',
+  },
+  {
+    slug: 'sale',
+    name: 'StackD Sale',
+    component: 'sale-card',
+    tile: 'sale',
+    icon: "today's total",
+    line: "Today's sales in your menu bar, and every new one as a bank card that drops in and floats.",
+    about: "The Sale card, for your Mac. Today's total sits in the menu bar. When a Stripe or Polar sale comes in, it drops in under it as a bank card in pink: your business, the amount big, what was sold and where, today's sales by hour with the new one rising in rainbow. It floats and tilts toward your cursor, plays the rainbow sound, then folds back up and the total moves on.",
+    features: [
+      ['Stripe and Polar', 'Each new successful payment or paid order, from one or both, in the order they came. Refunds and failed payments stay out. Click the card to open the payment.'],
+      ["Today, at a glance", "The menu bar shows today's total in the currency most of it came in. Its menu lists the last sales with their time and starts again at midnight."],
+      ['A card to look at', 'It comes down on a hinge, floats, and tilts toward your cursor with a sheen of light. Two sales close together: the amount rolls to the new one like an odometer.'],
+      ['Your keys stay here', 'Connect with a read-only Stripe key or a Polar token. They stay in your Keychain and the app only talks to Stripe and Polar, every 30 seconds.'],
+    ],
+    size: '290 KB',
   },
   {
     slug: 'contrail',
