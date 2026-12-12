@@ -7,6 +7,7 @@
 // mac/StackD-Contrail.zip            StackD Contrail for Mac
 // mac/StackD-Bot.zip                 StackD Bot for Mac
 // mac/StackD-Radial.zip              StackD Radial for Mac
+// mac/StackD-Finish.zip              StackD Finish for Mac
 // After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
@@ -43,6 +44,7 @@ cpSync(join(ROOT, 'snow-mac/release/StackD-Snow.zip'), join(pro, 'mac/StackD-Sno
 cpSync(join(ROOT, 'contrail-mac/release/StackD-Contrail.zip'), join(pro, 'mac/StackD-Contrail.zip'))
 cpSync(join(ROOT, 'bot-mac/release/StackD-Bot.zip'), join(pro, 'mac/StackD-Bot.zip'))
 cpSync(join(ROOT, 'radial-mac/release/StackD-Radial.zip'), join(pro, 'mac/StackD-Radial.zip'))
+cpSync(join(ROOT, 'finish-mac/release/StackD-Finish.zip'), join(pro, 'mac/StackD-Finish.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -72,6 +74,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Bot.zip\`: StackD Bot, the hex Bot living on your Mac. Its eyes follow your cursor; click it to chat with Claude (your own API key), find files and save them to folders, and it watches your sites and worries if one goes down. Open it the same way. It lives in the menu bar (the hexagon), where you pick its shape and colour.
 
 \`mac/StackD-Radial.zip\`: StackD Radial, the Radial menu in frosted glass for your whole Mac. Press ⌃⌥Space anywhere and it opens at your cursor: your running dev servers (open, copy the URL, stop), your own apps and links, Screenshot, Pick colour, Save as JPG and Share. Open it the same way. Pick what goes in the ring, and the shortcut, from its menu bar icon (the circle).
+
+\`mac/StackD-Finish.zip\`: StackD Finish, the Focus timer's notch for your terminal. A command that runs a while shows in the notch with the Bot and the time, then how it ended; Claude Code shows when it finishes and when it wants to run something, with Allow and Deny in the notch. Open it the same way: on first launch it asks to connect your terminal (one line in ~/.zshrc) and Claude Code (hooks in ~/.claude/settings.json, a copy is kept). It lives in the menu bar (the checkered flag).
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.

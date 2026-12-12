@@ -1,6 +1,6 @@
 // The StackD apps for the Mac (StackD Pro): one page each at /mac/<slug>
 export type MacApp = {
-  slug: 'bot' | 'radial' | 'contrail' | 'snow'
+  slug: 'bot' | 'radial' | 'finish' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -43,6 +43,22 @@ export const MAC_APPS: MacApp[] = [
       ['Feels like the menu', 'Thick glass segments, a fill that swells on a loose spring when you point, a squash when you press, and the Bot in the middle looking where you point.'],
     ],
     size: '220 KB',
+  },
+  {
+    slug: 'finish',
+    name: 'StackD Finish',
+    component: 'focus-timer',
+    tile: 'timer',
+    icon: 'a checkered flag',
+    line: 'Your Mac\'s notch tells you when a long command or a Claude Code task ends, and lets you allow Claude from there.',
+    about: 'The Focus timer\'s notch, for your terminal. Start a build and look away: after 10 seconds the notch stretches, with the Bot on one side and the time on the other. When it ends it drops open green, or red with a shake. Claude Code shows up too: when it finishes, and when it wants to run something, with Allow and Deny right in the notch.',
+    features: [
+      ['Long commands', 'Any command that runs longer than 10 seconds (or the time you pick) shows in the notch while it runs, then how it ended: done, failed with its exit code, or stopped. Servers, editors and other commands meant to stay open are left out.'],
+      ['Claude Code', 'See when Claude finishes a task, and allow or deny what it wants to run without going back to the terminal. If the app is closed, Claude asks in the terminal as usual.'],
+      ['Back to the tab', 'Click a result to bring back the Terminal or iTerm tab where it ran. Hover the notch to see everything running, stop a command, and the last ones that ended.'],
+      ['Feels like the notch', 'It grows out of the real notch on a spring, with a rainbow light along its edge while it runs and the StackD sounds when it ends. Works on Macs without a notch too.'],
+    ],
+    size: '300 KB',
   },
   {
     slug: 'contrail',

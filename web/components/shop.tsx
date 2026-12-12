@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation'
 import { Bot, EYES, SHAPES, type BotEyes, type BotShape } from './kit/bot'
 import { MacBotDesktop } from './mac-bot-desktop'
 import { MacRadialDesktop } from './mac-radial-desktop'
+import { MacFinishDesktop } from './mac-finish-desktop'
 import { MAC_APPS } from '@/lib/mac-apps'
 import { PromptBar } from './kit/prompt-bar'
 import { SlideToPay } from './kit/slide-to-pay'
@@ -5985,7 +5986,8 @@ function RecordsTile({ t }: { t: T }) {
 const GROTESK = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const SERIF = '"Iowan Old Style", "Times New Roman", Georgia, serif'
 // The mini apps (they come with an app for the Mac): what people see first
-const MINI: Id[] = ['bot', 'radial', 'contrail', 'snow']
+const MINI: Id[] = ['bot', 'radial', 'timer', 'contrail', 'snow']
+const MAC_SLUG: Partial<Record<Id, string>> = { timer: 'finish' }
 
 function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
   const small = SMALL.has(id)
@@ -6001,7 +6003,7 @@ function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
           <span className="block">{FIND[id][0]}</span>
           <span className={pro ? 'text-white/60' : 'text-[#C6F432]'}>{pro ? 'StackD Pro' : 'Free'}</span>
         </a>
-        {MINI.includes(id) ? <a href={`/mac/${id}`} className="block pt-0.5 text-[12px] text-white/60 underline-offset-2 hover:text-white hover:underline sm:pt-0">+ Mac app →</a> : null}
+        {MINI.includes(id) ? <a href={`/mac/${MAC_SLUG[id] ?? id}`} className="block pt-0.5 text-[12px] text-white/60 underline-offset-2 hover:text-white hover:underline sm:pt-0">+ Mac app →</a> : null}
         </div>
       </div>
     </li>
@@ -6012,7 +6014,7 @@ function MacAppCard({ slug, name, line, icon, t }: { slug: string; name: string;
   return (
     <li className="border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
       <a href={`/mac/${slug}`} className="group block">
-        {slug === 'bot' || slug === 'radial' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : <MacRadialDesktop />}</div> : (
+        {slug === 'bot' || slug === 'radial' || slug === 'finish' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : <MacFinishDesktop />}</div> : (
           // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
           <div className="relative overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: '960 / 600' }}>
             <div className="absolute inset-x-0 top-0 z-10 flex h-[18px] items-center justify-between bg-black/40 px-2.5 text-[9px] text-white/90 backdrop-blur">
