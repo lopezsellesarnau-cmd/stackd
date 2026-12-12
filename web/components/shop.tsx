@@ -5975,3 +5975,117 @@ function RecordsTile({ t }: { t: T }) {
   )
 }
 
+
+// ─── The new home (preview at /new, 12 dec 2026): an Aerys-like black hero, the info in columns, then the
+// components the 6TM way (black, hairlines, big grotesk, square cards with name + price under). The cards are the
+// same live tiles as the grid above, so they move. On a phone each card is a row: text left, tile right.
+const GROTESK = '"Helvetica Neue", Helvetica, Arial, sans-serif'
+const SERIF = '"Iowan Old Style", "Times New Roman", Georgia, serif'
+// The mini apps (they come with an app for the Mac): what people see first
+const MINI: Id[] = ['bot', 'contrail', 'snow']
+
+function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
+  const small = SMALL.has(id)
+  const pro = !!PRICE[id]
+  return (
+    <li className={`border-white/15 ${row ? 'w-[78vw] shrink-0 border-r sm:w-[24vw]' : 'border-b sm:border-r'} p-3.5 pb-5`}>
+      <div className={row ? '' : 'grid grid-cols-[36%_minmax(0,1fr)] gap-3 sm:block'}>
+        <div className={`overflow-hidden bg-[#161615] ${row ? 'aspect-square' : 'order-2 aspect-[3/4] sm:order-none sm:aspect-square'}`}>
+          <Near>{small ? <ScaleBox>{renderTile(id, t)}</ScaleBox> : renderTile(id, t)}</Near>
+        </div>
+        <a href={`/components/${REGISTRY_NAME[id]}`} className={`block text-[12px] ${row ? 'pt-3' : 'pt-0.5 sm:pt-3'}`}>
+          <span className="block">{FIND[id][0]}</span>
+          <span className={pro ? 'text-white/60' : 'text-[#C6F432]'}>{pro ? 'StackD Pro' : 'Free'}</span>
+          {MINI.includes(id) ? <span className="text-white/60"> · + Mac app</span> : null}
+        </a>
+      </div>
+    </li>
+  )
+}
+
+export function ShopNew() {
+  const { lang } = useLanguage()
+  const t = COPY[lang]
+  const [cat, setCat] = useState<Cat | 'all'>('all')
+  const all = ITEMS.filter((i) => i.cat !== 'sounds')
+  const comps = [...MINI.map((id) => all.find((i) => i.id === id)!).filter(Boolean), ...all.filter((i) => !MINI.includes(i.id))]
+  const shown = comps.filter((i) => cat === 'all' || i.cat === cat)
+  const tags = CATS.filter((c) => c !== 'sounds' && comps.some((i) => i.cat === c))
+  const caps = 'text-[10px] font-medium uppercase tracking-[0.02em]'
+  const big = 'px-3.5 text-[clamp(36px,4.6vw,68px)] font-normal leading-[1.04] tracking-[-0.025em]'
+  const ticker = (k: number) => {
+    const half = comps.filter((_, i) => i % 2 === k).map((i) => FIND[i.id][0]).join('   ·   ')
+    return (
+      <div className="overflow-hidden whitespace-nowrap border-b border-white/15 py-2">
+        <div className="inline-block text-[30px] tracking-[-0.02em]" style={{ animation: `new-tick 90s linear infinite${k ? ' reverse' : ''}` }}>{half}   ·   {half}   ·   </div>
+      </div>
+    )
+  }
+  return (
+    <div className="min-h-screen bg-[#0B0B0A] text-white" style={{ fontFamily: GROTESK }}>
+      <style>{'@keyframes new-tick { to { transform: translateX(-50%) } }'}</style>
+      <OpenAsPage.Provider value>
+      {/* the hero */}
+      <section className="relative h-svh min-h-[560px]">
+        <div className="absolute left-5 top-[18px] text-[22px]" style={{ fontFamily: SERIF }}>StackD<sup className="text-[.45em]">®</sup></div>
+        <h1 className="absolute inset-0 grid place-items-center text-[clamp(64px,9vw,150px)] font-normal leading-none" style={{ fontFamily: SERIF }}>
+          <span>StackD<sup className="text-[.45em]">®</sup></span>
+        </h1>
+        <nav className={`absolute bottom-[18px] left-5 flex gap-3.5 ${caps}`}>
+          <a href="#components" className="underline underline-offset-2">Components</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
+        </nav>
+        <div className={`absolute bottom-[18px] right-5 hidden sm:block ${caps}`}>{comps.length} components · Figma + React</div>
+      </section>
+
+      {/* what it is, in columns */}
+      <section className={`grid grid-cols-2 items-start gap-6 border-t border-white/10 px-5 pb-28 pt-[18px] sm:grid-cols-[1.2fr_2fr_1fr_1fr_1fr] ${caps}`}>
+        <div className="col-span-2 text-[22px] normal-case tracking-normal sm:col-span-1" style={{ fontFamily: SERIF }}>StackD<sup className="text-[.45em]">®</sup></div>
+        <div className="col-span-2 max-w-[34ch] space-y-3.5 sm:col-span-1">
+          <p>StackD is a store of animated UI components.</p>
+          <p>Each one is built by hand, with physical motion and a lot of detail, in React and Tailwind, with a Figma version for designers.</p>
+          <p>Your AI can install them: every component is in a shadcn registry and an MCP server.</p>
+          <p>Most of the code is free. StackD Pro adds Figma, the paid components and the apps for your Mac.</p>
+        </div>
+        <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br />Sounds</div>
+        <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />3 Mac apps</div>
+        <div><h3 className="mb-2.5">Mac apps</h3>StackD Bot<br />StackD Contrail<br />StackD Snow</div>
+      </section>
+
+      {/* new in: a row you scroll sideways */}
+      <h2 className={`${big} max-w-[1300px] pb-11 pt-10`}>
+        Components your AI can install, <u className="decoration-2 underline-offset-[6px]">React</u>, <u className="decoration-2 underline-offset-[6px]">Figma</u> and apps for your <u className="decoration-2 underline-offset-[6px]">Mac</u>, made by hand with physical motion.
+      </h2>
+      <ul className="flex overflow-x-auto border-y border-white/15 [scrollbar-width:none]">
+        {comps.slice(0, 9).map((i) => <NewCard key={i.id} id={i.id} t={t} row />)}
+      </ul>
+
+      {/* all of them, with the categories */}
+      <div id="components" className="flex scroll-mt-4 flex-col gap-4 border-b border-white/15 pb-7 pt-24 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className={big}>All components</h2>
+        <nav className={`flex gap-4 overflow-x-auto px-3.5 ${caps}`}>
+          {(['all', ...tags] as const).map((c) => (
+            <button key={c} onClick={() => setCat(c)} className={`shrink-0 underline-offset-[3px] ${cat === c ? 'underline' : 'text-white/50 hover:text-white'}`}>{c === 'all' ? t.all : t.cats[c]}</button>
+          ))}
+        </nav>
+      </div>
+      <ul className="grid grid-cols-1 sm:grid-cols-4 [&>li:nth-child(4n)]:sm:border-r-0">
+        {shown.map((i) => <NewCard key={i.id} id={i.id} t={t} />)}
+      </ul>
+
+      {/* the index: every component, a row each */}
+      <h2 className={`${big} border-b border-white/15 pb-7 pt-24`}>Index</h2>
+      <div className="text-[12px]">
+        <div className="grid grid-cols-[2.4fr_1fr_.8fr] border-b border-white/15 px-3.5 py-1.5"><span>↑ Title</span><span>Category</span><span className="text-right">Price</span></div>
+        {[...comps].sort((a, b) => FIND[a.id][0].localeCompare(FIND[b.id][0])).map((i) => (
+          <a key={i.id} href={`/components/${REGISTRY_NAME[i.id]}`} className="group grid grid-cols-[2.4fr_1fr_.8fr] border-b border-white/15 px-3.5 py-1.5 hover:bg-white hover:text-[#0B0B0A]">
+            <span>{FIND[i.id][0]}</span><span>{t.cats[i.cat]}</span>
+            <span className={`text-right ${PRICE[i.id] ? '' : 'text-[#C6F432] group-hover:text-[#0B0B0A]'}`}>{PRICE[i.id] ? 'Pro' : 'Free'}</span>
+          </a>
+        ))}
+      </div>
+
+      <div className="mt-16 border-t border-white/15 pb-20">{ticker(0)}{ticker(1)}</div>
+      </OpenAsPage.Provider>
+    </div>
+  )
+}

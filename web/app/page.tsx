@@ -1,6 +1,7 @@
-import { Shop } from '@/components/shop'
+import { ShopNew } from '@/components/shop'
 
-// Since 10 nov 2026 stackd.codes is the components shop; the old studio landing is in git history.
+// Since 10 nov 2026 stackd.codes is the components shop; since 12 dec 2026 in the black, 6TM-like layout (ShopNew).
+// The old grid (Shop) and the studio landing are in git history.
 export default function Page() {
-  return <Shop />
+  return <ShopNew />
 }
