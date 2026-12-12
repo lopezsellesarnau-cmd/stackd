@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StackD · component sketch</title>
+<style>
+  :root { --line: rgba(255,255,255,.16); --g: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: hidden; }
+  body { background: #0B0B0A; color: #fff; font: 12px/1.4 var(--g); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; cursor: pointer; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .top { display: grid; grid-template-columns: auto 1fr auto; gap: 40px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .logo { font: 22px/1 "Iowan Old Style", Georgia, serif; } .logo sup { font-size: .45em; vertical-align: .75em; }
+  .top nav { display: flex; justify-content: center; gap: 46px; }
+  .main { display: grid; grid-template-columns: 1fr 2fr; border-bottom: 1px solid var(--line); }
+  .pics { border-right: 1px solid var(--line); padding: 14px; display: grid; gap: 14px; align-content: start; }
+  .pics .pic { aspect-ratio: 4 / 5; background: #161615; overflow: hidden; }
+  .pics .pic.square { aspect-ratio: 1; }
+  .pics .label { text-align: center; text-transform: uppercase; letter-spacing: .04em; font-weight: 500; padding: 30px 0 10px; }
+  .buy { padding: 14px 14px 60px; position: sticky; top: 0; align-self: start; }
+  .buy h1 { font: 400 clamp(40px, 4.9vw, 74px)/1.02 var(--g); letter-spacing: -.03em; }
+  .by { margin-top: 6px; }
+  .price { font-size: 26px; letter-spacing: -.02em; margin: 26px 0 22px; }
+  .opts { display: flex; gap: 4px; margin: 8px 0 24px; }
+  .opts a { padding: 6px 10px; border-radius: 99px; border: 1px solid transparent; }
+  .opts a.on { border-color: #fff; }
+  .cta { display: block; width: 100%; max-width: 520px; background: #fff; color: #0B0B0A; text-align: center; padding: 8px; border-radius: 99px; text-transform: uppercase; letter-spacing: .02em; }
+  .cta:hover { background: #C6F432; }
+  .note { margin: 18px 0 24px; } .note u { text-underline-offset: 2px; }
+  .desc { max-width: 760px; margin-bottom: 22px; }
+  h3 { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.7); }
+  ul { list-style: none; margin-bottom: 18px; color: rgba(255,255,255,.55); }
+  ul li::before { content: "• "; }
+  .ticker { overflow: hidden; border-bottom: 1px solid var(--line); padding: 8px 0; white-space: nowrap; }
+  .track { display: inline-flex; gap: 30px; align-items: center; animation: tick 40s linear infinite; font-size: 34px; letter-spacing: -.02em; }
+  .track i { display: inline-block; width: 140px; height: 2px; background: #fff; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+  .related h2 { font: 400 clamp(36px, 4.6vw, 68px)/1 var(--g); letter-spacing: -.025em; padding: 120px 14px 28px; border-bottom: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .card { padding: 14px 14px 22px; border-right: 1px solid var(--line); }
+  .card:last-child { border-right: 0; }
+  .card .pic { aspect-ratio: 1; background: #161615; overflow: hidden; }
+  .card .t { margin-top: 12px; } .card .p { color: rgba(255,255,255,.6); } .card .p b { font-weight: 400; color: #C6F432; }
+  @media (max-width: 700px) {
+    .top nav { display: none; }
+    .main { grid-template-columns: 1fr; }
+    .pics { border-right: 0; grid-auto-flow: column; grid-auto-columns: 82%; overflow-x: auto; }
+    .buy { position: static; }
+    .row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">StackD<sup>®</sup></a>
+  <nav><a>Characters</a><a>Text</a><a>Commerce</a><a>Inputs</a><a>Widgets</a><a>Templates</a><a>Sounds</a><a>Mac apps</a></nav><a>Pro</a></header>
+
+<section class="main">
+  <div class="pics"></div>
+  <div class="buy">
+    <h1 id="name"></h1>
+    <div class="by" id="cat"></div>
+    <div class="price" id="price"></div>
+    <div>Get it as:</div>
+    <div class="opts"><a class="on">React</a><a>Figma</a><a id="macopt">Mac app</a></div>
+    <a class="cta" id="cta"></a>
+    <p class="note">Already have StackD Pro? <u>Add your key</u>.</p>
+    <p class="desc" id="desc"></p>
+    <h3>What you get</h3>
+    <ul><li>React + Tailwind, copy it into your project</li><li>Install with one line: npx shadcn add</li><li>Or ask your AI: it's on the StackD MCP server</li><li>Light and dark</li></ul>
+    <h3>Made with</h3>
+    <ul><li>Physical motion: springs, no keyframes</li><li>Works on touch screens</li><li>Respects reduced motion</li></ul>
+  </div>
+</section>
+
+<div class="ticker"><div class="track" id="tick"></div></div>
+
+<section class="related"><h2>More like this</h2><div class="row" id="rel"></div></section>
+
+<script src="items.js"></script>
+<script>
+  const DESC = {
+    bot: 'The hex Bot, as a React component and as an app for your Mac. Its eyes follow your cursor, it blinks and squashes when you poke it. On the Mac it lives under the menu bar: chat with Claude, find files and save them to folders, and it watches your sites.',
+    lava: 'Liquid metal bars that melt into any shape: a circle, a heart, your logo. Each bar catches the light as it moves.',
+  }
+  const IMG = i => `../../web/public/hero/live/${i}.webp`
+  const c = new URLSearchParams(location.search).get('c') || 'bot'
+  const it = ITEMS.find(x => x[0] === c) || ITEMS[0]
+  const [img, name, cat, p] = it
+  document.title = name + ' · StackD'
+  document.getElementById('name').textContent = (img === 'bot' ? 'Bot' : name) + (img === 'bot' ? ' - React + Mac App' : ' - React Component')
+  document.getElementById('cat').textContent = cat + ' · StackD'
+  document.getElementById('price').textContent = p === 'Free' ? 'Free' : '€59 / year'
+  document.getElementById('cta').innerHTML = p === 'Free' ? 'Get the code &rarr;' : 'Get StackD Pro &rarr;'
+  document.getElementById('desc').textContent = DESC[img] || `${name}, built by hand with physical motion and a lot of detail. In React and Tailwind, with a Figma version for designers.`
+  if (!['bot', 'snow'].includes(img)) document.getElementById('macopt').remove()
+  // the pictures: big, then two squares (stand-ins for states and dark mode until the real ones exist)
+  const others = ITEMS.filter(x => x[2] === cat && x[0] !== img)
+  document.querySelector('.pics').innerHTML = `<div class="pic"><img src="${IMG(img)}"></div><div class="pic square"><img src="${IMG(img)}" style="object-position:30% 40%;transform:scale(1.6)"></div><div class="label">States</div><div class="pic square"><img src="${IMG(img)}" style="filter:invert(1) hue-rotate(180deg)"></div>`
+  const t = `<span>${name} - ${cat} by StackD</span><i></i>`
+  document.getElementById('tick').innerHTML = t.repeat(8)
+  const rel = [...others, ...ITEMS.filter(x => x[2] !== cat && x[0] !== img)].slice(0, 4)
+  document.getElementById('rel').innerHTML = rel.map(([i, n, , q]) => `<a class="card" href="product.html?c=${i}"><div class="pic"><img src="${IMG(i)}"></div><div class="t">${n}</div><div class="p">${q === 'Free' ? '<b>Free</b>' : 'StackD Pro'}</div></a>`).join('')
+</script>
+</body>
+</html>

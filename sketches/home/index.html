@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StackD home · sketch</title>
+<style>
+  :root {
+    --black: #0B0B0A; --white: #FFFFFF; --cream: #F6F1EA; --grey: #F3F3F1; --ink: #141310; --mute: rgba(20,19,16,.5);
+    --serif: "Iowan Old Style", "Times New Roman", Georgia, serif;
+    --sans: -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: hidden; }
+  body { font: 13px/1.35 var(--sans); color: var(--ink); background: var(--black); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .caps { font-size: 10px; letter-spacing: .02em; text-transform: uppercase; font-weight: 500; }
+  .mono { font-family: var(--mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+
+  /* 1 · Hero (Aerys): black, the name in the middle, tiny nav bottom left */
+  .hero { position: relative; height: 100vh; min-height: 560px; color: var(--white); }
+  .hero .mark { position: absolute; top: 18px; left: 20px; font: 22px/1 var(--serif); }
+  .hero h1 { position: absolute; inset: 0; display: grid; place-items: center; font: 400 clamp(64px, 9vw, 150px)/1 var(--serif); letter-spacing: -.01em; }
+  .hero h1 sup, .mark sup { font-size: .45em; vertical-align: .75em; margin-left: .02em; }
+  .hero nav { position: absolute; left: 20px; bottom: 18px; display: flex; gap: 14px; }
+  .hero nav a.on { text-decoration: underline; text-underline-offset: 2px; }
+  .hero .count { position: absolute; right: 20px; bottom: 18px; }
+
+  /* 2 · Information (Aerys, second page): small caps in columns */
+  .info { color: var(--white); padding: 18px 20px 160px; align-items: start; display: grid; grid-template-columns: 1.2fr 2fr 1fr 1fr 1fr; gap: 24px; border-top: 1px solid rgba(255,255,255,.08); }
+  .info p { margin-bottom: 14px; max-width: 34ch; }
+  .info h3 { margin-bottom: 10px; }
+  .info .mark { font: 22px/1 var(--serif); text-transform: none; letter-spacing: 0; }
+
+  /* 3 · The featured product (Yannik Wenk): pill nav, a big grey stage, text and credits under it */
+  .feature { background: var(--white); padding: 12px 12px 56px; }
+  .pills { position: sticky; top: 12px; z-index: 5; display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #E6E6E3; margin-bottom: 10px; }
+  .pills a { padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; color: rgba(20,19,16,.35); }
+  .pills a.name { color: var(--ink); }
+  .pills a.on { background: var(--ink); color: var(--white); }
+  .stage { aspect-ratio: 16 / 7; background: var(--grey); border-radius: 14px; overflow: hidden; display: grid; place-items: center; }
+  .stage img { width: auto; height: 78%; object-fit: contain; border-radius: 10px; }
+  .about { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; padding: 18px 4px 0; }
+  .about p { font-size: 15px; line-height: 1.32; font-weight: 500; max-width: 62ch; }
+  .credits { display: grid; gap: 12px; }
+  .credits b { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .02em; }
+  .credits span { font-size: 11px; color: var(--mute); }
+
+  /* 4 · The products, like 6TM: black, hairlines, big grotesk, cards with a square picture and name + price under */
+  .shop { --line: rgba(255,255,255,.16); background: var(--black); color: var(--white); padding-bottom: 80px; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .shop a { cursor: pointer; }
+  .big { font: 400 clamp(36px, 4.6vw, 68px)/1.04 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.025em; padding: 40px 14px 44px; max-width: 1300px; }
+  .big u { text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .big.sec { padding-top: 90px; padding-bottom: 28px; border-bottom: 1px solid var(--line); max-width: none; }
+  .card { display: block; padding: 14px 14px 22px; border-right: 1px solid var(--line); }
+  .card .pic { aspect-ratio: 1; overflow: hidden; background: #161615; }
+  .card .pic img { transition: transform .8s cubic-bezier(.2,.7,.1,1); }
+  .card:hover .pic img { transform: scale(1.04); }
+  .card .t { font-size: 12px; margin-top: 12px; }
+  .card .p { font-size: 12px; color: rgba(255,255,255,.6); margin-top: 2px; }
+  .card .p b { font-weight: 400; color: #C6F432; }
+  .rail { display: grid; grid-auto-flow: column; grid-auto-columns: 22.2%; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .rail-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; }
+  .dots { display: flex; gap: 5px; } .dots i { width: 5px; height: 5px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); } .dots i:first-child { background: #fff; }
+  .arrows { display: flex; gap: 14px; font-size: 22px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cards .card { border-bottom: 1px solid var(--line); }
+  .cards .card:nth-child(4n) { border-right: 0; }
+  .table { font-size: 12px; }
+  .tr { display: grid; grid-template-columns: 2.4fr 1fr 1.4fr .8fr; padding: 6px 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .tr:not(.th):hover { background: #fff; color: var(--ink); }
+  .tr span:last-child { text-align: right; }
+  .tr .free { color: #C6F432; } .tr:hover .free { color: var(--ink); }
+  .ticker { overflow: hidden; border-bottom: 1px solid var(--line); padding: 8px 0; white-space: nowrap; }
+  .ticker:first-of-type { border-top: 1px solid var(--line); margin-top: 60px; }
+  .track { display: inline-flex; gap: 34px; animation: tick 50s linear infinite; font-size: 30px; letter-spacing: -.02em; }
+  .rev .track { animation-direction: reverse; }
+  .track span { display: inline-flex; align-items: center; gap: 10px; }
+  .track img { width: 30px; height: 30px; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  /* the phone (Are.na): text on the left, the product big on the right, blurred top and bottom */
+  .list { display: none; }
+  @media (max-width: 700px) {
+    .info { grid-template-columns: 1fr 1fr; padding-bottom: 80px; }
+    .hero .count { display: none; }
+    .info > :first-child { grid-column: 1 / -1; }
+    .info > :nth-child(2) { grid-column: 1 / -1; }
+    .feature, .shop { display: none; }
+    .list { display: block; background: #F2F2F0; padding: 70px 14px 120px; position: relative; }
+    .row { display: grid; grid-template-columns: 36% minmax(0, 1fr); gap: 12px; margin-bottom: 14px; }
+    .row .text { padding-top: 2px; }
+    .row .name { font-size: 12px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+    .row .name i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); display: inline-block; }
+    .row p { font-size: 11px; color: var(--mute); margin: 6px 0 8px; line-height: 1.3; }
+    .row .more { font-size: 11px; font-weight: 600; }
+    .row .media { aspect-ratio: 3 / 4; border-radius: 4px; overflow: hidden; }
+    .fade { position: sticky; display: block; margin: 0 -14px; height: 90px; z-index: 9; pointer-events: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .fade.t { top: 0; margin-bottom: -90px; mask: linear-gradient(#000 40%, transparent); background: linear-gradient(rgba(242,242,240,.9), transparent); }
+    .fade.b { bottom: 0; margin-top: -90px; mask: linear-gradient(transparent, #000 60%); background: linear-gradient(transparent, rgba(242,242,240,.9)); }
+    .list .bar { position: sticky; top: 14px; z-index: 10; display: flex; justify-content: space-between; align-items: center; margin: 0 0 24px; }
+    .list { padding-top: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="mark">StackD<sup>®</sup></div>
+  <h1><span>StackD<sup>®</sup></span></h1>
+  <nav class="caps"><a class="on" href="#">Components</a><a href="#">Mac apps</a><a href="#">Agent skill</a><a href="#">Blog</a></nav>
+  <div class="count caps">55 components · Figma + React</div>
+</section>
+
+<section class="info caps">
+  <div class="mark">StackD<sup>®</sup></div>
+  <div>
+    <p>StackD is a store of animated UI components.</p>
+    <p>Each one is built by hand, with physical motion and a lot of detail, in React and Tailwind, with a Figma version for designers.</p>
+    <p>Your AI can install them: every component is in a shadcn registry and an MCP server.</p>
+    <p>Most of the code is free. StackD Pro adds Figma, the paid components and the apps for your Mac.</p>
+  </div>
+  <div><h3>Includes</h3>React + Tailwind<br>Figma kit<br>shadcn registry<br>MCP server<br>Sounds</div>
+  <div><h3>StackD Pro</h3>€59 / year<br>Every component<br>Figma for all<br>3 Mac apps</div>
+  <div><h3>Mac apps</h3>StackD Bot<br>StackD Contrail<br>StackD Snow</div>
+</section>
+
+<section class="shop">
+  <h2 class="big">Components your AI can install, <u>React</u>, <u>Figma</u> and apps for your <u>Mac</u>, made by hand with physical motion.</h2>
+  <div class="rail"></div>
+  <div class="rail-foot"><div class="dots"></div><div class="arrows"><span>&larr;</span><span>&rarr;</span></div></div>
+
+  <h2 class="big sec">All components</h2>
+  <div class="cards"></div>
+
+  <h2 class="big sec">Most loved</h2>
+  <div class="table">
+    <div class="tr th"><span>&uarr; Title</span><span>Category</span><span>Made with</span><span>Price</span></div>
+  </div>
+
+  <div class="ticker"><div class="track"></div></div>
+  <div class="ticker rev"><div class="track"></div></div>
+</section>
+
+<!-- the phone: rows of text + a big picture -->
+<section class="list">
+  <div class="fade t"></div>
+  <div class="bar caps"><span style="font: 18px var(--serif); text-transform:none">StackD<sup style="font-size:.5em">®</sup></span><span>55 components</span></div>
+  <div class="row"><div class="text"><div class="name"><i></i>Bot for Mac</div><p>The hex Bot lives under your menu bar. Chat, find files, watch your sites.</p><a class="more" href="#">See more</a></div><div class="media"><img src="../../web/public/hero/live/bot.webp" alt=""></div></div>
+  <div class="row"><div class="text"><div class="name"><i></i>Lava lines</div><p>Liquid metal bars that melt into any shape.</p><a class="more" href="#">See more</a></div><div class="media"><img src="../../web/public/hero/live/lava.webp" alt=""></div></div>
+  <div class="row"><div class="text"><div class="name"><i></i>Product page</div><p>An editorial product page for shops, in the style of Zara.</p><a class="more" href="#">See more</a></div><div class="media"><img src="../../web/public/hero/live/product.webp" alt=""></div></div>
+  <div class="row"><div class="text"><div class="name"><i></i>Snow</div><p>Snow that falls and settles on your interface.</p><a class="more" href="#">See more</a></div><div class="media"><img src="../../web/public/hero/live/snow.webp" alt=""></div></div>
+  <div class="row"><div class="text"><div class="name"><i></i>Chrome word</div><p>A word in polished chrome that catches the light.</p><a class="more" href="#">See more</a></div><div class="media"><img src="../../web/public/hero/live/chrome.webp" alt=""></div></div>
+  <div class="row"><div class="text"><div class="name"><i></i>Density grid</div><p>A shop grid you can zoom from one product to many.</p><a class="more" href="#">See more</a></div><div class="media"><img src="../../web/public/hero/live/density.webp" alt=""></div></div>
+<div class="fade b"></div>
+</section>
+<script src="items.js"></script>
+<script>
+  const IMG = i => `../../web/public/hero/live/${i}.webp`
+  const price = p => p === 'Free' ? '<b>Free</b>' : 'StackD Pro'
+  const card = ([img, name, cat, p]) => `<a class="card" href="product.html?c=${img}"><div class="pic"><img src="${IMG(img)}" alt=""></div><div class="t">${name}</div><div class="p">${price(p)}</div></a>`
+  document.querySelector('.rail').innerHTML = ITEMS.slice(0, 9).map(card).join('')
+  document.querySelector('.dots').innerHTML = '<i></i>'.repeat(9)
+  document.querySelector('.cards').innerHTML = ITEMS.map(card).join('')
+  const MADE = { Commerce: 'React · Figma', Text: 'React · Figma', Characters: 'React · Figma · Mac', Seasonal: 'React · Mac' }
+  document.querySelector('.table').insertAdjacentHTML('beforeend', [...ITEMS].sort((a, b) => a[1].localeCompare(b[1])).map(([img, name, cat, p]) =>
+    `<a class="tr" href="product.html?c=${img}"><span>${name}</span><span>${cat}</span><span>${MADE[cat] ?? 'React · Figma'}</span><span class="${p === 'Free' ? 'free' : ''}">${p === 'Free' ? 'Free' : 'Pro'}</span></a>`).join(''))
+  document.querySelectorAll('.track').forEach((t, k) => {
+    const half = ITEMS.filter((_, i) => i % 2 === k).map(([img, name]) => `<span><img src="${IMG(img)}" alt="">${name}</span>`).join('')
+    t.innerHTML = half + half
+  })
+  // ?shot=900 pins the hero to a screen height, for tall headless captures
+  const h = new URLSearchParams(location.search).get('shot')
+  if (h) document.querySelector('.hero').style.height = h + 'px'
+</script>
+</body>
+</html>

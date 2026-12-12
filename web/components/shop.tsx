@@ -675,7 +675,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 // Squeeze button and Split list are free, like the next new ones for now
 const PRICE: Partial<Record<Id, string>> = {
   // a Pro sound (the free five have no price)
-  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro', contrail: 'Pro' }
+  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', snow: 'Pro', contrail: 'Pro', radial: 'Pro', lookbook: 'Pro', lava: 'Pro', swatch: 'Pro', chrome: 'Pro', globe: 'Pro', records: 'Pro', fit: 'Pro', promo: 'Pro', paywall: 'Pro', folder: 'Pro', gen: 'Pro', flow: 'Pro' }
 
 
 // Body colour, and the eye colour that reads on it
