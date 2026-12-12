@@ -45,6 +45,7 @@ cpSync(join(ROOT, 'contrail-mac/release/StackD-Contrail.zip'), join(pro, 'mac/St
 cpSync(join(ROOT, 'bot-mac/release/StackD-Bot.zip'), join(pro, 'mac/StackD-Bot.zip'))
 cpSync(join(ROOT, 'radial-mac/release/StackD-Radial.zip'), join(pro, 'mac/StackD-Radial.zip'))
 cpSync(join(ROOT, 'finish-mac/release/StackD-Finish.zip'), join(pro, 'mac/StackD-Finish.zip'))
+cpSync(join(ROOT, 'ship-mac/release/StackD-Ship.zip'), join(pro, 'mac/StackD-Ship.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -76,6 +77,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Radial.zip\`: StackD Radial, the Radial menu in frosted glass for your whole Mac. Press ⌃⌥Space anywhere and it opens at your cursor: your running dev servers (open, copy the URL, stop), your own apps and links, Screenshot, Pick colour, Save as JPG and Share. Open it the same way. Pick what goes in the ring, and the shortcut, from its menu bar icon (the circle).
 
 \`mac/StackD-Finish.zip\`: StackD Finish, the Focus timer's notch for your terminal. A command that runs a while shows in the notch with the Bot and the time, then how it ended; Claude Code shows when it finishes and when it wants to run something, with Allow and Deny in the notch. Open it the same way: on first launch it asks to connect your terminal (one line in ~/.zshrc) and Claude Code (hooks in ~/.claude/settings.json, a copy is kept). It lives in the menu bar (the checkered flag).
+
+\`mac/StackD-Ship.zip\`: StackD Ship, the Rolling status card under your menu bar. Your Vercel deployments and GitHub Actions runs show in a card while they run, the word rolling with each step, then green or red at the end. Open it the same way: on first launch it asks for a read-only Vercel or GitHub token (it stays in your Keychain). It lives in the menu bar (the arrow).
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.

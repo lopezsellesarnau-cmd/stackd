@@ -1,6 +1,6 @@
 // The StackD apps for the Mac (StackD Pro): one page each at /mac/<slug>
 export type MacApp = {
-  slug: 'bot' | 'radial' | 'finish' | 'contrail' | 'snow'
+  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -59,6 +59,22 @@ export const MAC_APPS: MacApp[] = [
       ['Feels like the notch', 'It grows out of the real notch on a spring, with a rainbow light along its edge while it runs and the StackD sounds when it ends. Works on Macs without a notch too.'],
     ],
     size: '300 KB',
+  },
+  {
+    slug: 'ship',
+    name: 'StackD Ship',
+    component: 'rolling-status',
+    tile: 'status',
+    icon: 'an arrow',
+    line: 'Your deploys and CI runs, in a card that drops from the menu bar while they run and turns green or red when they end.',
+    about: 'The Rolling status card, for your Mac. Push and look away: when Vercel starts a deployment or GitHub Actions starts a run, a card comes down under the arrow in the menu bar. Each new step rolls the big word like an odometer, INSTALL, BUILD, DEPLOY, and at the end it turns green and says LIVE, or red and says FAILED, with a sound. Click it to open the site or the logs.',
+    features: [
+      ['Vercel', 'Every deployment of the projects your token sees: queued, building, then live, failed or canceled, with the commit message and how long it took. Click a live one to open the site.'],
+      ['GitHub Actions', 'Runs on the repos you pushed to last, with the step they are on (INSTALL, LINT, TEST…) and how far along. If one fails, the card says which step broke and opens its logs.'],
+      ['Out of the way', 'Nothing shows while nothing runs. The card comes down once, only the word moves after that, and a few seconds after the end it folds back up. The arrow keeps a dot: amber while something runs, then green or red.'],
+      ['Your tokens stay here', 'Connect with a read-only token for Vercel, GitHub or both. They stay in your Keychain and the app talks only to Vercel and GitHub, every 15 seconds while something runs and every minute otherwise.'],
+    ],
+    size: '280 KB',
   },
   {
     slug: 'contrail',
