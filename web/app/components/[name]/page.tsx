@@ -40,7 +40,7 @@ export function generateMetadata({ params }: { params: { name: string } }): Meta
 // downloads on the right, a ticker, then the details as ruled sections and four related cards.
 const GROTESK = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const SERIF = '"Iowan Old Style", "Times New Roman", Georgia, serif'
-const MINI = new Set(['bot', 'contrail', 'snow-layer'])
+const MINI = new Set(['bot', 'radial-menu', 'contrail', 'snow-layer'])
 
 const PROSE =
   'text-[14px] leading-[1.6] text-white/70 [&_a]:text-white [&_a]:underline [&_a]:underline-offset-4 [&_code]:font-mono [&_code]:text-[12.5px] [&_code]:text-white [&_h3]:mt-6 [&_h3]:text-[12px] [&_h3]:font-medium [&_h3]:text-white [&_li]:mt-1 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-white/20 [&_pre]:p-4 [&_pre]:text-[12px] [&_strong]:font-medium [&_strong]:text-white [&_table]:mt-3 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-[13px] [&_td]:border-t [&_td]:border-white/15 [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top [&_th]:pb-2 [&_th]:pr-4 [&_th]:text-left [&_th]:font-medium [&_th]:text-white [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5'

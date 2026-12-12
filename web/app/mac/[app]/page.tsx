@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { LiveTile } from '@/components/live-tile'
 import { MacBotDesktop } from '@/components/mac-bot-desktop'
+import { MacRadialDesktop } from '@/components/mac-radial-desktop'
 import { GetFiles } from '@/components/get-files'
 import { PRO_URL } from '@/lib/pro'
 import { MAC_APP, MAC_APPS } from '@/lib/mac-apps'
@@ -66,10 +67,10 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
       </header>
 
       <main id="contenido">
-        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
+        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' || a.slug === 'radial' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
           {/* a Mac screen with the same motion, live (the web component; the app does it over every app) */}
           <div className="border-white/15 p-3.5 lg:border-r">
-            {a.slug === 'bot' ? <MacBotDesktop /> : (
+            {a.slug === 'bot' ? <MacBotDesktop /> : a.slug === 'radial' ? <MacRadialDesktop /> : (
             <div className="overflow-hidden rounded-[10px] border border-white/15 bg-[linear-gradient(160deg,#3a4a6b,#8b6f8f_55%,#d99a7a)]">
               <div className="flex h-6 items-center justify-between bg-black/25 px-3 text-[11px] text-white/90 backdrop-blur">
                 <span className="font-semibold">{a.name}</span>
@@ -82,13 +83,13 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
               </div>
             </div>
             )}
-            <p className="pt-3 text-center text-white/50">{a.slug === 'bot' ? 'How it looks on your Mac: in the corner under the menu bar, with its chat open. Move your cursor: it watches.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
+            <p className="pt-3 text-center text-white/50">{a.slug === 'bot' ? 'How it looks on your Mac: in the corner under the menu bar, with its chat open. Move your cursor: it watches.' : a.slug === 'radial' ? 'How it looks on your Mac: ⌃⌥Space opens it at your cursor, over whatever you are working on.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
           </div>
 
           <div className="self-start px-3.5 pb-14 pt-3.5 lg:sticky lg:top-0">
             <h1 className="text-[clamp(40px,4.9vw,74px)] font-normal leading-[1.02] tracking-[-0.03em]">{a.name} - Mac App</h1>
             <p className="mt-1.5">Mac apps · StackD</p>
-            <p className="mb-6 mt-6 text-[26px] tracking-[-0.02em]">€59 / year<span className="ml-2 text-[12px] tracking-normal text-white/60">with StackD Pro: all 3 Mac apps and every component</span></p>
+            <p className="mb-6 mt-6 text-[26px] tracking-[-0.02em]">€59 / year<span className="ml-2 text-[12px] tracking-normal text-white/60">{`with StackD Pro: all ${MAC_APPS.length} Mac apps and every component`}</span></p>
             <div className="max-w-[520px]"><GetFiles name={a.component} free={false} dark macOnly /></div>
             <p className="mt-6 max-w-[76ch] text-[13px] leading-[1.55] text-white/80">{a.about}</p>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">

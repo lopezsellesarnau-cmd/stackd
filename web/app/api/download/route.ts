@@ -1,6 +1,6 @@
 // POST /api/download { name, email, key? } → { url }: a one-minute link to the component's zip.
 // Free components need an email; paid ones also need a StackD Pro key (or an older Gumroad key for that
-// component). name "pro" is the whole bundle, "figma" the StackD Kit plugin and "snow-mac" / "contrail-mac" / "bot-mac" the Mac apps: Pro key only. Every download is logged with its email.
+// component). name "pro" is the whole bundle, "figma" the StackD Kit plugin and "snow-mac" / "contrail-mac" / "bot-mac" / "radial-mac" the Mac apps: Pro key only. Every download is logged with its email.
 import { REGISTRY } from '@/registry'
 import { canGet } from '@/lib/licence'
 import { isPro } from '@/lib/pro'
@@ -8,7 +8,7 @@ import { logDownload, signedZip, zipOf } from '@/lib/downloads'
 
 export const dynamic = 'force-dynamic'
 
-const MAC: Record<string, string> = { 'snow-mac': 'StackD Snow', 'contrail-mac': 'StackD Contrail', 'bot-mac': 'StackD Bot' }
+const MAC: Record<string, string> = { 'snow-mac': 'StackD Snow', 'contrail-mac': 'StackD Contrail', 'bot-mac': 'StackD Bot', 'radial-mac': 'StackD Radial' }
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const no = (error: string, status: number) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
 

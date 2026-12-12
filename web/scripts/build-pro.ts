@@ -6,6 +6,7 @@
 // mac/StackD-Snow.zip                StackD Snow for Mac
 // mac/StackD-Contrail.zip            StackD Contrail for Mac
 // mac/StackD-Bot.zip                 StackD Bot for Mac
+// mac/StackD-Radial.zip              StackD Radial for Mac
 // After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
@@ -41,6 +42,7 @@ mkdirSync(join(pro, 'mac'))
 cpSync(join(ROOT, 'snow-mac/release/StackD-Snow.zip'), join(pro, 'mac/StackD-Snow.zip'))
 cpSync(join(ROOT, 'contrail-mac/release/StackD-Contrail.zip'), join(pro, 'mac/StackD-Contrail.zip'))
 cpSync(join(ROOT, 'bot-mac/release/StackD-Bot.zip'), join(pro, 'mac/StackD-Bot.zip'))
+cpSync(join(ROOT, 'radial-mac/release/StackD-Radial.zip'), join(pro, 'mac/StackD-Radial.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -68,6 +70,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Contrail.zip\`: StackD Contrail, a trail of code behind your cursor, over every app. Open it the same way. It lives in the menu bar (the moving arrow), where you can pause it.
 
 \`mac/StackD-Bot.zip\`: StackD Bot, the hex Bot living on your Mac. Its eyes follow your cursor; click it to chat with Claude (your own API key), find files and save them to folders, and it watches your sites and worries if one goes down. Open it the same way. It lives in the menu bar (the hexagon), where you pick its shape and colour.
+
+\`mac/StackD-Radial.zip\`: StackD Radial, the Radial menu in frosted glass for your whole Mac. Press ⌃⌥Space anywhere and it opens at your cursor: your running dev servers (open, copy the URL, stop), your own apps and links, Screenshot, Pick colour, Save as JPG and Share. Open it the same way. Pick what goes in the ring, and the shortcut, from its menu bar icon (the circle).
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.

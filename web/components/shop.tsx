@@ -16,6 +16,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bot, EYES, SHAPES, type BotEyes, type BotShape } from './kit/bot'
 import { MacBotDesktop } from './mac-bot-desktop'
+import { MacRadialDesktop } from './mac-radial-desktop'
 import { MAC_APPS } from '@/lib/mac-apps'
 import { PromptBar } from './kit/prompt-bar'
 import { SlideToPay } from './kit/slide-to-pay'
@@ -5984,7 +5985,7 @@ function RecordsTile({ t }: { t: T }) {
 const GROTESK = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const SERIF = '"Iowan Old Style", "Times New Roman", Georgia, serif'
 // The mini apps (they come with an app for the Mac): what people see first
-const MINI: Id[] = ['bot', 'contrail', 'snow']
+const MINI: Id[] = ['bot', 'radial', 'contrail', 'snow']
 
 function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
   const small = SMALL.has(id)
@@ -6009,9 +6010,9 @@ function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
 
 function MacAppCard({ slug, name, line, icon, t }: { slug: string; name: string; line: string; icon: string; t: T }) {
   return (
-    <li className="border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
+    <li className="border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
       <a href={`/mac/${slug}`} className="group block">
-        {slug === 'bot' ? <div className="pointer-events-none"><MacBotDesktop /></div> : (
+        {slug === 'bot' || slug === 'radial' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : <MacRadialDesktop />}</div> : (
           // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
           <div className="relative overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: '960 / 600' }}>
             <div className="absolute inset-x-0 top-0 z-10 flex h-[18px] items-center justify-between bg-black/40 px-2.5 text-[9px] text-white/90 backdrop-blur">
@@ -6073,16 +6074,16 @@ export function ShopNew() {
           <p>Most of the code is free. StackD Pro adds Figma, the paid components and the apps for your Mac.</p>
         </div>
         <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br />Sounds</div>
-        <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />3 Mac apps</div>
+        <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />{MAC_APPS.length} Mac apps</div>
         <div><h3 className="mb-2.5">Mac apps</h3>{MAC_APPS.map((a) => <a key={a.slug} href={`/mac/${a.slug}`} className="block hover:underline">{a.name}</a>)}</div>
       </section>
 
       {/* the Mac apps, each on its own, linking to its page */}
       <div id="mac" className="flex scroll-mt-4 flex-col gap-2 border-t border-white/15 pb-7 pt-10 sm:flex-row sm:items-end sm:justify-between">
         <h2 className={big}>Apps for your Mac</h2>
-        <p className={`px-3.5 ${caps} text-white/60`}>With StackD Pro · €59 / year · all 3</p>
+        <p className={`px-3.5 ${caps} text-white/60`}>With StackD Pro · €59 / year · all {MAC_APPS.length}</p>
       </div>
-      <ul className="grid grid-cols-1 border-y border-white/15 sm:grid-cols-3">
+      <ul className="grid grid-cols-1 border-y border-white/15 sm:grid-cols-2">
         {MAC_APPS.map((a) => <MacAppCard key={a.slug} slug={a.slug} name={a.name} line={a.line} icon={a.icon} t={t} />)}
       </ul>
 

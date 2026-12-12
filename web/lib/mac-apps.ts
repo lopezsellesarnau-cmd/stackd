@@ -1,6 +1,6 @@
 // The StackD apps for the Mac (StackD Pro): one page each at /mac/<slug>
 export type MacApp = {
-  slug: 'bot' | 'contrail' | 'snow'
+  slug: 'bot' | 'radial' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -27,6 +27,22 @@ export const MAC_APPS: MacApp[] = [
       ['Make it yours', 'Nine shapes and six colours, from the menu bar. Drag it anywhere on the screen.'],
     ],
     size: '660 KB',
+  },
+  {
+    slug: 'radial',
+    name: 'StackD Radial',
+    component: 'radial-menu',
+    tile: 'radial',
+    icon: 'a circle',
+    line: 'A small glass menu at your cursor: your dev servers, your apps and quick actions, one shortcut away.',
+    about: 'The Radial menu from StackD, in frosted glass, for your whole Mac. Press ⌃⌥Space anywhere and it opens where your cursor is. Localhost lists the dev servers you have running: open one, copy its URL or stop it. Add your own apps and links next to Screenshot, Pick colour, Save as JPG and Share.',
+    features: [
+      ['Your dev servers', 'Localhost shows how many are running and which project each one is. Open it in the browser, copy the URL or stop it, without hunting for the terminal.'],
+      ['Your apps and links', 'Put Claude, Figma, Slack or any app in the ring, and the pages you open all day. Up to 8 segments, picked from the menu bar.'],
+      ['Quick actions', 'Screenshot opens the macOS screenshot bar. Pick colour copies the hex. Save as JPG saves the pictures selected in Finder, or the image you copied. Share sends the files selected in Finder.'],
+      ['Feels like the menu', 'Thick glass segments, a fill that swells on a loose spring when you point, a squash when you press, and the Bot in the middle looking where you point.'],
+    ],
+    size: '220 KB',
   },
   {
     slug: 'contrail',
