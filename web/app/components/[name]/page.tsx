@@ -10,6 +10,7 @@ import { REGISTRY } from '@/registry'
 import { CATALOG, CAT_LABEL } from '@/lib/catalog'
 import { markdown, readmeParts } from '@/lib/markdown'
 import { POSTS } from '@/lib/posts'
+import { APP_OF } from '@/lib/mac-apps'
 
 // /components/<name>: one page per component, built at build time from the registry (README, files, price) and
 // the catalog (category, picture). Readable by search engines and AI agents without JavaScript.
@@ -121,6 +122,12 @@ export default function ComponentPage({ params }: { params: { name: string } }) 
             <p className="mt-1.5">{CAT_LABEL[place.cat]} · StackD</p>
             <p className="mb-6 mt-6 text-[26px] tracking-[-0.02em]">{e.free ? 'Free' : '€59 / year'}{e.free ? null : <span className="ml-2 text-[12px] tracking-normal text-white/60">with StackD Pro, every component</span>}</p>
             <div className="max-w-[520px]"><GetFiles name={e.name} free={e.free} dark /></div>
+            {APP_OF[e.name] ? (
+              <Link href={`/mac/${APP_OF[e.name].slug}`} className="group mt-6 flex max-w-[520px] items-center justify-between gap-4 border border-white/20 px-4 py-3 hover:bg-white hover:text-[#0B0B0A]">
+                <span><span className="block text-[15px]">{APP_OF[e.name].name} for Mac</span><span className="text-white/60 group-hover:text-[#0B0B0A]/60">{APP_OF[e.name].line}</span></span>
+                <span className="shrink-0">See the app →</span>
+              </Link>
+            ) : null}
             <p className="mt-6 max-w-[76ch] text-[13px] leading-[1.55] text-white/80">{e.description}</p>
             <div className="mt-6 grid gap-5 sm:grid-cols-3">
               {facts.map(([k, v]) => (

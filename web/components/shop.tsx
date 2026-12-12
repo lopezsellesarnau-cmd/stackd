@@ -5993,11 +5993,13 @@ function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
         <div className={`overflow-hidden bg-[#161615] ${row ? 'aspect-square' : 'order-2 aspect-[3/4] sm:order-none sm:aspect-square'}`}>
           <Near>{small ? <ScaleBox>{renderTile(id, t)}</ScaleBox> : renderTile(id, t)}</Near>
         </div>
+        <div>
         <a href={`/components/${REGISTRY_NAME[id]}`} className={`block text-[12px] ${row ? 'pt-3' : 'pt-0.5 sm:pt-3'}`}>
           <span className="block">{FIND[id][0]}</span>
           <span className={pro ? 'text-white/60' : 'text-[#C6F432]'}>{pro ? 'StackD Pro' : 'Free'}</span>
-          {MINI.includes(id) ? <span className="text-white/60"> · + Mac app</span> : null}
         </a>
+        {MINI.includes(id) ? <a href={`/mac/${id}`} className="block pt-0.5 text-[12px] text-white/60 underline-offset-2 hover:text-white hover:underline sm:pt-0">+ Mac app →</a> : null}
+        </div>
       </div>
     </li>
   )

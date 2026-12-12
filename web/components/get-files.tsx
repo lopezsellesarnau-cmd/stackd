@@ -19,7 +19,8 @@ const MAC: Record<string, { file: MacApp; label: string; figma?: boolean }> = {
   'contrail': { file: 'contrail-mac', label: 'StackD Contrail for Mac' },
 }
 
-export function GetFiles({ name, free, dark }: { name: string; free: boolean; dark?: boolean }) {
+// macOnly: on a Mac app's own page (/mac/…), only the app's button
+export function GetFiles({ name, free, dark, macOnly }: { name: string; free: boolean; dark?: boolean; macOnly?: boolean }) {
   const [email, setEmail] = useState('')
   const [key, setKey] = useState('')
   const [hasKey, setHasKey] = useState(false) // a key is saved in this browser
@@ -94,11 +95,11 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
   return (
     <div className="w-full space-y-2">
       <Script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js" strategy="lazyOnload" data-auto-init />
-      {(codeOpen || pro) && (
+      {(macOnly ? pro : codeOpen || pro) && (
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" autoComplete="email" className={field} />
       )}
 
-      {!codeOpen && !pro ? (
+      {macOnly ? null : !codeOpen && !pro ? (
         // paid and no key: both would go to the same checkout, so one button
         checkout(`Get StackD Pro · ${PRO_PRICE}`, `${primary} w-full`)
       ) : (
@@ -132,7 +133,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
         <p className="text-[12px] text-[#c0392b]">{error}</p>
       ) : (
         <p className={small}>
-          {pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? (mac.figma ? 'Code is free. Figma and the Mac app come with StackD Pro.' : 'Code is free. The Mac app comes with StackD Pro.') : 'Code is free. Figma comes with StackD Pro.') : mac ? `The code and ${mac.label} come with StackD Pro.` : 'Code and Figma for every component, new ones almost every day.'}{' '}
+          {macOnly && mac ? (pro ? `Your StackD Pro key unlocks ${mac.label}.` : `${mac.label} comes with StackD Pro, with every component.`) : pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? (mac.figma ? 'Code is free. Figma and the Mac app come with StackD Pro.' : 'Code is free. The Mac app comes with StackD Pro.') : 'Code is free. Figma comes with StackD Pro.') : mac ? `The code and ${mac.label} come with StackD Pro.` : 'Code and Figma for every component, new ones almost every day.'}{' '}
           {!pro && !askKey ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
         </p>
       )}
@@ -141,7 +142,7 @@ export function GetFiles({ name, free, dark }: { name: string; free: boolean; da
 }
 
 /** Shows its children (the install commands) only once an email has been given for a download in this browser */
-export function EmailGate({ children, note = 'Enter your email and get the code to see the install command.' }: { children: React.ReactNode; note?: string }) {
+export function EmailGate({ children, note = 'Enter your email and get the code to see the install command.', dark = false }: { children: React.ReactNode; note?: string; dark?: boolean }) {
   const [ok, setOk] = useState(false)
   useEffect(() => {
     const check = () => setOk(!!localStorage.getItem(EMAIL_KEY))
@@ -149,5 +150,5 @@ export function EmailGate({ children, note = 'Enter your email and get the code 
     window.addEventListener(EMAIL_KEY, check)
     return () => window.removeEventListener(EMAIL_KEY, check)
   }, [])
-  return ok ? <>{children}</> : <p className="text-[12px] text-fg-faint">{note}</p>
+  return ok ? <>{children}</> : <p className={`text-[12px] ${dark ? 'text-white/45' : 'text-fg-faint'}`}>{note}</p>
 }

@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     { url: 'https://www.stackd.codes/blog', lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
     ...Object.keys(REGISTRY).filter((n) => CATALOG[n]).map((n) => ({ url: `https://www.stackd.codes/components/${n}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...['bot', 'contrail', 'snow'].map((a) => ({ url: `https://www.stackd.codes/mac/${a}`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 })),
     ...POSTS.map((p) => ({ url: postUrl(p.slug), lastModified: new Date(p.date), changeFrequency: 'yearly' as const, priority: 0.6 })),
   ]
 }
