@@ -15,6 +15,8 @@ import Link from 'next/link'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bot, EYES, SHAPES, type BotEyes, type BotShape } from './kit/bot'
+import { MacBotDesktop } from './mac-bot-desktop'
+import { MAC_APPS } from '@/lib/mac-apps'
 import { PromptBar } from './kit/prompt-bar'
 import { SlideToPay } from './kit/slide-to-pay'
 import { StatCard } from './kit/stat-card'
@@ -6005,6 +6007,28 @@ function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
   )
 }
 
+function MacAppCard({ slug, name, line, icon, t }: { slug: string; name: string; line: string; icon: string; t: T }) {
+  return (
+    <li className="border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0">
+      <a href={`/mac/${slug}`} className="group block">
+        {slug === 'bot' ? <div className="pointer-events-none"><MacBotDesktop /></div> : (
+          // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
+          <div className="relative overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: '960 / 600' }}>
+            <div className="absolute inset-x-0 top-0 z-10 flex h-[18px] items-center justify-between bg-black/40 px-2.5 text-[9px] text-white/90 backdrop-blur">
+              <b className="font-semibold">Finder</b>
+              <span className="flex gap-2"><span className="rounded bg-white/25 px-1">{icon.replace(/^an? /, '')}</span><span>Fri 9:41</span></span>
+            </div>
+            <div className="pointer-events-none absolute inset-0 bg-card text-ink"><Near>{renderTile(slug as Id, t)}</Near></div>
+          </div>
+        )}
+        <span className="mt-3 block text-[22px] tracking-[-0.02em] underline-offset-4 group-hover:underline">{name}</span>
+        <span className="mt-1 block max-w-[46ch] text-[12px] text-white/60">{line}</span>
+        <span className="mt-3 block text-[12px]">See the app →</span>
+      </a>
+    </li>
+  )
+}
+
 export function ShopNew() {
   const { lang } = useLanguage()
   const t = COPY[lang]
@@ -6034,7 +6058,7 @@ export function ShopNew() {
           <span>StackD<sup className="text-[.45em]">®</sup></span>
         </h1>
         <nav className={`absolute bottom-[18px] left-5 flex gap-3.5 ${caps}`}>
-          <a href="#components" className="underline underline-offset-2">Components</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
+          <a href="#components" className="underline underline-offset-2">Components</a><a href="#mac">Mac apps</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
         </nav>
         <div className={`absolute bottom-[18px] right-5 hidden sm:block ${caps}`}>{comps.length} components · Figma + React</div>
       </section>
@@ -6050,8 +6074,17 @@ export function ShopNew() {
         </div>
         <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br />Sounds</div>
         <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />3 Mac apps</div>
-        <div><h3 className="mb-2.5">Mac apps</h3>StackD Bot<br />StackD Contrail<br />StackD Snow</div>
+        <div><h3 className="mb-2.5">Mac apps</h3>{MAC_APPS.map((a) => <a key={a.slug} href={`/mac/${a.slug}`} className="block hover:underline">{a.name}</a>)}</div>
       </section>
+
+      {/* the Mac apps, each on its own, linking to its page */}
+      <div id="mac" className="flex scroll-mt-4 flex-col gap-2 border-t border-white/15 pb-7 pt-10 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className={big}>Apps for your Mac</h2>
+        <p className={`px-3.5 ${caps} text-white/60`}>With StackD Pro · €59 / year · all 3</p>
+      </div>
+      <ul className="grid grid-cols-1 border-y border-white/15 sm:grid-cols-3">
+        {MAC_APPS.map((a) => <MacAppCard key={a.slug} slug={a.slug} name={a.name} line={a.line} icon={a.icon} t={t} />)}
+      </ul>
 
       {/* new in: a row you scroll sideways */}
       <h2 className={`${big} max-w-[1300px] pb-11 pt-10`}>
