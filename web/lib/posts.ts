@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: 'errors-as-a-heartbeat',
+    title: 'Your errors as a heartbeat in the Mac menu bar',
+    description: 'Error trackers show numbers. StackD Errors is a small heart monitor in the menu bar that beats with your Sentry errors: one big beat for a new issue, a racing heart on a spike, a steady green line when all is clear. How the beats are drawn, how they follow the error rate, and why nothing moves at rest.',
+    date: '2026-12-13',
+  },
+  {
     slug: 'react-page-curl-flipbook',
     title: 'How to make a page curl flipbook in React, without a library',
     description: 'A page that curls from the corner you grab, shows its back, stays bound at the spine and lands without a jump. The geometry in 30 lines of TypeScript (a fold line, clip-path and a mirror matrix), the shading, and the Safari bug that made the page vanish.',
