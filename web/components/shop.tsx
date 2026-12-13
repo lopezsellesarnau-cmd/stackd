@@ -5832,6 +5832,39 @@ function SoundDetail({ t, sound, onClose }: { t: T; sound: SoundName; onClose: (
 // Where each sound sits across the free width (0–1), one per step down the page. Neighbours are always far apart
 // sideways, so nothing overlaps; the outer ones have their caption outside, the middle ones under the picture.
 const SOUND_X = [0.05, 0.62, 0.3, 0.94, 0.12, 0.74, 0.44, 0.02, 0.86, 0.36, 0.68, 0.08, 0.52, 0.96, 0.24]
+// /sounds: every StackD sound in the gallery (printed-page look, scattered, Expand for each)
+export function SoundsPage() {
+  const { lang, setLang } = useLanguage()
+  const t = COPY[lang]
+  const es = lang === 'es'
+  const n = ITEMS.filter((i) => i.cat === 'sounds').length
+  return (
+    <div className="min-h-screen bg-card text-[13px] leading-[1.45] tracking-[-0.005em] text-ink">
+      <SiteHeader
+        here="sounds"
+        extra={
+          <span className="flex gap-2 font-mono text-[10px]">
+            {(['en', 'es'] as const).map((l) => (
+              <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l} className={`uppercase underline-offset-4 transition-colors hover:text-ink ${lang === l ? 'text-ink underline' : 'text-fg-ghost'}`}>{l}</button>
+            ))}
+          </span>
+        }
+      />
+      <main id="contenido">
+        <div className="flex flex-col gap-3 px-3 pb-8 pt-10 sm:flex-row sm:items-end sm:justify-between sm:px-4">
+          <h1 className="text-[clamp(44px,7vw,104px)] font-normal leading-[0.95] tracking-[-0.04em]">{es ? 'Sonidos' : 'Sounds'}</h1>
+          <p className="max-w-[46ch] text-fg-dim">
+            {es
+              ? `${n} sonidos de interfaz hechos en el navegador con Web Audio: sin archivos que cargar ni licencias. Cada uno con su código y un WAV. Pulsa uno para oírlo.`
+              : `${n} UI sounds made in the browser with Web Audio: no files to load, no licences. Each one comes as code and a WAV. Press one to hear it.`}
+          </p>
+        </div>
+        <SoundGallery t={t} lang={lang} />
+      </main>
+    </div>
+  )
+}
+
 function SoundGallery({ t, lang }: { t: T; lang: 'en' | 'es' }) {
   const names = ITEMS.filter((i) => i.cat === 'sounds').map((i) => i.id.replace(/^snd-/, '') as SoundName)
   const [box, w] = useWidth<HTMLDivElement>()
@@ -6104,13 +6137,14 @@ function SoundRow({ lang }: { lang: 'en' | 'es' }) {
   return (
     <section id="sounds" className="scroll-mt-4">
       <div className="flex flex-col gap-2 border-b border-white/15 pb-7 pt-24 sm:flex-row sm:items-end sm:justify-between">
-        <h2 className={big}>{es ? 'Sonidos' : 'Sounds'}</h2>
-        <p className="px-3.5 text-[10px] font-medium uppercase tracking-[0.02em] text-white/60">
-          {es ? `${names.length} sonidos de interfaz · ${free} gratis · Web Audio + WAV · toca uno para oírlo` : `${names.length} UI sounds · ${free} free · Web Audio + WAV · tap one to hear it`}
+        <h2 className={big}><a href="/sounds" className="underline-offset-[6px] hover:underline">{es ? 'Sonidos' : 'Sounds'}</a></h2>
+        <p className="flex flex-wrap gap-x-4 px-3.5 text-[10px] font-medium uppercase tracking-[0.02em] text-white/60">
+          <span>{es ? `${names.length} sonidos de interfaz · ${free} gratis · toca uno para oírlo` : `${names.length} UI sounds · ${free} free · tap one to hear it`}</span>
+          <a href="/sounds" className="text-white underline underline-offset-2">{es ? 'Ver todos los sonidos →' : 'See all sounds →'}</a>
         </p>
       </div>
       <ul className="flex snap-x overflow-x-auto border-b border-white/15 [scrollbar-width:none]">
-        {names.map((n) => {
+        {names.slice(0, 8).map((n) => {
           const pro = !FREE_SOUNDS.includes(n)
           return (
             <li key={n} className="w-[62vw] shrink-0 snap-start border-r border-white/15 p-3.5 pb-5 sm:w-[17vw]">
@@ -6124,6 +6158,11 @@ function SoundRow({ lang }: { lang: 'en' | 'es' }) {
             </li>
           )
         })}
+        <li className="w-[62vw] shrink-0 snap-start p-3.5 pb-5 sm:w-[17vw]">
+          <a href="/sounds" className="grid aspect-square place-items-center border border-white/15 text-[12px] transition-colors hover:bg-white hover:text-[#0B0B0A]">
+            {es ? `Los ${names.length} sonidos →` : `All ${names.length} sounds →`}
+          </a>
+        </li>
       </ul>
     </section>
   )
@@ -6180,7 +6219,7 @@ export function ShopNew() {
           <span>StackD<sup className="text-[.45em]">®</sup></span>
         </h1>
         <nav className={`absolute bottom-[18px] left-5 flex gap-3.5 ${caps}`}>
-          <a href="#components" className="underline underline-offset-2">Components</a><a href="#sounds">Sounds</a><a href="#mac">Mac apps</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
+          <a href="#components" className="underline underline-offset-2">Components</a><a href="/sounds">Sounds</a><a href="#mac">Mac apps</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
         </nav>
         <div className={`absolute bottom-[18px] right-5 hidden sm:block ${caps}`}>{comps.length} components · Figma + React</div>
       </section>
@@ -6194,7 +6233,7 @@ export function ShopNew() {
           <p>Your AI can install them: every component is in a shadcn registry and an MCP server.</p>
           <p>Most of the code is free. StackD Pro adds Figma, the paid components and the apps for your Mac.</p>
         </div>
-        <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br /><a href="#sounds" className="hover:underline">Sounds</a></div>
+        <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br /><a href="/sounds" className="hover:underline">Sounds</a></div>
         <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />{MAC_APPS.length} Mac apps</div>
         <div><h3 className="mb-2.5">Mac apps</h3>{MAC_APPS.map((a) => <a key={a.slug} href={`/mac/${a.slug}`} className="block hover:underline">{a.name}</a>)}</div>
       </section>
