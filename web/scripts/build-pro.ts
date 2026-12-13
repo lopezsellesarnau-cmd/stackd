@@ -8,6 +8,7 @@
 // mac/StackD-Bot.zip                 StackD Bot for Mac
 // mac/StackD-Radial.zip              StackD Radial for Mac
 // mac/StackD-Finish.zip              StackD Finish for Mac
+// mac/StackD-Ship.zip, StackD-Sale.zip, StackD-Errors.zip   Ship, Sale and Errors for Mac
 // After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
@@ -47,6 +48,7 @@ cpSync(join(ROOT, 'radial-mac/release/StackD-Radial.zip'), join(pro, 'mac/StackD
 cpSync(join(ROOT, 'finish-mac/release/StackD-Finish.zip'), join(pro, 'mac/StackD-Finish.zip'))
 cpSync(join(ROOT, 'ship-mac/release/StackD-Ship.zip'), join(pro, 'mac/StackD-Ship.zip'))
 cpSync(join(ROOT, 'sale-mac/release/StackD-Sale.zip'), join(pro, 'mac/StackD-Sale.zip'))
+cpSync(join(ROOT, 'errors-mac/release/StackD-Errors.zip'), join(pro, 'mac/StackD-Errors.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -82,6 +84,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Ship.zip\`: StackD Ship, the Rolling status card under your menu bar. Your Vercel deployments and GitHub Actions runs show in a card while they run, the word rolling with each step, then green or red at the end. Open it the same way: on first launch it asks for a read-only Vercel or GitHub token (it stays in your Keychain). It lives in the menu bar (the arrow).
 
 \`mac/StackD-Sale.zip\`: StackD Sale, the Sale card under your menu bar. Today's total in the menu bar; each new Stripe or Polar sale drops in as a bank card that floats and tilts, with the rainbow sound. Open it the same way: on first launch it asks for a read-only Stripe key or Polar token (it stays in your Keychain). It lives in the menu bar (today's total).
+
+\`mac/StackD-Errors.zip\`: StackD Errors, the Pulse pill in your menu bar. A small heart monitor that beats with your Sentry errors: a new issue is one big beat and the pill opens with the error, a spike makes it race, and an hour with no errors turns it into a steady green line. Open it the same way: on first launch it asks for a read-only Sentry personal token (event:read, org:read, project:read; it stays in your Keychain). It lives in the menu bar (the heartbeat).
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.
