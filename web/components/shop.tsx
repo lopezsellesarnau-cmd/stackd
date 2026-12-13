@@ -20,7 +20,7 @@ import { MacRadialDesktop } from './mac-radial-desktop'
 import { MacFinishDesktop } from './mac-finish-desktop'
 import { MacShipDesktop, StatusDemo } from './mac-ship-desktop'
 import { MacSaleDesktop, SaleDemo } from './mac-sale-desktop'
-import { MacErrorsDesktop } from './mac-errors-desktop'
+import { MacErrorsDesktop, ErrorsDemo } from './mac-errors-desktop'
 import { MAC_APPS } from '@/lib/mac-apps'
 import { PromptBar } from './kit/prompt-bar'
 import { SlideToPay } from './kit/slide-to-pay'
@@ -126,6 +126,8 @@ const COPY = {
     notifyIncludes: ['Figma file with every state', 'React + Tailwind code, no other libraries', 'Swipe, tap, mouse and keyboard', 'White and black versions'],
     notify: 'Notify',
     saleAbout: 'A sale as a bank card: your business where the card number goes, the amount big where VISA goes, today\'s sales by hour along the bottom. It drops in on a hinge and floats, tilting toward your cursor with a sheen of light. A new amount rolls in like an odometer. The card of the StackD Sale Mac app.',
+    pulseAbout: 'A heart monitor in a small black pill: a flat line with sharp beats, slow and small while all is calm, quicker the busier things get. A new error is one big beat and the pill opens with a spring and a red light on its edge, with the count big and where it threw. A spike makes the heart race; all clear slows it into a steady green line. The pill of the StackD Errors Mac app.',
+    pulseIncludes: ['React code on one canvas, no other libraries', 'New, spike and all clear moments', 'Opens with a spring from its top right corner', 'Draws only on screen, 30 fps at rest'],
     saleIncludes: ['React + Tailwind code, no other libraries', 'Drops in on a hinge, floats and tilts', 'Amount and total that roll like an odometer', 'Today\'s sales by hour, any currency'],
     statusAbout: 'One card for something that runs: a deploy, a CI run, an export. It comes down once, hinged at the top like it drops from the menu bar. After that each new step only rolls the big word, letter by letter like an odometer, and at the end the card turns green or red. The card of the StackD Ship Mac app.',
     statusIncludes: ['React + Tailwind code, no other libraries', 'Letters that roll like an odometer', 'Drops in on a hinge, folds back up', 'Running, success, failed and canceled'],
@@ -378,6 +380,8 @@ const COPY = {
     notifyIncludes: ['Archivo de Figma con todos los estados', 'Código en React + Tailwind, sin otras librerías', 'Deslizar, tocar, ratón y teclado', 'Versión blanca y negra'],
     notify: 'Notificar',
     saleAbout: 'Una venta como una tarjeta bancaria: tu negocio donde va el número, el importe grande donde va VISA y las ventas del día por horas abajo. Baja con bisagra y flota, inclinándose hacia tu cursor con un brillo de luz. Un importe nuevo rueda como un cuentakilómetros. La tarjeta de la app de Mac StackD Sale.',
+    pulseAbout: 'Un monitor cardiaco en una píldora negra: una línea plana con latidos afilados, lentos y pequeños en calma, más rápidos cuanto más ajetreo. Un error nuevo es un latido grande y la píldora se abre con un muelle y una luz roja en el borde, con el número grande y dónde falló. Un pico lo acelera; sin errores, se calma en una línea verde fija. La píldora de la app de Mac StackD Errors.',
+    pulseIncludes: ['Código en React sobre un canvas, sin otras librerías', 'Momentos de error nuevo, pico y todo en orden', 'Se abre con un muelle desde su esquina superior derecha', 'Solo dibuja en pantalla, 30 fps en reposo'],
     saleIncludes: ['Código en React + Tailwind, sin otras librerías', 'Baja con bisagra, flota y se inclina', 'Importe y total que ruedan como un cuentakilómetros', 'Ventas del día por horas, cualquier moneda'],
     statusAbout: 'Una tarjeta para algo que corre: un deploy, un CI, una exportación. Baja una vez, con bisagra arriba, como si cayera de la barra de menús. Después cada paso nuevo solo hace rodar la palabra grande, letra a letra como un cuentakilómetros, y al final la tarjeta se pone verde o roja. La tarjeta de la app de Mac StackD Ship.',
     statusIncludes: ['Código en React + Tailwind, sin otras librerías', 'Letras que ruedan como un cuentakilómetros', 'Baja con bisagra y se pliega al irse', 'En curso, éxito, fallo y cancelado'],
@@ -609,7 +613,7 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'contrail' | 'setup' | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc' | 'status' | 'sale'
+type Id = SndId | 'pulse' | 'contrail' | 'setup' | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc' | 'status' | 'sale'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
@@ -664,6 +668,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
   { id: 'login', cat: 'inputs' },
   { id: 'notify', cat: 'notifications' },
   { id: 'status', cat: 'notifications' },
+  { id: 'pulse', cat: 'notifications' },
   { id: 'sale', cat: 'cards' },
   { id: 'stat', cat: 'cards' },
   { id: 'timer', cat: 'widgets' },
@@ -707,6 +712,7 @@ const GUMROAD: Record<Id, string> = {
   notify: 'https://arnolop.gumroad.com/l/notification_stack?wanted=true',
   status: '/components/rolling-status', // free, downloaded from the site
   sale: '/components/sale-card', // free, downloaded from the site
+  pulse: '/components/pulse-pill', // free, downloaded from the site
   flap: 'https://arnolop.gumroad.com/l/split_flap?wanted=true',
   dial: 'https://arnolop.gumroad.com/l/rotary_dial?wanted=true',
   timer: 'https://arnolop.gumroad.com/l/focus_timer?wanted=true',
@@ -815,6 +821,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   order: 'order-tracker',
   status: 'rolling-status',
   sale: 'sale-card',
+  pulse: 'pulse-pill',
   contrail: 'contrail',
   setup: 'workspace-setup',
   size: 'size-guide',
@@ -909,6 +916,7 @@ const FIND: Record<Id, [string, string]> = {
   pay: ['Slide to pay', 'slide pay checkout payment button confirm swipe pagar pago boton confirmar deslizar'],
   squeeze: ['Squeeze button', 'squeeze button contact send cta words boton enviar contacto'],
   login: ['Bot login', 'login sign in auth password email form bot iniciar sesion contrasena formulario'],
+  pulse: ['Pulse pill', 'pulse pill heartbeat heart monitor ecg error errors sentry monitoring uptime status spike alert incident all clear menu bar indicator latido errores monitor pico alerta'],
   sale: ['Sale card', 'sale card payment bank card credit card revenue stripe polar sold order income today total checkout success 3d tilt venta tarjeta pago ingresos'],
   status: ['Rolling status card', 'rolling status card deploy deployment build ci pipeline github actions vercel progress odometer menu bar mac running success failed estado despliegue compilacion tarjeta'],
   notify: ['Notification stack', 'notification stack notifications inbox alerts swipe notificaciones avisos alertas'],
@@ -1135,7 +1143,7 @@ export function Shop() {
 }
 
 // The small components: one unit of the grid (a quarter of the others), drawn at a normal tile's size and scaled down
-const SMALL = new Set<Id>(['sale', 'status', 'avatar', 'wheel', 'pay', 'otp', 'squeeze', 'tape', 'dial', 'flap', 'clock', 'timer', 'loader', 'feedback', 'login', 'tabs', 'split', 'pull', 'notify', 'stat', 'radial', 'label', 'prompt', 'palette', 'drop', 'activity', 'glass', 'folder', 'gen'])
+const SMALL = new Set<Id>(['sale', 'pulse', 'status', 'avatar', 'wheel', 'pay', 'otp', 'squeeze', 'tape', 'dial', 'flap', 'clock', 'timer', 'loader', 'feedback', 'login', 'tabs', 'split', 'pull', 'notify', 'stat', 'radial', 'label', 'prompt', 'palette', 'drop', 'activity', 'glass', 'folder', 'gen'])
 
 // The pictures in the hero: the most visual components, captured from their own tiles on this page
 // (public/hero/live, 8 dec 2026), each shown whole on its edge colour. Big squares for the richest ones.
@@ -1206,6 +1214,7 @@ const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
   product: { en: 'The size you pick becomes the Add button, then a tick.', es: 'La talla que eliges se convierte en el botón de Añadir, y luego en un tick.' },
   contrail: { en: 'Your cursor leaves a trail of code, like a plane in the sky.', es: 'Tu cursor deja una estela de código, como un avión en el cielo.' },
   setup: { en: 'An onboarding with no form: each answer becomes the part of the app it builds.', es: 'Un onboarding sin formulario: cada respuesta se convierte en la pieza de la app que construye.' },
+  pulse: { en: 'Your errors as a heartbeat. A spike makes it race; all clear, it goes green.', es: 'Tus errores como un latido. Un pico lo acelera; sin errores, se pone verde.' },
   sale: { en: 'A sale as a bank card that floats and tilts toward you.', es: 'Una venta como una tarjeta bancaria que flota y se inclina hacia ti.' },
   status: { en: 'Each new step rolls the word like an odometer. Green when it ships.', es: 'Cada paso nuevo hace rodar la palabra como un cuentakilómetros. Verde al salir.' },
   order: { en: 'A thin line draws itself to where the order is. Delivered gets a stamp.', es: 'Una línea fina se dibuja hasta donde está el pedido. Entregado lleva un sello.' },
@@ -1232,7 +1241,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'contrail' ? <ContrailTile t={t} /> : id === 'setup' ? <SetupTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : id === 'status' ? <StatusTile t={t} /> : id === 'sale' ? <SaleTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'contrail' ? <ContrailTile t={t} /> : id === 'setup' ? <SetupTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : id === 'status' ? <StatusTile t={t} /> : id === 'pulse' ? <PulseTile t={t} /> : id === 'sale' ? <SaleTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -5243,6 +5252,34 @@ function AtelierTile({ t }: { t: T }) {
   ) : <AtelierDashboard key={key} theme={theme} />)} usage={(dark) => `<AtelierDashboard${dark ? '\n  theme="dark"' : ''}\n  brand="Atelier"\n  products={products}\n/>`} />
 }
 
+function PulseTile({ t }: { t: T }) {
+  const [open, setOpen] = useOpen()
+  return (
+    <>
+      <article className={`group ${tile} bg-ink`}>
+        {open ? null : <div className="absolute inset-0 flex items-start justify-center pt-[18%]"><ErrorsDemo /></div>}
+        <TileOpen t={t} dark onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark
+          cat={t.cats.notifications}
+          name="Pulse pill"
+          about={t.pulseAbout}
+          includes={t.pulseIncludes}
+          usage={`<PulsePill\n  rate={errorsPerMinute}\n  event={{ kind: 'new', count: 1, title: 'TypeError', detail: 'checkout.tsx in CartTotal' }}\n  eventKey={issue.id}\n  open={showing}\n/>`}
+          href={GUMROAD.pulse}
+          price={PRICE.pulse}
+          onClose={() => setOpen(false)}
+          stage={<div className="flex min-h-[220px] w-full items-start justify-center pt-8"><ErrorsDemo /></div>}
+          options={null}
+        />
+      ) : null}
+    </>
+  )
+}
+
 function SaleTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
   return (
@@ -6104,8 +6141,8 @@ function RecordsTile({ t }: { t: T }) {
 const GROTESK = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const SERIF = '"Iowan Old Style", "Times New Roman", Georgia, serif'
 // The mini apps (they come with an app for the Mac): what people see first
-const MINI: Id[] = ['bot', 'radial', 'timer', 'status', 'sale', 'contrail', 'snow']
-const MAC_SLUG: Partial<Record<Id, string>> = { timer: 'finish', status: 'ship' }
+const MINI: Id[] = ['bot', 'radial', 'timer', 'status', 'sale', 'pulse', 'contrail', 'snow']
+const MAC_SLUG: Partial<Record<Id, string>> = { timer: 'finish', status: 'ship', pulse: 'errors' }
 
 function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
   const small = SMALL.has(id)

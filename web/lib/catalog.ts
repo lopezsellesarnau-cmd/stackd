@@ -62,6 +62,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'stat-card': { id: 'stat', cat: 'cards' },
   'focus-timer': { id: 'timer', cat: 'widgets' },
   'rolling-status': { id: 'status', cat: 'notifications' },
+  'pulse-pill': { id: 'pulse', cat: 'notifications' },
   'sale-card': { id: 'sale', cat: 'cards' },
   'bot-loader': { id: 'loader', cat: 'loaders' },
   'otp-input': { id: 'otp', cat: 'inputs' },

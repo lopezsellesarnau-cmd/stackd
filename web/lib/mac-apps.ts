@@ -106,7 +106,7 @@ export const MAC_APPS: MacApp[] = [
       ['All clear', 'An hour with no errors: the beats slow down and flatten into a green line, with a soft chime. It stays green until the next error.'],
       ['Your token stays here', 'Connect with a read-only Sentry personal token (event:read, org:read, project:read). It stays in your Keychain and the app only talks to Sentry, every 30 seconds. EU organizations work too.'],
     ],
-    size: '300 KB',
+    size: '330 KB',
   },
   {
     slug: 'contrail',

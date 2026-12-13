@@ -23,6 +23,8 @@ const OPEN = { w: 246, h: 118 }
 const R = 22 // room for the glow
 const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif'
 
+// reduced motion: the pill opens and closes without the spring and doesn't kick on each beat
+const still = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const outC = (x: number) => 1 - (1 - clamp(x)) ** 3
 const io = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(x))
@@ -175,8 +177,8 @@ export function PulsePill({
       s.heart.advance(t)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
-      const p = s.outAt !== null ? spring((s.outAt - s.inAt - 0.25) / 0.9) * (1 - io((t - s.outAt) / 0.5)) : s.open ? spring((t - s.inAt - 0.25) / 0.9) : 0
-      const thump = s.heart.thump(t)
+      const p = still() ? (s.open ? 1 : 0) : s.outAt !== null ? spring((s.outAt - s.inAt - 0.25) / 0.9) * (1 - io((t - s.outAt) / 0.5)) : s.open ? spring((t - s.inAt - 0.25) / 0.9) : 0
+      const thump = still() ? 0 : s.heart.thump(t)
       const sc = 1 + 0.05 * thump * (1 - p * 0.6)
       const w = (SMALL.w + p * (OPEN.w - SMALL.w)) * sc, h = (SMALL.h + p * (OPEN.h - SMALL.h)) * sc
       const x = W - R - w, y = 0
