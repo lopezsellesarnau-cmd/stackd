@@ -20,6 +20,7 @@ import { MacRadialDesktop } from './mac-radial-desktop'
 import { MacFinishDesktop } from './mac-finish-desktop'
 import { MacShipDesktop, StatusDemo } from './mac-ship-desktop'
 import { MacSaleDesktop, SaleDemo } from './mac-sale-desktop'
+import { MacErrorsDesktop } from './mac-errors-desktop'
 import { MAC_APPS } from '@/lib/mac-apps'
 import { PromptBar } from './kit/prompt-bar'
 import { SlideToPay } from './kit/slide-to-pay'
@@ -6094,11 +6095,45 @@ function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
   )
 }
 
+// The sounds on the home page: a row you scroll sideways. Tap an orb to hear it; the name opens its page.
+function SoundRow({ lang }: { lang: 'en' | 'es' }) {
+  const names = ITEMS.filter((i) => i.cat === 'sounds').map((i) => i.id.replace(/^snd-/, '') as SoundName)
+  const es = lang === 'es'
+  const free = names.filter((n) => FREE_SOUNDS.includes(n)).length
+  const big = 'px-3.5 text-[clamp(36px,4.6vw,68px)] font-normal leading-[1.04] tracking-[-0.025em]'
+  return (
+    <section id="sounds" className="scroll-mt-4">
+      <div className="flex flex-col gap-2 border-b border-white/15 pb-7 pt-24 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className={big}>{es ? 'Sonidos' : 'Sounds'}</h2>
+        <p className="px-3.5 text-[10px] font-medium uppercase tracking-[0.02em] text-white/60">
+          {es ? `${names.length} sonidos de interfaz · ${free} gratis · Web Audio + WAV · toca uno para oírlo` : `${names.length} UI sounds · ${free} free · Web Audio + WAV · tap one to hear it`}
+        </p>
+      </div>
+      <ul className="flex snap-x overflow-x-auto border-b border-white/15 [scrollbar-width:none]">
+        {names.map((n) => {
+          const pro = !FREE_SOUNDS.includes(n)
+          return (
+            <li key={n} className="w-[62vw] shrink-0 snap-start border-r border-white/15 p-3.5 pb-5 sm:w-[17vw]">
+              <div className="grid aspect-square place-items-center bg-[#161615]">
+                <SoundOrb sound={n} size={120} />
+              </div>
+              <a href={`/components/sound-${n}`} className="block pt-3 text-[12px]">
+                <span className="block">{SOUND_INFO[n].label}</span>
+                <span className={pro ? 'text-white/60' : 'text-[#C6F432]'}>{pro ? 'StackD Pro' : 'Free'}</span>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 function MacAppCard({ slug, name, line, icon, t }: { slug: string; name: string; line: string; icon: string; t: T }) {
   return (
     <li className="border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
       <a href={`/mac/${slug}`} className="group block">
-        {slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : <MacFinishDesktop />}</div> : (
+        {slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : <MacFinishDesktop />}</div> : (
           // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
           <div className="relative overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: '960 / 600' }}>
             <div className="absolute inset-x-0 top-0 z-10 flex h-[18px] items-center justify-between bg-black/40 px-2.5 text-[9px] text-white/90 backdrop-blur">
@@ -6145,7 +6180,7 @@ export function ShopNew() {
           <span>StackD<sup className="text-[.45em]">®</sup></span>
         </h1>
         <nav className={`absolute bottom-[18px] left-5 flex gap-3.5 ${caps}`}>
-          <a href="#components" className="underline underline-offset-2">Components</a><a href="#mac">Mac apps</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
+          <a href="#components" className="underline underline-offset-2">Components</a><a href="#sounds">Sounds</a><a href="#mac">Mac apps</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
         </nav>
         <div className={`absolute bottom-[18px] right-5 hidden sm:block ${caps}`}>{comps.length} components · Figma + React</div>
       </section>
@@ -6159,7 +6194,7 @@ export function ShopNew() {
           <p>Your AI can install them: every component is in a shadcn registry and an MCP server.</p>
           <p>Most of the code is free. StackD Pro adds Figma, the paid components and the apps for your Mac.</p>
         </div>
-        <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br />Sounds</div>
+        <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br /><a href="#sounds" className="hover:underline">Sounds</a></div>
         <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />{MAC_APPS.length} Mac apps</div>
         <div><h3 className="mb-2.5">Mac apps</h3>{MAC_APPS.map((a) => <a key={a.slug} href={`/mac/${a.slug}`} className="block hover:underline">{a.name}</a>)}</div>
       </section>
@@ -6191,8 +6226,17 @@ export function ShopNew() {
         </nav>
       </div>
       <ul className="grid grid-cols-1 sm:grid-cols-4 [&>li:nth-child(4n)]:sm:border-r-0">
-        {shown.map((i) => <NewCard key={i.id} id={i.id} t={t} />)}
+        {(cat === 'all' ? shown.slice(0, 20) : shown).map((i) => <NewCard key={i.id} id={i.id} t={t} />)}
       </ul>
+      {/* after 5 rows: the sounds, in a row you scroll sideways, so people find them */}
+      {cat === 'all' ? (
+        <>
+          <SoundRow lang={lang} />
+          <ul className="grid grid-cols-1 sm:grid-cols-4 [&>li:nth-child(4n)]:sm:border-r-0">
+            {shown.slice(20).map((i) => <NewCard key={i.id} id={i.id} t={t} />)}
+          </ul>
+        </>
+      ) : null}
 
       {/* the index: every component, a row each */}
       <h2 className={`${big} border-b border-white/15 pb-7 pt-24`}>Index</h2>
