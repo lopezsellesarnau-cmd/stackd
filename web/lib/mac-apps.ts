@@ -1,6 +1,6 @@
 // The StackD apps for the Mac (StackD Pro): one page each at /mac/<slug>
 export type MacApp = {
-  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'contrail' | 'snow'
+  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -91,6 +91,22 @@ export const MAC_APPS: MacApp[] = [
       ['Your keys stay here', 'Connect with a read-only Stripe key or a Polar token. They stay in your Keychain and the app only talks to Stripe and Polar, every 30 seconds.'],
     ],
     size: '290 KB',
+  },
+  {
+    slug: 'errors',
+    name: 'StackD Errors',
+    component: 'pulse-pill',
+    tile: 'pulse',
+    icon: 'a heartbeat',
+    line: 'Your Sentry errors as a heartbeat in the menu bar: calm, racing on a spike, steady and green when all is clear.',
+    about: "The Pulse pill, for your Mac. A small heart monitor sits in the menu bar and beats with your Sentry errors: slow and small while things are calm. A new issue is one big beat; a spike makes it race. Either way the pill opens with a spring and a red light on its edge, with the count big, the error and where it threw, then shrinks back. When an hour passes with no errors, the beats slow into a steady green line and it tells you: All clear.",
+    features: [
+      ['New issues', 'Each new Sentry issue lands as one big beat and a heartbeat sound. The pill shows how many are new today, the error type and the file and function it came from. Click it to open the issue.'],
+      ['Spikes', "When errors come in at least 4 times faster than usual for the hour (and 10 a minute or more), the heart races and the pill shows the rate and the issue making the noise. At most one alert every 10 minutes."],
+      ['All clear', 'An hour with no errors: the beats slow down and flatten into a green line, with a soft chime. It stays green until the next error.'],
+      ['Your token stays here', 'Connect with a read-only Sentry personal token (event:read, org:read, project:read). It stays in your Keychain and the app only talks to Sentry, every 30 seconds. EU organizations work too.'],
+    ],
+    size: '300 KB',
   },
   {
     slug: 'contrail',

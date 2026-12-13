@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { RadialMenu, type RadialItem } from '@/components/kit/radial-menu'
+import { Wallpaper } from './mac-wallpaper'
 
 // The StackD Radial app as it looks (the store's Radial menu, recoloured here to the app's frosted glass): ⌃⌥Space opens a small frosted Radial menu at the cursor, over your work.
 // It points at one segment after another on a loop; its name shows in the pill under it. Drawn at 960×600, scaled to fit.
@@ -57,7 +58,7 @@ export function MacRadialDesktop() {
     <div ref={box} className="relative w-full overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: `${W} / ${H}` }}>
       {k ? (
         <div className="absolute left-0 top-0 origin-top-left select-none" style={{ width: W, height: H, transform: `scale(${k})`, fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif' }}>
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_100%,#f0a77d_0%,#b0789f_32%,#5262a0_62%,#23304f_100%)]" />
+          <Wallpaper app="radial" />
 
           {/* menu bar, with Radial's icon */}
           <div className="absolute inset-x-0 top-0 flex h-6 items-center justify-between bg-black/20 px-4 text-[13px] text-white backdrop-blur-md">

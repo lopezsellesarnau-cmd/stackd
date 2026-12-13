@@ -7,7 +7,9 @@ import { MacRadialDesktop } from '@/components/mac-radial-desktop'
 import { MacFinishDesktop } from '@/components/mac-finish-desktop'
 import { MacShipDesktop } from '@/components/mac-ship-desktop'
 import { MacSaleDesktop } from '@/components/mac-sale-desktop'
+import { MacErrorsDesktop } from '@/components/mac-errors-desktop'
 import { GetFiles } from '@/components/get-files'
+import { Wallpaper } from '@/components/mac-wallpaper'
 import { PRO_URL } from '@/lib/pro'
 import { MAC_APP, MAC_APPS } from '@/lib/mac-apps'
 
@@ -70,23 +72,24 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
       </header>
 
       <main id="contenido">
-        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' || a.slug === 'radial' || a.slug === 'finish' || a.slug === 'ship' || a.slug === 'sale' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
+        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' || a.slug === 'radial' || a.slug === 'finish' || a.slug === 'ship' || a.slug === 'sale' || a.slug === 'errors' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
           {/* a Mac screen with the same motion, live (the web component; the app does it over every app) */}
           <div className="border-white/15 p-3.5 lg:border-r">
-            {a.slug === 'bot' ? <MacBotDesktop /> : a.slug === 'radial' ? <MacRadialDesktop /> : a.slug === 'finish' ? <MacFinishDesktop /> : a.slug === 'ship' ? <MacShipDesktop /> : a.slug === 'sale' ? <MacSaleDesktop /> : (
-            <div className="overflow-hidden rounded-[10px] border border-white/15 bg-[linear-gradient(160deg,#3a4a6b,#8b6f8f_55%,#d99a7a)]">
-              <div className="flex h-6 items-center justify-between bg-black/25 px-3 text-[11px] text-white/90 backdrop-blur">
+            {a.slug === 'bot' ? <MacBotDesktop /> : a.slug === 'radial' ? <MacRadialDesktop /> : a.slug === 'finish' ? <MacFinishDesktop /> : a.slug === 'ship' ? <MacShipDesktop /> : a.slug === 'sale' ? <MacSaleDesktop /> : a.slug === 'errors' ? <MacErrorsDesktop /> : (
+            <div className="relative overflow-hidden rounded-[10px] border border-white/15">
+              <Wallpaper app="other" />
+              <div className="relative flex h-6 items-center justify-between bg-black/25 px-3 text-[11px] text-white/90 backdrop-blur">
                 <span className="font-semibold">{a.name}</span>
                 <span className="flex items-center gap-3"><span className="rounded bg-white/25 px-1.5">{a.icon.replace(/^an? /, '')}</span><span>Fri 9:41</span></span>
               </div>
-              <div className="p-5 sm:p-8">
+              <div className="relative p-5 sm:p-8">
                 <div className="overflow-hidden rounded-[8px] bg-card text-ink shadow-[0_30px_60px_-20px_rgba(0,0,0,.5)]">
                   <LiveTile id={a.tile}><div className="aspect-square" /></LiveTile>
                 </div>
               </div>
             </div>
             )}
-            <p className="pt-3 text-center text-white/50">{a.slug === 'bot' ? 'How it looks on your Mac: in the corner under the menu bar, with its chat open. Move your cursor: it watches.' : a.slug === 'radial' ? 'How it looks on your Mac: ⌃⌥Space opens it at your cursor, over whatever you are working on.' : a.slug === 'finish' ? 'How it looks on your Mac: a build runs and ends in the notch, then Claude Code asks to run a command and you allow it from there.' : a.slug === 'sale' ? 'How it looks on your Mac: a €59 sale drops in as a card under today\'s total, then a €7 one. The total in the menu bar moves on when the card folds up.' : a.slug === 'ship' ? 'How it looks on your Mac: a Vercel deploy rolls through its steps and goes live, then a GitHub Actions run fails at Test.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
+            <p className="pt-3 text-center text-white/50">{a.slug === 'bot' ? 'How it looks on your Mac: in the corner under the menu bar, with its chat open. Move your cursor: it watches.' : a.slug === 'radial' ? 'How it looks on your Mac: ⌃⌥Space opens it at your cursor, over whatever you are working on.' : a.slug === 'finish' ? 'How it looks on your Mac: a build runs and ends in the notch, then Claude Code asks to run a command and you allow it from there.' : a.slug === 'sale' ? 'How it looks on your Mac: a €59 sale drops in as a card under today\'s total, then a €7 one. The total in the menu bar moves on when the card folds up.' : a.slug === 'errors' ? 'How it looks on your Mac: a new TypeError is one big beat, then a spike makes the heart race, then an hour with no errors turns it into a steady green line.' : a.slug === 'ship' ? 'How it looks on your Mac: a Vercel deploy rolls through its steps and goes live, then a GitHub Actions run fails at Test.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
           </div>
 
           <div className="self-start px-3.5 pb-14 pt-3.5 lg:sticky lg:top-0">

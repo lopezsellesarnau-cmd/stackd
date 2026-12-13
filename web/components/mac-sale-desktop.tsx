@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { SaleCard } from './kit/sale-card'
+import { Wallpaper } from './mac-wallpaper'
 
 // A €59 sale, then a €7 one, on a loop: the Sale card's tile and the StackD Sale app's preview both play it.
 const SALES = [
@@ -52,7 +53,7 @@ export function MacSaleDesktop() {
     <div ref={box} className="relative w-full overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: `${W} / ${H}` }}>
       {k ? (
         <div className="absolute left-0 top-0 origin-top-left select-none text-white" style={{ width: W, height: H, transform: `scale(${k})`, fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif' }}>
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_20%_100%,#9fb7c9_0%,#5d6f8a_40%,#2a3450_75%,#1a2036_100%)]" />
+          <Wallpaper app="sale" />
           <div className="absolute inset-x-0 top-0 z-10 flex h-8 items-center gap-[18px] bg-black/20 px-4 text-[13px] backdrop-blur-xl">
             <b>Safari</b><span>File</span><span>Edit</span><span>View</span>
             <span className="ml-auto flex items-center gap-3.5"><b className="tabular-nums">€{total}</b><span>Sat 12 Dec 9:41</span></span>

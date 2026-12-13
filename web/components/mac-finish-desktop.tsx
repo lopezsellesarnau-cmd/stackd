@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Wallpaper } from './mac-wallpaper'
 
 // The StackD Finish app as it looks: everything happens in the Mac's notch. On a loop, a build runs (the notch
 // stretches, the Bot left, the time right, a rainbow light along its edge), ends (it drops open green), then
@@ -70,7 +71,7 @@ export function MacFinishDesktop() {
       <style>{'@keyframes finish-slide{from{background-position:0 0}to{background-position:-200% 0}}'}</style>
       {k ? (
         <div className="absolute left-0 top-0 origin-top-left select-none text-white" style={{ width: W, height: H, transform: `scale(${k})`, fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif' }}>
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_85%_100%,#f0a77d_0%,#b0789f_32%,#5262a0_62%,#23304f_100%)]" />
+          <Wallpaper app="finish" />
           <div className="absolute inset-x-0 top-0 flex h-8 items-center gap-[18px] bg-black/20 px-4 text-[13px] backdrop-blur-xl">
             <b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span>
             <span className="ml-auto flex items-center gap-3.5"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 1v12M2 2h9l-2 3 2 3H2" fill="none" stroke="#fff" strokeWidth="1.4" /></svg><span>Fri 11 Dec 9:41</span></span>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { RollingStatus, type RollingState } from './kit/rolling-status'
+import { Wallpaper } from './mac-wallpaper'
 
 // A deploy that goes live, then a CI run that fails at Test, on a loop: the Rolling status card's tile and
 // the StackD Ship app's preview both play it.
@@ -61,7 +62,7 @@ export function MacShipDesktop() {
     <div ref={box} className="relative w-full overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: `${W} / ${H}` }}>
       {k ? (
         <div className="absolute left-0 top-0 origin-top-left select-none text-white" style={{ width: W, height: H, transform: `scale(${k})`, fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif' }}>
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_15%_100%,#9fc7a0_0%,#5d8a86_35%,#2f4f68_65%,#1b2638_100%)]" />
+          <Wallpaper app="ship" />
           <div className="absolute inset-x-0 top-0 z-10 flex h-8 items-center gap-[18px] bg-black/20 px-4 text-[13px] backdrop-blur-xl">
             <b>Code</b><span>File</span><span>Edit</span><span>View</span>
             <span className="ml-auto flex items-center gap-3.5">

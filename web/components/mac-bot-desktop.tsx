@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Bot } from '@/components/kit/bot'
+import { Wallpaper } from './mac-wallpaper'
 
 // The StackD Bot app as it really looks: in the corner of a Mac, under the menu bar,
 // with its chat card open below it and a chat that plays on a loop. Drawn at 960×600 and scaled to fit.
@@ -84,7 +85,7 @@ export function MacBotDesktop() {
       {k ? (
         <div className="mac-desk absolute left-0 top-0 origin-top-left select-none" style={{ width: W, height: H, transform: `scale(${k})`, fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif' }}>
           {/* wallpaper */}
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_80%_100%,#e7a27c_0%,#a8789a_35%,#4a5a82_70%,#27304a_100%)]" />
+          <Wallpaper app="bot" />
 
           {/* menu bar */}
           <div className="absolute inset-x-0 top-0 flex h-6 items-center justify-between bg-black/20 px-4 text-[13px] text-white backdrop-blur-md">
