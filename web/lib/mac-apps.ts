@@ -1,6 +1,6 @@
 // The StackD apps for the Mac (StackD Pro): one page each at /mac/<slug>
 export type MacApp = {
-  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'contrail' | 'snow'
+  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -107,6 +107,22 @@ export const MAC_APPS: MacApp[] = [
       ['Your token stays here', 'Connect with a read-only Sentry personal token (event:read, org:read, project:read). It stays in your Keychain and the app only talks to Sentry, every 30 seconds. EU organizations work too.'],
     ],
     size: '330 KB',
+  },
+  {
+    slug: 'zip',
+    name: 'StackD Zip',
+    component: 'notch-pocket',
+    tile: 'pocket',
+    icon: 'a zipper',
+    line: 'Drag a folder to the notch: a clean zip without node_modules, .git or .env, and a stop if a live key is going in.',
+    about: "The Notch pocket, for your Mac. Drag a folder up to the notch and a black pocket opens to take it. It follows your .gitignore, always leaves out .git, node_modules and .env, and reads every file that goes in for live keys. A zipper closes across with rainbow teeth while it checks; a key jams it in red, with the line it's on, until you leave that file out or zip anyway. Then the saving, big, and the zip is next to your folder and copied, ready to paste in an email or a chat.",
+    features: [
+      ['Only what belongs', "It follows the project's .gitignore and always leaves out .git, node_modules, .venv, build caches, .DS_Store and .env files (.env.example stays). The pocket shows what goes in and what stays out, and how much lighter the zip is."],
+      ['Live keys stop it', 'Every text file that goes in is read for live keys: Stripe, AWS, GitHub, OpenAI, Anthropic, Slack, Google, SendGrid and private keys. One jams the zipper and shows the line it is on, masked. Leave the file out or zip anyway.'],
+      ['From the notch', 'Drag a folder or a file close to the notch, or onto the menu bar icon, and drop it. The zip goes next to the folder, is copied to paste anywhere, and you can drag it straight out of the pocket.'],
+      ['Nothing leaves your Mac', 'No account and no permissions to give. It only reads the folder you drop, and it never sends anything anywhere.'],
+    ],
+    size: '360 KB',
   },
   {
     slug: 'contrail',

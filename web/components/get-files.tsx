@@ -12,7 +12,7 @@ const EMAIL_KEY = 'stackd:email'
 const PRO_KEY = 'stackd:key'
 
 // These come with an app for the Mac (Pro). Most are all motion and have no Figma version; the Bot has both.
-type MacApp = 'snow-mac' | 'contrail-mac' | 'bot-mac' | 'radial-mac' | 'finish-mac' | 'ship-mac' | 'sale-mac' | 'errors-mac'
+type MacApp = 'snow-mac' | 'contrail-mac' | 'bot-mac' | 'radial-mac' | 'finish-mac' | 'ship-mac' | 'sale-mac' | 'errors-mac' | 'zip-mac'
 const MAC: Record<string, { file: MacApp; label: string; figma?: boolean }> = {
   'bot': { file: 'bot-mac', label: 'StackD Bot for Mac', figma: true },
   'radial-menu': { file: 'radial-mac', label: 'StackD Radial for Mac', figma: true },
@@ -20,6 +20,7 @@ const MAC: Record<string, { file: MacApp; label: string; figma?: boolean }> = {
   'rolling-status': { file: 'ship-mac', label: 'StackD Ship for Mac' },
   'sale-card': { file: 'sale-mac', label: 'StackD Sale for Mac' },
   'pulse-pill': { file: 'errors-mac', label: 'StackD Errors for Mac' },
+  'notch-pocket': { file: 'zip-mac', label: 'StackD Zip for Mac' },
   'snow-layer': { file: 'snow-mac', label: 'StackD Snow for Mac' },
   'contrail': { file: 'contrail-mac', label: 'StackD Contrail for Mac' },
 }

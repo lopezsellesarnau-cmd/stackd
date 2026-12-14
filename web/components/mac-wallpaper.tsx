@@ -7,6 +7,7 @@ export const WALLPAPER = {
   ship: '/wallpapers/abstract-low.webp',
   sale: '/wallpapers/gradient.webp',
   errors: '/wallpapers/gradient.webp',
+  zip: '/wallpapers/abstract-low.webp',
   other: '/wallpapers/street.webp',
 } as const
 
