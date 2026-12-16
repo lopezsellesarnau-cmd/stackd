@@ -34,6 +34,8 @@ export type FuryOptions = {
   wander?: boolean
   /** Blink now and then. Default true. */
   blink?: boolean
+  /** A soft contact shadow on the floor under it. Off to float it over anything, like on the Mac desktop. Default true. */
+  shadow?: boolean
 }
 
 export type Fury = {
@@ -276,7 +278,7 @@ function studio() {
 
 // ── The bot ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export function createBotFury(canvas: HTMLCanvasElement, opts: FuryOptions = {}): Fury {
-  const st = { shape: 'sphere' as FuryShape, color: FURY_COLORS[2] as string, wander: false, blink: true, ...opts }
+  const st = { shape: 'sphere' as FuryShape, color: FURY_COLORS[2] as string, wander: false, blink: true, shadow: true, ...opts }
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
@@ -311,7 +313,7 @@ export function createBotFury(canvas: HTMLCanvasElement, opts: FuryOptions = {})
     x.fillStyle = g; x.fillRect(0, 0, 256, 256) }
   const shadowTex = new THREE.CanvasTexture(sc)
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }))
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -R - 0.001; scene.add(shadow)
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -R - 0.001; shadow.visible = st.shadow; scene.add(shadow)
 
   function placeEyes() {
     const [gap, h, size = 1] = EYES[st.shape] ?? [0.28, 0.2]
@@ -397,6 +399,7 @@ export function createBotFury(canvas: HTMLCanvasElement, opts: FuryOptions = {})
       Object.assign(st, o)
       if (o.shape && o.shape !== was.shape) { B = body(st.shape); for (const m of meshes) m.geometry = B.g; placeEyes() }
       if (o.color && o.color !== was.color) paint()
+      shadow.visible = st.shadow
       if (o.blink !== undefined && o.blink !== was.blink) { if (st.blink) scheduleBlink(); else clearTimeout(blinkTimer) }
       wake()
     },
@@ -447,14 +450,14 @@ type Props = FuryOptions & {
 }
 
 /** Fills its parent (give the parent a size). Transparent: put any background behind it. */
-export function BotFury({ shape = 'sphere', color = FURY_COLORS[2], wander = false, blink = true, follow = 'page', hopOnClick = true, className, style }: Props) {
+export function BotFury({ shape = 'sphere', color = FURY_COLORS[2], wander = false, blink = true, shadow = true, follow = 'page', hopOnClick = true, className, style }: Props) {
   const cvs = useRef<HTMLCanvasElement>(null)
   const bot = useRef<Fury | null>(null)
 
   useEffect(() => {
     const canvas = cvs.current
     if (!canvas) return
-    const b = createBotFury(canvas, { shape, color, wander, blink })
+    const b = createBotFury(canvas, { shape, color, wander, blink, shadow })
     bot.current = b
     const fit = () => { const r = canvas.getBoundingClientRect(); b.resize(r.width, r.height) }
     fit()
@@ -464,7 +467,7 @@ export function BotFury({ shape = 'sphere', color = FURY_COLORS[2], wander = fal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  useEffect(() => { bot.current?.set({ shape, color, wander, blink }) }, [shape, color, wander, blink])
+  useEffect(() => { bot.current?.set({ shape, color, wander, blink, shadow }) }, [shape, color, wander, blink, shadow])
 
   useEffect(() => {
     const canvas = cvs.current

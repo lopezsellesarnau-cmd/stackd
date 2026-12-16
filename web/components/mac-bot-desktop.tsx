@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { Bot, SHAPES, type BotShape } from '@/components/kit/bot'
 import { Wallpaper } from './mac-wallpaper'
 
 // the Bot in its 3D style (Bot Fury): three.js loads with it, only in the browser
@@ -15,6 +16,13 @@ const INK = '#141310'
 const SOFT = '#F3F2F0'
 const MUTE = 'rgba(20,19,16,.45)'
 
+// The app's two styles. 2D: the drawn Bot in a 52px glass circle, the app's six colours (body, eyes).
+// 3D: Bot Fury straight on the desktop in its 68px window, no shadow (as the app draws it).
+type Style = '3d' | '2d'
+const COLOURS_2D: [string, string, string][] = [['Ink', INK, '#FFFFFF'], ['White', '#FFFFFF', INK], ['Wine', '#901919', '#FFFFFF'], ['Olive', '#6C8544', '#FFFFFF'], ['Ochre', '#BE9344', '#FFFFFF'], ['Lilac', '#C9B8FF', INK]]
+const SHAPES_3D = ['sphere', 'dodeca', 'icosa', 'squircle', 'pill', 'arch', 'drop', 'triangle', 'cloud', 'clover'] as const
+const COLOURS_3D: [string, string][] = [['Grey', '#A9AEB6'], ['Green', '#04CA73'], ['Blue', '#1183FF'], ['Orange', '#FE9903'], ['Teal', '#01BCA7'], ['Pink', '#FF329E']]
+
 type Msg = { you?: boolean; text?: string; files?: [string, string][] }
 type Mood = 'idle' | 'thinking' | 'typing'
 
@@ -24,7 +32,16 @@ const SCRIPT: { ask: string; answer: Msg }[] = [
   { ask: 'find my invoice from november', answer: { files: [['Invoice-Nov-2026.pdf', 'Documents › Invoices'], ['stackd-invoice-11.pdf', 'Downloads']] } },
 ]
 
-export function MacBotDesktop() {
+/** `controls`: style, shape and colour pickers under the desktop (the app's own page). Until one is used, the
+ *  preview shows both styles: the 3D grey sphere, then the 2D ink hexagon, swapping at each round of the chat. */
+export function MacBotDesktop({ controls = false }: { controls?: boolean }) {
+  const [style, setStyle] = useState<Style>('3d')
+  const [shape2, setShape2] = useState<BotShape>('hexagon')
+  const [col2, setCol2] = useState(0)
+  const [shape3, setShape3] = useState<(typeof SHAPES_3D)[number]>('sphere')
+  const [col3, setCol3] = useState(0)
+  const auto = useRef(true)
+  const pick = (f: () => void) => { auto.current = false; f() }
   const box = useRef<HTMLDivElement>(null)
   const [k, setK] = useState(0)
   const [msgs, setMsgs] = useState<Msg[]>([GREETING])
@@ -47,7 +64,8 @@ export function MacBotDesktop() {
     // every wait stops the loop once the card is gone
     const sleep = async (ms: number) => { await new Promise((r) => setTimeout(r, ms)); if (!alive) throw 0 }
     const run = async () => {
-      while (alive) {
+      for (let round = 0; alive; round++) {
+        if (round && auto.current) setStyle((s) => (s === '3d' ? '2d' : '3d'))
         setMsgs([GREETING])
         await sleep(1400)
         for (const { ask, answer } of SCRIPT) {
@@ -83,7 +101,31 @@ export function MacBotDesktop() {
 
   const status = mood === 'thinking' ? 'thinking…' : mood === 'typing' ? 'typing…' : 'ask me anything'
 
+  const pill = (on: boolean) => `rounded-full px-2.5 py-1 text-[12px] capitalize transition-colors ${on ? 'bg-white text-black' : 'text-white/70 hover:bg-white/10'}`
+  const swatch = (on: boolean) => ({ outline: on ? '1.5px solid #fff' : 'none', outlineOffset: 2 })
+  const picker = controls ? (
+    <div className="mt-3 flex flex-col gap-2 text-white">
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="w-14 text-[11px] uppercase tracking-[0.06em] text-white/40">Style</span>
+        {(['3d', '2d'] as Style[]).map((s) => <button key={s} type="button" className={pill(style === s)} onClick={() => pick(() => setStyle(s))}>{s.toUpperCase()}</button>)}
+      </div>
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="w-14 text-[11px] uppercase tracking-[0.06em] text-white/40">Shape</span>
+        {style === '3d'
+          ? SHAPES_3D.map((s) => <button key={s} type="button" className={pill(shape3 === s)} onClick={() => pick(() => setShape3(s))}>{s}</button>)
+          : (Object.keys(SHAPES) as BotShape[]).map((s) => <button key={s} type="button" className={pill(shape2 === s)} onClick={() => pick(() => setShape2(s))}>{s}</button>)}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="w-14 text-[11px] uppercase tracking-[0.06em] text-white/40">Colour</span>
+        {style === '3d'
+          ? COLOURS_3D.map(([n, c], i) => <button key={n} type="button" aria-label={n} className="h-5 w-5 rounded-full" style={{ background: c, ...swatch(col3 === i) }} onClick={() => pick(() => setCol3(i))} />)
+          : COLOURS_2D.map(([n, c], i) => <button key={n} type="button" aria-label={n} className="h-5 w-5 rounded-full border border-white/20" style={{ background: c, ...swatch(col2 === i) }} onClick={() => pick(() => setCol2(i))} />)}
+      </div>
+    </div>
+  ) : null
+
   return (
+    <>
     <div ref={box} className="relative w-full overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: `${W} / ${H}` }}>
       {k ? (
         <div className="mac-desk absolute left-0 top-0 origin-top-left select-none" style={{ width: W, height: H, transform: `scale(${k})`, fontFamily: '-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif' }}>
@@ -134,10 +176,18 @@ export function MacBotDesktop() {
             </div>
           </div>
 
-          {/* the Bot as in the app's 3D style: the grey fur sphere, straight on the desktop in its 68px window (no glass circle) */}
-          <div className="absolute left-3 top-8 h-[68px] w-[68px]">
-            <BotFury shape="sphere" color="#A9AEB6" hopOnClick={false} />
-          </div>
+          {style === '3d' ? (
+            // the 3D style: Bot Fury straight on the desktop in its 68px window, no glass circle and no shadow
+            <div className="absolute left-3 top-8 h-[68px] w-[68px]">
+              <BotFury shape={shape3} color={COLOURS_3D[col3][1]} shadow={false} hopOnClick={false} />
+            </div>
+          ) : (
+            // the 2D style: a 52px glass circle (the HUD material) with the 36px Bot inside, 20px from the corner
+            <div className="absolute left-5 top-10 grid h-[52px] w-[52px] place-items-center rounded-full border-[0.5px] border-white/25 bg-[rgba(38,38,40,.55)] shadow-[0_4px_14px_rgba(0,0,0,.3)] backdrop-blur-xl backdrop-saturate-150">
+              <Bot size={36} shape={shape2} eyes="tall" color={COLOURS_2D[col2][1]} eyeColor={COLOURS_2D[col2][2]} within=".mac-desk" mood={glad} mouth={mouth}
+                look={mood === 'thinking' ? { x: 0.6, y: -0.7 } : undefined} />
+            </div>
+          )}
 
           {/* its chat card, open below it */}
           <div className="absolute left-5 top-[98px] flex h-[380px] w-[300px] flex-col overflow-hidden rounded-[18px] bg-white shadow-[0_24px_50px_-14px_rgba(0,0,0,.45)]" style={{ color: INK }}>
@@ -173,5 +223,7 @@ export function MacBotDesktop() {
         </div>
       ) : null}
     </div>
+    {picker}
+    </>
   )
 }
