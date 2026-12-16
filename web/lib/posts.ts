@@ -3,6 +3,12 @@ export type Post = { slug: string; title: string; description: string; date: str
 
 export const POSTS: Post[] = [
   {
+    slug: '3d-bot-with-fur-in-three-js',
+    title: 'How I gave a 3D bot short fur with three.js',
+    description: 'The StackD Bot became a real 3D character with a coat of short fur. Four looks that failed, how shell fur works in a three.js shader, why the first coat looked like cotton, ten bodies built from the 2D shapes, eyes painted into the fur, and why it costs nothing at rest.',
+    date: '2026-12-16',
+  },
+  {
     slug: 'errors-as-a-heartbeat',
     title: 'Your errors as a heartbeat in the Mac menu bar',
     description: 'Error trackers show numbers. StackD Errors is a small heart monitor in the menu bar that beats with your Sentry errors: one big beat for a new issue, a racing heart on a spike, a steady green line when all is clear. How the beats are drawn, how they follow the error rate, and why nothing moves at rest.',
