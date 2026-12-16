@@ -1,8 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Bot } from '@/components/kit/bot'
+import dynamic from 'next/dynamic'
 import { Wallpaper } from './mac-wallpaper'
+
+// the Bot in its 3D style (Bot Fury): three.js loads with it, only in the browser
+const BotFury = dynamic(() => import('@/components/kit/bot-fury').then((m) => m.BotFury), { ssr: false })
 
 // The StackD Bot app as it really looks: in the corner of a Mac, under the menu bar,
 // with its chat card open below it and a chat that plays on a loop. Drawn at 960×600 and scaled to fit.
@@ -131,10 +134,9 @@ export function MacBotDesktop() {
             </div>
           </div>
 
-          {/* the Bot as in the app: a 52px glass circle (the HUD material) with the 36px Ink Bot inside, 20px from the corner */}
-          <div className="absolute left-5 top-10 grid h-[52px] w-[52px] place-items-center rounded-full border-[0.5px] border-white/25 bg-[rgba(38,38,40,.55)] shadow-[0_4px_14px_rgba(0,0,0,.3)] backdrop-blur-xl backdrop-saturate-150">
-            <Bot size={36} shape="hexagon" eyes="tall" color={INK} eyeColor="#FFFFFF" within=".mac-desk" mood={glad} mouth={mouth}
-              look={mood === 'thinking' ? { x: 0.6, y: -0.7 } : undefined} />
+          {/* the Bot as in the app's 3D style: the grey fur sphere, straight on the desktop in its 68px window (no glass circle) */}
+          <div className="absolute left-3 top-8 h-[68px] w-[68px]">
+            <BotFury shape="sphere" color="#A9AEB6" hopOnClick={false} />
           </div>
 
           {/* its chat card, open below it */}
