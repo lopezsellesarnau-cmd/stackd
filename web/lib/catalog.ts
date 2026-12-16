@@ -22,6 +22,7 @@ export const CATALOG: Record<string, { id: string; cat: CatKey; wide?: boolean }
   'swatch-fan': { id: 'swatch', cat: 'inputs', wide: true },
   'editorial-hero': { id: 'edhero', cat: 'commerce', wide: true },
   'bot': { id: 'bot', cat: 'characters' },
+  'bot-fury': { id: 'fury', cat: 'characters' },
   'atelier': { id: 'atelier', cat: 'templates', wide: true },
   'hex-dashboard': { id: 'hexdash', cat: 'templates', wide: true },
   'pixel-promo': { id: 'promo', cat: 'text' },

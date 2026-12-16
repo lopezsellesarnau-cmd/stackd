@@ -23,6 +23,7 @@ const MAC: Record<string, { file: MacApp; label: string; figma?: boolean }> = {
   'notch-pocket': { file: 'zip-mac', label: 'StackD Zip for Mac' },
   'snow-layer': { file: 'snow-mac', label: 'StackD Snow for Mac' },
   'contrail': { file: 'contrail-mac', label: 'StackD Contrail for Mac' },
+  'bot-fury': { file: 'bot-mac', label: 'StackD Bot for Mac (with the 3D Bot)' },
 }
 
 // macOnly: on a Mac app's own page (/mac/…), only the app's button

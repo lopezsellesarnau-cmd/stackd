@@ -24,9 +24,10 @@ export const MAC_APPS: MacApp[] = [
       ['Chat with Claude', 'Click the Bot to ask anything. It answers in a small card under it, can search the web, and remembers the chat between launches. Your API key stays in the Keychain.'],
       ['Find and save files', 'Ask for a file or folder and it finds it. Drop pictures on the Bot, or ask, and it moves them to a folder: a trail of light flies them in. Save, Cancel and Undo.'],
       ['Watch your sites', 'Tell it "watch stackd.codes". It checks every 5 minutes. Slow: it gets uneasy. Down: an amber heartbeat glow and a notification. Back up: it smiles.'],
-      ['Make it yours', 'Nine shapes and six colours, from the menu bar. Drag it anywhere on the screen.'],
+      ['2D or 3D', 'Pick the flat Bot in its glass circle, or Bot Fury: the same Bot as a real 3D character with short fur, ten bodies and six colours. Both draw nothing while they rest.'],
+      ['Make it yours', 'Nine shapes and six colours in 2D, ten in 3D, from the menu bar. Drag it anywhere on the screen.'],
     ],
-    size: '660 KB',
+    size: '800 KB',
   },
   {
     slug: 'radial',
