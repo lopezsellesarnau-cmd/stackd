@@ -78,6 +78,7 @@ export function createModelSheet(canvas: HTMLCanvasElement, opts: ModelSheetOpti
   const shadowTex = new THREE.CanvasTexture(sc)
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }))
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002
+  shadow.visible = false // shown with the model, not under 'Loading'
   scene.add(shadow)
 
   const controls = new OrbitControls(camera, canvas)
@@ -134,7 +135,7 @@ export function createModelSheet(canvas: HTMLCanvasElement, opts: ModelSheetOpti
 
   const applyLook = () => {
     lights.visible = !o.unlit
-    shadow.visible = o.shadow
+    shadow.visible = o.shadow && !!model
     renderer.toneMapping = o.unlit ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping
     originals.forEach((mat, mesh) => {
       if (!o.unlit) { mesh.material = mat; return }
@@ -152,6 +153,7 @@ export function createModelSheet(canvas: HTMLCanvasElement, opts: ModelSheetOpti
   const load = (src?: string) => {
     const mine = ++token
     if (model) { dropUnlit(); scene.remove(model); disposeTree(model); model = null; originals = new Map() }
+    shadow.visible = false
     if (!src) { draw(); return }
     loader.load(src, (gltf) => {
       if (mine !== token || dead) { disposeTree(gltf.scene); return }
@@ -181,7 +183,7 @@ export function createModelSheet(canvas: HTMLCanvasElement, opts: ModelSheetOpti
       if ('src' in n && n.src !== prev.src) { load(o.src); return }
       if (n.unlit !== undefined && n.unlit !== prev.unlit) { dropUnlit(); applyLook() }
       if (n.spin !== undefined && n.spin !== prev.spin) spinning = n.spin && !still
-      shadow.visible = o.shadow
+      shadow.visible = o.shadow && !!model
       draw(); wake()
     },
     resize(w, h, pr = Math.min(devicePixelRatio || 1, 2)) {

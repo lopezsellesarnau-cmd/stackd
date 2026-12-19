@@ -640,8 +640,8 @@ type Id = SndId | 'fury' | 'sheet' | 'pulse' | 'pocket' | 'contrail' | 'setup' |
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   // the most visual first (9 dec 2026): the newest editorial pieces and Radial menu, the most downloaded
-  { id: 'fury', cat: 'characters' },
   { id: 'sheet', cat: 'media' },
+  { id: 'fury', cat: 'characters' },
   { id: 'lookbook', cat: 'commerce' },
   { id: 'contrail', cat: 'text' },
   { id: 'setup', cat: 'templates' },
@@ -3433,8 +3433,8 @@ type FuryShapeId = (typeof FURY_SHAPES)[number]
 const FURY_COLORS = [['Grey', '#A9AEB6'], ['Green', '#04CA73'], ['Blue', '#1183FF'], ['Orange', '#FE9903'], ['Teal', '#01BCA7'], ['Pink', '#FF329E']] as const
 function FuryTile({ t }: { t: T }) {
   const [open, setOpen] = useOpen()
-  const [shape, setShape] = useState<FuryShapeId>('cloud')
-  const [color, setColor] = useState(2)
+  const [shape, setShape] = useState<FuryShapeId>('drop')
+  const [color, setColor] = useState(4) // Teal
   const [dark, setDark] = useState(false)
   const ground = { background: dark ? '#111113' : '#F5F5F7' }
   return (
@@ -6378,9 +6378,30 @@ function SoundRow({ lang }: { lang: 'en' | 'es' }) {
   )
 }
 
-function MacAppCard({ slug, name, line, icon, t }: { slug: string; name: string; line: string; icon: string; t: T }) {
+// The Mac apps on the home page: one row you scroll sideways (a grid of nine was a long way down), arrows on a computer
+function MacRow({ t }: { t: T }) {
+  const row = useRef<HTMLUListElement>(null)
+  const [ends, setEnds] = useState<[boolean, boolean]>([true, false])
+  const check = () => { const el = row.current; if (el) setEnds([el.scrollLeft < 8, el.scrollLeft + el.clientWidth > el.scrollWidth - 8]) }
+  useEffect(() => { check(); addEventListener('resize', check); return () => removeEventListener('resize', check) }, [])
+  const go = (d: number) => { const el = row.current; if (el) el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: 'smooth' }) }
+  const arrow = 'grid h-9 w-9 place-items-center border border-white/25 text-[15px] transition-opacity hover:bg-white hover:text-[#0B0B0A] disabled:pointer-events-none disabled:opacity-25'
   return (
-    <li className="border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0">
+    <div className="relative border-y border-white/15">
+      <ul ref={row} onScroll={check} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {MAC_APPS.map((a) => <MacAppCard key={a.slug} slug={a.slug} name={a.name} line={a.line} icon={a.icon} t={t} row />)}
+      </ul>
+      <div className="pointer-events-none absolute right-3.5 top-[-52px] hidden gap-1.5 sm:flex">
+        <button type="button" aria-label="Previous apps" onClick={() => go(-1)} disabled={ends[0]} className={`pointer-events-auto ${arrow}`}>←</button>
+        <button type="button" aria-label="Next apps" onClick={() => go(1)} disabled={ends[1]} className={`pointer-events-auto ${arrow}`}>→</button>
+      </div>
+    </div>
+  )
+}
+
+function MacAppCard({ slug, name, line, icon, t, row }: { slug: string; name: string; line: string; icon: string; t: T; row?: boolean }) {
+  return (
+    <li className={row ? 'w-[86vw] shrink-0 snap-start border-r border-white/15 p-3.5 pb-6 last:border-r-0 sm:w-[46vw] lg:w-[38vw]' : 'border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0'}>
       <a href={`/mac/${slug}`} className="group block">
         {slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' || slug === 'zip' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : slug === 'zip' ? <MacZipDesktop /> : <MacFinishDesktop />}</div> : (
           // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
@@ -6405,7 +6426,9 @@ export function ShopNew() {
   const t = COPY[lang]
   const [cat, setCat] = useState<Cat | 'all'>('all')
   const all = ITEMS.filter((i) => i.cat !== 'sounds')
-  const comps = [...MINI.map((id) => all.find((i) => i.id === id)!).filter(Boolean), ...all.filter((i) => !MINI.includes(i.id))]
+  // Model sheet first (Arnau, 19 dec 2026), then the ones with a Mac app, then the rest
+  const FIRST: Id[] = ['sheet']
+  const comps = [...FIRST.map((id) => all.find((i) => i.id === id)!).filter(Boolean), ...MINI.map((id) => all.find((i) => i.id === id)!).filter(Boolean), ...all.filter((i) => !MINI.includes(i.id) && !FIRST.includes(i.id))]
   const shown = comps.filter((i) => cat === 'all' || i.cat === cat)
   const tags = CATS.filter((c) => c !== 'sounds' && comps.some((i) => i.cat === c))
   const caps = 'text-[10px] font-medium uppercase tracking-[0.02em]'
@@ -6451,11 +6474,9 @@ export function ShopNew() {
       {/* the Mac apps, each on its own, linking to its page */}
       <div id="mac" className="flex scroll-mt-4 flex-col gap-2 border-t border-white/15 pb-7 pt-10 sm:flex-row sm:items-end sm:justify-between">
         <h2 className={big}>Apps for your Mac</h2>
-        <p className={`px-3.5 ${caps} text-white/60`}>With StackD Pro · €59 / year · all {MAC_APPS.length}</p>
+        <p className={`px-3.5 ${caps} text-white/60 sm:pr-[110px]`}>With StackD Pro · €59 / year · all {MAC_APPS.length}</p>
       </div>
-      <ul className="grid grid-cols-1 border-y border-white/15 sm:grid-cols-2">
-        {MAC_APPS.map((a) => <MacAppCard key={a.slug} slug={a.slug} name={a.name} line={a.line} icon={a.icon} t={t} />)}
-      </ul>
+      <MacRow t={t} />
 
       {/* new in: a row you scroll sideways */}
       <h2 className={`${big} max-w-[1300px] pb-11 pt-10`}>
