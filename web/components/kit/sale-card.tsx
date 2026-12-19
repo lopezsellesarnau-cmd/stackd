@@ -125,8 +125,15 @@ export function SaleCard({ amount, currency = 'EUR', business = 'Your shop', log
       if (sheen.current) sheen.current.style.backgroundPosition = `${100 - at * 100}% 0`
       raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    // only while the card is on screen: off screen it would float for nobody
+    const el = card.current
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !raf) raf = requestAnimationFrame(tick)
+      else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0 }
+    })
+    if (el) io.observe(el)
+    else raf = requestAnimationFrame(tick)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
   }, [here, open])
 
   if (!here) return null

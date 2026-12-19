@@ -91,6 +91,7 @@ export function createModelSheet(canvas: HTMLCanvasElement, opts: ModelSheetOpti
   let model: THREE.Object3D | null = null
   let originals = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
   let height = 0.8
+  // one loop only: `raf` stays set while a frame runs, so the controls' change event (fired inside update) can't start a second one
   let aspect = 1, paused = false, raf = 0, idle = 0, last = 0, dead = false
   let spinning = o.spin && !still
   let base: THREE.Spherical | null = null
@@ -98,8 +99,7 @@ export function createModelSheet(canvas: HTMLCanvasElement, opts: ModelSheetOpti
   const draw = () => renderer.render(scene, camera)
 
   const frame = (now: number) => {
-    raf = 0
-    if (paused || dead) return
+    if (paused || dead) { raf = 0; return }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0
     last = now
     if (spinning) {
@@ -110,7 +110,7 @@ export function createModelSheet(canvas: HTMLCanvasElement, opts: ModelSheetOpti
     const moved = controls.update()
     if (moved || spinning) { draw(); idle = 0 } else idle++
     if (spinning || idle < 3) raf = requestAnimationFrame(frame)
-    else last = 0
+    else { raf = 0; last = 0 }
   }
   const wake = () => { if (!raf && !paused && !dead) raf = requestAnimationFrame(frame) }
 

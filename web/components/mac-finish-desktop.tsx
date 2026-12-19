@@ -52,12 +52,17 @@ export function MacFinishDesktop() {
     return () => ro.disconnect()
   }, [])
 
+  // the demo's clock, only while it is on screen (it re-renders the whole desktop each frame)
   useEffect(() => {
-    const t0 = performance.now()
-    let raf = 0
-    const tick = (now: number) => { setT(((now - t0) / 1000) % LOOP); raf = requestAnimationFrame(tick) }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    const d = box.current
+    let raf = 0, start = performance.now(), paused = 0
+    const tick = (now: number) => { setT(((now - start) / 1000) % LOOP); raf = requestAnimationFrame(tick) }
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !raf) { if (paused) start += performance.now() - paused; paused = 0; raf = requestAnimationFrame(tick) }
+      else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; paused = performance.now() }
+    })
+    if (d) io.observe(d)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
   }, [])
 
   const mode = t < 1.2 ? 'closed' : t < 5.6 ? 'run' : t < 9.4 ? 'done' : t < 10.4 ? 'closed' : t < 14.4 ? 'ask' : 'closed'
