@@ -129,6 +129,7 @@ const ITEMS = [
   ['stackd-sounds', 'StackD Sounds', 'sounds.ts', false, 'stackd_sounds', false, 'Every StackD interface sound made with Web Audio (boop, blob, yep, nope, whee, fly, oof, page, yay, hmm, psst, rainbow and more), plus WAV files. Same API as the free five.'],
   ['lava-lines', 'Lava lines', 'LavaLines.tsx', false, 'lava_lines', false, 'A word, a circle or a person in rows of small rounded bars, painted in liquid chrome or a colour map that moves like lava under glass; the cursor stirs it.'],
   ['bot-fury', 'Bot Fury', 'BotFury.tsx', false, 'bot_fury', false, 'The StackD Bot as a real 3D character with short fur, like a cat\'s: ten bodies, any colour, flat eyes painted into the coat. It looks at your cursor, leans as it turns, hops when clicked and draws nothing while still.'],
+  ['model-sheet', 'Model sheet', 'ModelSheet.tsx', false, 'model_sheet', false, 'Any 3D model (.glb) on an architect\'s drawing sheet: a thin frame, the sheet number and a title block with name, place, date and notes. It turns slowly by itself, drag to turn and pinch to zoom. Unlit like the AI 3D tools\' own view, with a soft contact shadow; paper, white or ink.'],
   ['contrail', 'Contrail', 'Contrail.tsx', false, 'contrail', false, 'A cursor trail made of code: small coloured blocks stack into a staircase behind the cursor, like the line a plane draws in the sky, and fold shut a second later. An arrow that points the way you move, your own lines and colours, one section or the whole page.'],
   ['snow-layer', 'Snow', 'SnowLayer.tsx', false, 'snow', false, 'Snow that falls over the page and settles on your interface: mark any element with data-snow and a soft drift builds on its top edge, following its corners; move it fast and the snow slides off.'],
   ['editorial-hero', 'Editorial hero', 'EditorialHero.tsx', true, 'editorial_hero', false, 'A shop\'s first screen: a giant pale word, mono labels and a black and white mosaic. Coordinates follow the cursor, a live caption names the picture you point at, the mosaic slides as you scroll and [+] flies the pictures into a Density grid.'],
@@ -198,6 +199,7 @@ for (const [name, title, f, free, permalink, bot, description] of ITEMS) {
     item.registryDependencies.push(...['ascii-bot', 'pixel-promo', 'stackd-sounds-free'].map((n) => `${SITE}/r/${n}.json`))
   }
   if (name === 'bot-fury') item.dependencies.push('three') // three.js draws it
+  if (name === 'model-sheet') item.dependencies.push('three') // three.js draws it
   if (name === 'bag-drop') {
     // it plays the StackD sounds: the file comes with it
     files.push(file('sounds.ts', read('sounds.ts')))

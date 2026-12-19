@@ -19,6 +19,8 @@ import { Bot, EYES, SHAPES, type BotEyes, type BotShape } from './kit/bot'
 import { MacBotDesktop } from './mac-bot-desktop'
 // Bot Fury pulls in three.js: loaded on its own, only in the browser, so the store doesn't carry it
 const BotFury = dynamic(() => import('./kit/bot-fury').then((m) => m.BotFury), { ssr: false })
+// Model sheet pulls in three.js too: same, loaded on its own
+const ModelSheet = dynamic(() => import('./kit/model-sheet').then((m) => m.ModelSheet), { ssr: false })
 import { MacRadialDesktop } from './mac-radial-desktop'
 import { MacFinishDesktop } from './mac-finish-desktop'
 import { MacShipDesktop, StatusDemo } from './mac-ship-desktop'
@@ -118,6 +120,10 @@ const COPY = {
     botAbout: 'A bot whose eyes follow the cursor. The eyes sit on a sphere, so it looks round as it turns. Nine shapes, four kinds of eyes, any colour. Click it and it squashes and smiles.',
     furyAbout: 'The StackD Bot as a real 3D character with short fur, like a cat\'s. Every hair is drawn, combed in one direction, darker at the root and lighter at the tip. Ten bodies and any colour, with flat eyes painted into the coat. It turns to look at your cursor, leans as it turns and hops when you click it. Nothing is drawn while it is still. Comes with the 3D Bot in StackD Bot for Mac.',
     furyIncludes: ['React + three.js code, one canvas, transparent', 'Ten bodies and any colour', 'Follows the cursor on the page or in its box, or looks around by itself', 'StackD Bot for Mac: the 3D Bot on your desktop'],
+    sheetAbout: 'Any 3D model on an architect\'s drawing sheet: a thin black frame, the sheet number in the corner and a title block with the name, place, date and notes, like a printed plan. The model turns slowly by itself; drag to turn it, pinch or scroll to zoom. Unlit by default, like the Unlit view of AI 3D tools (Tripo, Meshy): only the model\'s own colours, with a soft shadow under it. Made for architects, product designers and anyone with a .glb to show.',
+    sheetIncludes: ['React + three.js code, loads .glb and .gltf (Draco too)', 'Paper, white or ink, with the title block at the side or at the bottom', 'Unlit or lit, contact shadow, its own turn speed', 'turn(t) to record a video that loops, frame by frame'],
+    sheetTheme: 'Sheet',
+    sheetLight: 'Light',
     includes: ['Figma file with every pose', 'React + Tailwind code, no other libraries', 'Respects reduced motion'],
     promptAbout: 'A chat input for AI products. It grows as you write, takes files, lets you pick a model, shows a thinking shimmer and streams the answer. The Bot can sit beside it as the assistant\'s face. Try it here.',
     promptIncludes: ['Figma file, desktop and mobile', 'React + Tailwind code, with the Bot', 'Works with any AI: Claude, GPT, your own', 'A ready /api/chat route for Next.js'],
@@ -376,6 +382,10 @@ const COPY = {
     botAbout: 'Un bot cuyos ojos siguen al cursor. Los ojos van sobre una esfera, así que se ve redondo al girar. Nueve formas, cuatro tipos de ojos y cualquier color. Haz clic y se aplasta y sonríe.',
     furyAbout: 'El Bot de StackD como un personaje 3D de verdad, con pelo corto como el de un gato. Cada pelo está dibujado, peinado en una dirección, más oscuro en la raíz y más claro en la punta. Diez cuerpos y cualquier color, con los ojos planos pintados en el pelo. Se gira para mirar tu cursor, se inclina al girar y salta si haces clic. Quieto, no dibuja nada. Incluye el Bot 3D en StackD Bot para Mac.',
     furyIncludes: ['Código en React + three.js, un canvas, transparente', 'Diez cuerpos y cualquier color', 'Sigue al cursor en la página o en su caja, o mira a su alrededor solo', 'StackD Bot para Mac: el Bot 3D en tu escritorio'],
+    sheetAbout: 'Cualquier modelo 3D sobre una lámina de arquitecto: un marco negro fino, el número de hoja en la esquina y un cajetín con el nombre, el lugar, la fecha y notas, como un plano impreso. El modelo gira despacio solo; arrastra para girarlo, pellizca o usa la rueda para acercarte. Sin luces por defecto, como la vista Unlit de las herramientas 3D con IA (Tripo, Meshy): solo los colores del modelo, con una sombra suave debajo. Para arquitectos, diseñadores de producto y cualquiera con un .glb que enseñar.',
+    sheetIncludes: ['Código en React + three.js, carga .glb y .gltf (también Draco)', 'Papel, blanco o tinta, con el cajetín al lado o abajo', 'Sin luces o con luz, sombra de contacto, su propia velocidad de giro', 'turn(t) para grabar un vídeo en bucle, fotograma a fotograma'],
+    sheetTheme: 'Lámina',
+    sheetLight: 'Luz',
     includes: ['Archivo de Figma con todas las poses', 'Código en React + Tailwind, sin otras librerías', 'Respeta el movimiento reducido'],
     promptAbout: 'Un campo de chat para productos con IA. Crece al escribir, acepta archivos, deja elegir el modelo, muestra un brillo mientras piensa y escribe la respuesta palabra a palabra. El Bot puede ir al lado como la cara del asistente. Pruébalo aquí.',
     promptIncludes: ['Archivo de Figma, escritorio y móvil', 'Código en React + Tailwind, con el Bot', 'Funciona con cualquier IA: Claude, GPT o la tuya', 'Una ruta /api/chat lista para Next.js'],
@@ -625,12 +635,13 @@ const CATS = Object.keys(COPY.en.cats) as Cat[]
 
 // The live components, with their category
 type SndId = `snd-${SoundName}`
-type Id = SndId | 'fury' | 'pulse' | 'pocket' | 'contrail' | 'setup' | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc' | 'status' | 'sale'
+type Id = SndId | 'fury' | 'sheet' | 'pulse' | 'pocket' | 'contrail' | 'setup' | 'bagdrop' | 'size' | 'fit' | 'fold' | 'density' | 'product' | 'order' | 'edhero' | 'lava' | 'snow' | 'avatar' | 'cookies' | 'chrome' | 'hexdash' | 'paywall' | 'promo' | 'atelier' | 'swatch' | 'lookbook' | 'chat' | 'folder' | 'globe' | 'wheel' | 'records' | 'side' | 'flow' | 'hero' | 'hex' | 'bot' | 'prompt' | 'pay' | 'stat' | 'notify' | 'flap' | 'dial' | 'timer' | 'login' | 'tabs' | 'feedback' | 'palette' | 'drop' | 'loader' | 'otp' | 'glass' | 'swap' | 'compare' | 'memo' | 'clock' | 'pull' | 'activity' | 'heat' | 'ring' | 'bars' | 'morph' | 'squeeze' | 'split' | 'tape' | 'label' | 'ascii' | 'radial' | 'gen' | 'acc' | 'status' | 'sale'
 // Shop order (not the kit numbers): the Bot first (most visits are on mobile, where this is the first thing seen), then the liveliest, the three picture ones kept apart
 // Most striking first; the Bot stays first (half of all downloads)
 const ITEMS: { id: Id; cat: Cat }[] = [
   // the most visual first (9 dec 2026): the newest editorial pieces and Radial menu, the most downloaded
   { id: 'fury', cat: 'characters' },
+  { id: 'sheet', cat: 'media' },
   { id: 'lookbook', cat: 'commerce' },
   { id: 'contrail', cat: 'text' },
   { id: 'setup', cat: 'templates' },
@@ -701,7 +712,7 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 // Squeeze button and Split list are free, like the next new ones for now
 const PRICE: Partial<Record<Id, string>> = {
   // a Pro sound (the free five have no price)
-  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', fury: 'Pro', snow: 'Pro', contrail: 'Pro', radial: 'Pro', lookbook: 'Pro', lava: 'Pro', swatch: 'Pro', chrome: 'Pro', globe: 'Pro', records: 'Pro', fit: 'Pro', promo: 'Pro', paywall: 'Pro', folder: 'Pro', gen: 'Pro', flow: 'Pro' }
+  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', fury: 'Pro', sheet: 'Pro', snow: 'Pro', contrail: 'Pro', radial: 'Pro', lookbook: 'Pro', lava: 'Pro', swatch: 'Pro', chrome: 'Pro', globe: 'Pro', records: 'Pro', fit: 'Pro', promo: 'Pro', paywall: 'Pro', folder: 'Pro', gen: 'Pro', flow: 'Pro' }
 
 
 // Body colour, and the eye colour that reads on it
@@ -765,6 +776,7 @@ const GUMROAD: Record<Id, string> = {
   order: '/components/order-tracker', // free, downloaded from the site
   contrail: '/components/contrail', // StackD Pro only (code and Mac app): no Gumroad product
   fury: '/components/bot-fury', // StackD Pro only (code and the 3D Bot in the Mac app)
+  sheet: '/components/model-sheet', // StackD Pro only
   setup: '/components/workspace-setup', // free, downloaded from the site
   size: '/components/size-guide', // free, downloaded from the site
   fit: '/components/fit-preview', // free, downloaded from the site
@@ -841,6 +853,7 @@ const REGISTRY_NAME: Record<Id, string> = {
   pocket: 'notch-pocket',
   contrail: 'contrail',
   fury: 'bot-fury',
+  sheet: 'model-sheet',
   setup: 'workspace-setup',
   size: 'size-guide',
   fit: 'fit-preview',
@@ -885,6 +898,7 @@ const FIND: Record<Id, [string, string]> = {
   edhero: ['Editorial hero', 'editorial hero header landing first screen homepage home page shop store ecommerce e-commerce fashion brand big type giant word mosaic gallery photos black and white coordinates scroll horizontal lookbook portada cabecera inicio tienda moda marca mosaico fotos'],
   order: ['Order tracker', 'order tracker tracking delivery shipping status shipment parcel package progress steps timeline delivered shipped carrier tracking number ecommerce e-commerce shop store editorial pedido seguimiento envio entrega estado paquete transportista entregado enviado tienda'],
   fury: ['Bot Fury', 'bot fury 3d fur furry hairy plush mascot character cat avatar three.js webgl cursor follow eyes cute mac app pelo peludo peluche mascota personaje gato 3d ojos'],
+  sheet: ['Model sheet', 'model sheet 3d viewer glb gltf three.js webgl architecture architect house building plan drawing blueprint product turntable tripo meshy ai 3d unlit spin orbit modelo lámina plano arquitectura casa visor 3d maqueta'],
   contrail: ['Contrail', 'contrail cursor trail mouse follow code text blocks plane line pointer arrow effect background hero developer terminal matrix mac app estela cursor rastro ratón código avión efecto fondo flecha'],
   setup: ['Workspace setup', 'workspace setup onboarding sign up signup welcome first run setup wizard get started new account team invite invitations colour color theme brand name saas app dashboard template steps flow configurar bienvenida registro primeros pasos asistente equipo invitar color nombre plantilla'],
   product: ['Product page', 'product page detail pdp item single product shop store ecommerce e-commerce fashion editorial gallery size picker sizes add to bag cart button colour color swatch variant sold out pagina de producto ficha detalle talla tallas color añadir bolsa carrito tienda moda'],
@@ -1233,6 +1247,7 @@ const PAIR_TEXT: Partial<Record<Id, { en: string; es: string }>> = {
   density: { en: 'One control for a product listing: 1, 2, 4 or 8 columns, and you never lose your place.', es: 'Un control para un listado: 1, 2, 4 u 8 columnas, sin perder nunca tu sitio.' },
   product: { en: 'The size you pick becomes the Add button, then a tick.', es: 'La talla que eliges se convierte en el botón de Añadir, y luego en un tick.' },
   fury: { en: 'The Bot in 3D, with short fur. It turns to look at you.', es: 'El Bot en 3D, con pelo corto. Se gira para mirarte.' },
+  sheet: { en: 'Any 3D model on an architect\'s drawing sheet. It turns by itself.', es: 'Cualquier modelo 3D sobre una lámina de arquitecto. Gira solo.' },
   contrail: { en: 'Your cursor leaves a trail of code, like a plane in the sky.', es: 'Tu cursor deja una estela de código, como un avión en el cielo.' },
   setup: { en: 'An onboarding with no form: each answer becomes the part of the app it builds.', es: 'Un onboarding sin formulario: cada respuesta se convierte en la pieza de la app que construye.' },
   pocket: { en: 'Drop a folder on the notch: a clean zip, and a stop for live keys.', es: 'Suelta una carpeta en el notch: un zip limpio, y un alto si hay claves.' },
@@ -1263,7 +1278,7 @@ type T = (typeof COPY)['en'] | (typeof COPY)['es']
 
 // Each component's tile, live: the store's grid and the product pages (StoreTile) both draw it from here
 function renderTile(id: Id, t: T) {
-  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'contrail' ? <ContrailTile t={t} /> : id === 'fury' ? <FuryTile t={t} /> : id === 'setup' ? <SetupTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : id === 'status' ? <StatusTile t={t} /> : id === 'pulse' ? <PulseTile t={t} /> : id === 'pocket' ? <PocketTile t={t} /> : id === 'sale' ? <SaleTile t={t} /> : <CompareTile t={t} />
+  return id === 'bagdrop' ? <BagDropTile t={t} /> : id === 'density' ? <DensityTile t={t} /> : id === 'product' ? <ProductTile t={t} /> : id === 'order' ? <OrderTile t={t} /> : id === 'contrail' ? <ContrailTile t={t} /> : id === 'fury' ? <FuryTile t={t} /> : id === 'sheet' ? <SheetTile t={t} /> : id === 'setup' ? <SetupTile t={t} /> : id === 'size' ? <SizeTile t={t} /> : id === 'fit' ? <FitTile t={t} /> : id === 'fold' ? <FoldTile t={t} /> : id === 'edhero' ? <HeroEdTile t={t} /> : id === 'records' ? <RecordsTile t={t} /> : id === 'promo' ? <PromoTile t={t} /> : id === 'paywall' ? <PaywallTile t={t} /> : id === 'side' ? <SideTile t={t} /> : id === 'wheel' ? <WheelTile t={t} /> : id === 'globe' ? <GlobeTile t={t} /> : id.startsWith('snd-') ? <SoundTile t={t} sound={id.slice(4) as SoundName} /> : id === 'atelier' ? <AtelierTile t={t} /> : id === 'lookbook' ? <LookbookTile t={t} /> : id === 'swatch' ? <SwatchTile t={t} /> : id === 'hexdash' ? <DashTile t={t} kind="hexdash" /> : id === 'chat' ? <ChatTile t={t} /> : id === 'folder' ? <FolderTile t={t} /> : id === 'flow' ? <FlowTile t={t} /> : id === 'hero' ? <HeroTile t={t} /> : id === 'hex' ? <HexTile t={t} /> : id === 'bot' ? <BotTile t={t} /> : id === 'prompt' ? <PromptTile t={t} /> : id === 'pay' ? <PayTile t={t} /> : id === 'stat' ? <StatTile t={t} /> : id === 'notify' ? <NotifyTile t={t} /> : id === 'flap' ? <FlapTile t={t} /> : id === 'dial' ? <DialTile t={t} /> : id === 'timer' ? <TimerTile t={t} /> : id === 'login' ? <LoginTile t={t} /> : id === 'tabs' ? <TabsTile t={t} /> : id === 'feedback' ? <FeedbackTile t={t} /> : id === 'palette' ? <PaletteTile t={t} /> : id === 'drop' ? <DropTile t={t} /> : id === 'loader' ? <LoaderTile t={t} /> : id === 'otp' ? <OtpTile t={t} /> : id === 'glass' ? <GlassTile t={t} /> : id === 'swap' ? <SwapTile t={t} /> : id === 'memo' ? <MemoTile t={t} /> : id === 'clock' ? <ClockTile t={t} /> : id === 'pull' ? <PullTile t={t} /> : id === 'activity' ? <ActivityTile t={t} /> : id === 'heat' ? <HeatTile t={t} /> : id === 'chrome' ? <ChromeTile t={t} /> : id === 'cookies' ? <CookiesTile t={t} /> : id === 'lava' ? <LavaTile t={t} /> : id === 'snow' ? <SnowTile t={t} /> : id === 'avatar' ? <AvatarTile t={t} /> : id === 'ring' ? <RingTile t={t} /> : id === 'bars' ? <BarsTile t={t} /> : id === 'morph' ? <MorphTile t={t} /> : id === 'squeeze' ? <SqueezeTile t={t} /> : id === 'split' ? <SplitTile t={t} /> : id === 'tape' ? <TapeTile t={t} /> : id === 'label' ? <LabelTile t={t} /> : id === 'ascii' ? <AsciiTile t={t} /> : id === 'radial' ? <RadialTile t={t} /> : id === 'gen' ? <GenTile t={t} /> : id === 'acc' ? <AccTile t={t} /> : id === 'status' ? <StatusTile t={t} /> : id === 'pulse' ? <PulseTile t={t} /> : id === 'pocket' ? <PocketTile t={t} /> : id === 'sale' ? <SaleTile t={t} /> : <CompareTile t={t} />
 }
 
 /**
@@ -3456,6 +3471,61 @@ function FuryTile({ t }: { t: T }) {
               <Choice label={t.theme}>
                 <Pick on={!dark} label={t.light} onClick={() => setDark(false)}><span className="px-1">{t.light}</span></Pick>
                 <Pick on={dark} label={t.darkT} onClick={() => setDark(true)}><span className="px-1">{t.darkT}</span></Pick>
+              </Choice>
+            </>
+          }
+        />
+      ) : null}
+    </>
+  )
+}
+
+// Model sheet: Arnau's wooden house on its drawing sheet, turning by itself (three.js is loaded only here)
+const SHEET_NOTES = [
+  'Neo-Futurism style house. Designed in Cocentaina, for Ontario, Canada.',
+  'Timber structure with four main columns, one at each corner of the roof.',
+  "The house sits among the rocks of New England and Ontario. It doesn't remove them: it becomes part of the land.",
+]
+function SheetTile({ t }: { t: T }) {
+  const [open, setOpen] = useOpen()
+  const [theme, setTheme] = useState<'paper' | 'white' | 'ink'>('paper')
+  const [unlit, setUnlit] = useState(true)
+  const inline = useContext(InlineDetail) // on its product page the stage is a narrow column: make it tall
+  const dark = theme === 'ink'
+  const ground = { background: theme === 'paper' ? '#F6F3EE' : theme === 'white' ? '#FFFFFF' : '#151513' }
+  const sheet = (card: 'auto' | 'none', hint?: string) => (
+    <ModelSheet src="/models/house.glb" theme={theme} unlit={unlit} card={card} hint={hint} number="001" owner="Arnau's House" date="28 / 07 / 2026" title="Wooden house" subtitle="Canada" notes={SHEET_NOTES} />
+  )
+  return (
+    <>
+      <article className={`group ${tile}`} style={ground}>
+        {open ? null : <div className="pointer-events-none absolute inset-0">{sheet('none', '')}</div>}
+        <TileOpen t={t} dark={dark} onOpen={() => setOpen(true)} />
+      </article>
+      {open ? (
+        <Detail
+          t={t}
+          dark={dark}
+          wide
+          cat={t.cats.media}
+          name="Model sheet"
+          about={t.sheetAbout}
+          includes={t.sheetIncludes}
+          usage={`<div className="h-screen">\n  <ModelSheet\n    src="/house.glb"${theme !== 'paper' ? `\n    theme="${theme}"` : ''}${unlit ? '' : '\n    unlit={false}'}\n    title="Wooden house"\n    subtitle="Canada"\n    notes={['…']}\n  />\n</div>`}
+          href={GUMROAD.sheet}
+          price={PRICE.sheet}
+          onClose={() => setOpen(false)}
+          stage={<div className={`relative w-full overflow-hidden ${inline ? 'aspect-[4/5]' : 'aspect-[4/5] sm:aspect-[16/10]'}`} style={ground}>{sheet('auto')}</div>}
+          options={
+            <>
+              <Choice label={t.sheetTheme}>
+                {(['paper', 'white', 'ink'] as const).map((th) => (
+                  <Pick key={th} on={theme === th} label={th} onClick={() => setTheme(th)}><span className="px-1 capitalize">{th}</span></Pick>
+                ))}
+              </Choice>
+              <Choice label={t.sheetLight}>
+                <Pick on={unlit} label="Unlit" onClick={() => setUnlit(true)}><span className="px-1">Unlit</span></Pick>
+                <Pick on={!unlit} label="Lit" onClick={() => setUnlit(false)}><span className="px-1">Lit</span></Pick>
               </Choice>
             </>
           }
