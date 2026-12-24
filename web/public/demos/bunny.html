@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StackD Bunny · fur · a rabbit that lives by your cursor</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: #0B0B0A; color: #fff; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; padding: 20px; }
+  header { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap }
+  header b { font-weight: 500; margin-right: 10px }
+  button { background: none; color: #fff9; border: 1px solid #fff3; border-radius: 99px; padding: 6px 14px; font: inherit; cursor: pointer }
+  button.on { background: #fff; color: #0B0B0A; border-color: #fff }
+  #note { color: #fff8; margin: 0 0 6px; max-width: 1000px }
+  #how { color: #fff6; margin: 0 0 14px; max-width: 1000px; font-size: 12px }
+  .wrap { width: min(100%, 1100px); aspect-ratio: 960/600; position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #fff2; user-select: none }
+  #desk { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; overflow: hidden; background: #e9e7e3 }
+  #desk.dark { background: radial-gradient(120% 90% at 85% 100%, #f0a77d 0%, #b0789f 32%, #5262a0 62%, #23304f 100%) }
+  .menubar { position: absolute; inset: 0 0 auto; height: 24px; background: #fff8; backdrop-filter: blur(20px); display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 13px; z-index: 5; color: #141310 }
+  #desk.dark .menubar { background: #0003; color: #fff }
+  .menubar .r { margin-left: auto }
+  .icon { position: absolute; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 5px }
+  .icon .pic { width: 52px; height: 64px; position: relative }
+  .icon span { font-size: 11px; color: #141310; padding: 1px 5px; border-radius: 4px; white-space: nowrap }
+  #desk.dark .icon span { color: #fff; text-shadow: 0 1px 2px #0009 }
+  .icon.sel span { background: #2a6df4; color: #fff; text-shadow: none }
+  .doc { position: absolute; inset: 0; background: #fff; border-radius: 3px; clip-path: polygon(0 0, 72% 0, 100% 22%, 100% 100%, 0 100%); box-shadow: 0 2px 6px #0003 }
+  .doc b { position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%); font: 700 9px -apple-system; color: #fff; padding: 2px 5px; border-radius: 3px; letter-spacing: .04em }
+  .doc i { position: absolute; left: 9px; right: 9px; height: 2px; background: #0002; border-radius: 2px }
+  .folder .back { position: absolute; inset: 8px 0 4px; background: #5aaef5; border-radius: 5px }
+  .folder .front { position: absolute; left: 0; right: 0; bottom: 4px; height: 46px; background: linear-gradient(#8cc8ff, #6bb6fb); border-radius: 5px }
+  #gl, #fx { position: absolute; left: 0; top: 0; width: 960px; height: 600px; pointer-events: none }
+  #gl { z-index: 29 } #fx { z-index: 30 }
+  #menu { position: absolute; z-index: 25; width: 190px; padding: 5px; border-radius: 9px; background: rgba(246,246,248,.9); backdrop-filter: blur(20px); box-shadow: 0 10px 30px #0004, inset 0 0 0 .5px #0003; color: #141310; font-size: 13px; display: none }
+  #menu div { padding: 3px 10px; border-radius: 5px } #menu div:hover { background: #2a6df4; color: #fff } #menu hr { border: 0; height: 1px; background: #0001; margin: 4px 6px }
+  #moves { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; max-width: 1100px }
+  #moves button { font-size: 12px; padding: 5px 11px }
+  #moves button small { color: #fff6; margin-left: 4px }
+  #moves button.on small { color: #0008 }
+  /* ?embed: just the desktop, filling the frame (the site's demo) */
+  body.embed { padding: 0; background: transparent; overflow: hidden }
+  body.embed header, body.embed #note, body.embed #how, body.embed #moves { display: none }
+  body.embed .wrap { width: 100%; border: 0; border-radius: 0 }
+  #cursor { position: absolute; z-index: 40; left: 0; top: 0; width: 17px; height: 25px; pointer-events: none; display: none; filter: drop-shadow(0 1px 1px #0006) }
+  body.auto #cursor { display: block }
+</style>
+</head>
+<body>
+<header>
+  <b>StackD Bunny · fur</b>
+  <button data-v="a" class="on">Apricot</button>
+  <button data-v="b">Snow</button>
+  <button data-v="c">Smoke</button>
+  <button data-v="d">Ink</button>
+  <span style="width:20px"></span>
+  <button id="bg">Wallpaper</button>
+</header>
+<p id="note"></p>
+<p id="how">A little real rabbit that keeps up with your cursor. Move: quick hops, long low bounds when you go fast. Stop: it sits up alert, nose twitching, ears turning to you; after a moment it washes its face; then it rests as a round loaf (paws tucked, ears back, eyes half shut). Click: it nudges the spot with its nose. Double-click: binky. Right-click: periscope, up on its back legs. Scroll: it digs. Drag notes.md: it grabs the corner in its teeth and pulls. Shake gently: it shakes its head; hard: it thumps the floor, alarmed. The buttons play each move.</p>
+<div class="wrap" id="wrap">
+  <div id="desk">
+    <div class="menubar"><b></b><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span class="r">Thu 24 Dec 9:41</span></div>
+    <div id="icons"></div>
+    <div id="menu"><div>Open</div><div>Open With</div><hr><div>Move to Bin</div><hr><div>Get Info</div><div>Rename</div><div>Duplicate</div><div>Quick Look</div><hr><div>Copy</div><div>Share…</div></div>
+    <canvas id="gl"></canvas>
+    <canvas id="fx" width="1920" height="1200"></canvas>
+    <svg id="cursor" viewBox="0 0 17 25"><path d="M1 1v19.5l4.6-4.4 3 7 3-1.3-3-6.8h6.3z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+<div id="moves"></div>
+
+<script type="importmap">{"imports":{"three":"/demos/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { RoomEnvironment } from '/demos/vendor/RoomEnvironment.js'
+const $ = (id) => document.getElementById(id)
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const ease = (k) => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2
+const q = new URLSearchParams(location.search)
+
+// ---------- coats ----------
+const LOOKS = {
+  a: { note: 'Apricot, like the photo: warm orange coat, cream muzzle and chest, darker ear rims.', coat: '#cf9a62', belly: '#f1dcb8', ear: '#c18a55', inner: '#e3a08e', tail: '#f6e2c2' },
+  b: { note: 'Snow: a white rabbit, pink inside the ears.', coat: '#efebe4', belly: '#ffffff', ear: '#e9e3da', inner: '#f2b3b0', tail: '#ffffff' },
+  c: { note: 'Smoke: a grey-blue rabbit with a pale muzzle.', coat: '#8f8c88', belly: '#d2cdc5', ear: '#7d7a76', inner: '#c79a95', tail: '#e9e5de' },
+  d: { note: 'Ink: a black rabbit with a white cotton tail. Reads on light and dark wallpapers.', coat: '#2a2826', belly: '#4a4642', ear: '#242220', inner: '#6b4c4a', tail: '#f3efe8' },
+}
+let look = q.get('v') in LOOKS ? q.get('v') : 'a'
+
+// ---------- the desktop ----------
+const icons = [
+  { name: 'notes.md', kind: 'doc', tag: 'MD', col: '#141310', x: 820, y: 70 },
+  { name: 'Projects', kind: 'folder', x: 820, y: 180 },
+].map((it) => {
+  const el = document.createElement('div'); el.className = 'icon'
+  const pic = document.createElement('div'); pic.className = 'pic'
+  pic.innerHTML = it.kind === 'doc' ? `<div class="doc"><i style="top:16px"></i><i style="top:22px;right:18px"></i><i style="top:28px"></i><b style="background:${it.col}">${it.tag}</b></div>` : `<div class="folder"><div class="back"></div><div class="front"></div></div>`
+  const s = document.createElement('span'); s.textContent = it.name
+  el.append(pic, s); $('icons').append(el)
+  const o = { ...it, el }; put(o); return o
+})
+function put(o) { o.el.style.transform = `translate(${o.x}px, ${o.y}px)` }
+const onIcon = (p) => icons.find((o) => p.x > o.x + 14 && p.x < o.x + 70 && p.y > o.y && p.y < o.y + 66)
+
+// ---------- three: orthographic, looking down at the desk; 1 unit = 1 screen px ----------
+const W = 960, H = 600
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), alpha: true, antialias: true })
+renderer.setPixelRatio(2); renderer.setSize(W, H, false)
+renderer.toneMapping = THREE.NeutralToneMapping
+const scene = new THREE.Scene()
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture
+scene.environmentIntensity = 0.55
+const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, -4000, 4000)
+const EL = 0.5
+camera.position.set(0, Math.sin(EL) * 1000, Math.cos(EL) * 1000); camera.lookAt(0, 0, 0)
+const key = new THREE.DirectionalLight('#fff6ea', 2.4); key.position.set(-400, 700, 500); scene.add(key)
+const fill = new THREE.HemisphereLight('#ffffff', '#b9b2a8', 0.9); scene.add(fill)
+const rim = new THREE.DirectionalLight('#ffffff', 1.1); rim.position.set(300, 300, -600); scene.add(rim)
+const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ray = new THREE.Raycaster()
+function ground(sx, sy) { ray.setFromCamera(new THREE.Vector2(sx / W * 2 - 1, -(sy / H) * 2 + 1), camera); const p = new THREE.Vector3(); ray.ray.intersectPlane(plane, p); return p }
+function screen(v) { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H } }
+
+// ---------- fur: each part drawn N more times, each shell a little further out, keeping only the strands still that long ----------
+const N = 34
+function furSet({ color, belly = color, bellyDir = [0, -1, 0], bellyAmt = 0, comb = [0, -0.4, -1], len = 0.12, freq = 30, holes = [] }) {
+  const hole = Array.from({ length: 3 }, (_, i) => holes[i] ? new THREE.Vector4(...holes[i]) : new THREE.Vector4(99, 99, 99, 0))
+  const shared = {
+    uLen: { value: len }, uFreq: { value: freq }, uComb: { value: new THREE.Vector3(...comb).normalize() },
+    uBelly: { value: new THREE.Color(belly) }, uBellyDir: { value: new THREE.Vector3(...bellyDir).normalize() }, uBellyAmt: { value: bellyAmt },
+    uHole: { value: hole },
+  }
+  const mats = []
+  for (let i = 0; i <= N; i++) {
+    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0 })
+    const u = { ...shared, uLayer: { value: i / N } }
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, u)
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uLayer, uLen; uniform vec3 uComb; varying vec3 vObj, vObjN;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          vObj = position; vObjN = normalize(normal);
+          vec3 cb = uComb - dot(uComb, vObjN) * vObjN;          // combed: tips lie back along the surface
+          transformed += vObjN * uLen * uLayer + cb * uLen * 0.45 * uLayer * uLayer;`)
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+          uniform float uLayer, uFreq, uBellyAmt; uniform vec3 uBelly, uBellyDir; uniform vec4 uHole[3]; varying vec3 vObj, vObjN;
+          float h31(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+          float vn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+            return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
+                       mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + 1.), f.x), f.y), f.z); }`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          float hd = 1e3;
+          for (int i = 0; i < 3; i++) hd = min(hd, distance(vObj, uHole[i].xyz) - uHole[i].w);
+          float patchN = vn(vObj * 5.) * .6 + vn(vObj * 13.) * .4;
+          float tone = .9 + .2 * patchN;
+          if (uLayer > 0.0) {
+            if (uLayer > smoothstep(0., .14, hd)) discard;                    // no hair over the eyes and nose
+            vec3 g = mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6) * vObj * uFreq, c = floor(g), f = fract(g) - .5;
+            f += (vec3(h31(c + 1.7), h31(c + 4.3), h31(c + 9.1)) - .5) * .45;
+            f -= dot(f, vObjN) * vObjN;
+            float len = (.55 + .45 * h31(c)) * (.75 + .4 * patchN) * (h31(c + 3.3) > .93 ? 1.25 : 1.);              // fluffy: uneven lengths
+            if (uLayer > len) discard;
+            if (length(f) > .7 * (1. - pow(uLayer / len, 2.2)) + .06) discard;
+            tone *= .88 + .24 * h31(c + 7.7);
+          }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          float bl = smoothstep(.05, .75, dot(normalize(vObj), uBellyDir)) * uBellyAmt;
+          diffuseColor.rgb = mix(diffuseColor.rgb, uBelly, bl);
+          diffuseColor.rgb *= tone * mix(.66, 1.1, pow(uLayer, .6));`)
+    }
+    m.customProgramCacheKey = () => 'fur'
+    mats.push(m)
+  }
+  return mats
+}
+function furred(geo, mats) {
+  geo.computeVertexNormals()
+  const g = new THREE.Group()
+  mats.forEach((m) => g.add(new THREE.Mesh(geo, m)))
+  return g
+}
+const ell = (rx, ry, rz, seg = 40) => new THREE.SphereGeometry(1, seg, Math.round(seg * 0.7)).scale(rx, ry, rz)
+
+// ---------- the rabbit: proportions of a baby dwarf rabbit, units ≈ 1/28 of its height to the ears ----------
+// root (ground, turns) > hip (pivot at the back feet: pitch, lift) > bod (everything, moved forward from the pivot)
+const HEAD = { rx: .7, ry: .64, rz: .68 }
+const onHead = (x, y, z) => { const k = 1 / Math.sqrt((x / HEAD.rx) ** 2 + (y / HEAD.ry) ** 2 + (z / HEAD.rz) ** 2); return [x * k, y * k, z * k] }
+const EYE = [onHead(.43, .1, .47), onHead(-.43, .1, .47)], NOSE = onHead(0, -.13, .7)
+const rig = {}
+function build() {
+  if (rig.root) scene.remove(rig.root)
+  const L = LOOKS[look]
+  const sets = {
+    body: furSet({ color: L.coat, belly: L.belly, bellyDir: [0, -.55, 1], bellyAmt: .85, len: .24, freq: 52 }),
+    head: furSet({ color: L.coat, belly: L.belly, bellyDir: [0, -.75, .9], bellyAmt: .8, len: .16, freq: 56, comb: [0, -.2, -1],
+      holes: [[...EYE[0], .13], [...EYE[1], .13], [...NOSE, .05]] }),
+    ear: furSet({ color: L.ear, comb: [0, 1, 0], len: .09, freq: 56 }),
+    inner: furSet({ color: L.inner, comb: [0, 1, 0], len: .025, freq: 50 }),
+    cheek: furSet({ color: L.coat, belly: L.belly, bellyDir: [0, -.5, 1], bellyAmt: 1, len: .13, freq: 50, comb: [0, -.3, -1] }),
+    tail: furSet({ color: L.tail, len: .24, freq: 50, comb: [0, .3, -1] }),
+    paw: furSet({ color: L.coat, belly: L.belly, bellyDir: [0, 0, 1], bellyAmt: .6, len: .12, freq: 52, comb: [0, 0, 1] }),
+  }
+  const root = new THREE.Group(); root.scale.setScalar(28)
+  const hip = new THREE.Group(); hip.position.set(0, .3, -1.0); root.add(hip)
+  const bod = new THREE.Group(); bod.position.set(0, -.3, 1.0); hip.add(bod)
+  const body = new THREE.Group(); body.position.set(0, .84, 0); bod.add(body)
+  body.add(furred(ell(1.0, .9, 1.0), sets.body))
+  const tail = furred(ell(.22, .22, .2, 24), sets.tail); tail.position.set(0, .58, -1.06); bod.add(tail)
+  // hind feet: mostly hidden under the body, they push out back during a hop
+  const feet = [-1, 1].map((s) => { const f = new THREE.Group(); f.position.set(s * .5, .14, -.2); const m = furred(ell(.21, .14, .52, 28), sets.paw); m.position.z = .1; f.add(m); bod.add(f); return f })
+  // front paws: little round toes peeking out in front, like the photo
+  const paws = [-1, 1].map((s) => { const f = new THREE.Group(); f.position.set(s * .27, .12, .66); f.add(furred(ell(.17, .13, .24, 24), sets.paw)); bod.add(f); return f })
+  const neck = new THREE.Group(); neck.position.set(0, 1.08, .5); bod.add(neck)
+  const head = new THREE.Group(); head.position.set(0, .27, .2); head.scale.setScalar(1.1); neck.add(head)
+  head.add(furred(ell(HEAD.rx, HEAD.ry, HEAD.rz, 48), sets.head))
+  // ears: short and rounded, a little apart, the inside showing
+  const ears = [-1, 1].map((s) => {
+    const p = new THREE.Group(); p.position.set(s * .25, .48, -.1); head.add(p)
+    const o = furred(ell(.21, .35, .09, 28), sets.ear); o.position.y = .3; p.add(o)
+    const i = furred(ell(.13, .25, .03, 24), sets.inner); i.position.set(0, .29, .07); p.add(i)
+    return p
+  })
+  // eyes: dark and glossy, set into the coat
+  const eyeMat = new THREE.MeshPhysicalMaterial({ color: '#0b0908', roughness: .12, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.4 })
+  const eyes = EYE.map((p) => { const e = new THREE.Mesh(new THREE.SphereGeometry(.15, 24, 16), eyeMat); e.position.set(p[0] * .93, p[1] * .93, p[2] * .93); e.scale.set(1, .88, .7); e.lookAt(p[0] * 3, p[1] * 3 + .1, p[2] * 3); head.add(e)
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(.032, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); shine.position.set(-.05, .05, .1); e.add(shine); return e })
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(.06, 20, 12).scale(1.2, .75, .6), new THREE.MeshStandardMaterial({ color: '#c98a80', roughness: .5 }))
+  nose.position.set(...NOSE); head.add(nose)
+  // a soft contact shadow
+  const sc = document.createElement('canvas'); sc.width = sc.height = 64; const x = sc.getContext('2d')
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(40,30,20,.42)'); gr.addColorStop(.6, 'rgba(40,30,20,.16)'); gr.addColorStop(1, 'rgba(40,30,20,0)')
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64)
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }))
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, .01, .1); root.add(shadow)
+  scene.add(root)
+  Object.assign(rig, { root, hip, bod, body, tail, feet, paws, neck, head, ears, eyes, nose, shadow })
+}
+
+// ---------- poses: every number springs to the state's value ----------
+const REST = { lift: 0, pitch: 0, twist: 0, roll: 0, sx: 1, sy: 1, sz: 1, nY: 0, nZ: 0, hP: 0, hY: 0, hR: 0, earB: .12, earS: .2, earL: 0, earR: 0, pawF: 0, pawY: 0, pawL: 0, pawR: 0, footB: 0, footR: 0, lid: 1, tail: 0, tug: 0 }
+const P = { ...REST }, V = {}; for (const k in P) V[k] = 0
+const R = { g: new THREE.Vector3(), yaw: 0, yawV: 0, face: 0.5, phase: 0, speed: 0, state: 'sit', t: 0, until: 0, still: 0, groomed: false, blink: 0, nextBlink: 6, look: 0, twitch: 0 }
+
+function poseFor(st, t) {
+  const p = { ...REST }, s = Math.sin
+  switch (st) {
+    case 'sit': {
+      // alert: ears up and turning a little on their own, nose twitching in bursts, head following the cursor
+      p.hY = R.look; p.earS = .16; p.earL = s(t * 0.9) * .12; p.earR = s(t * 1.3 + 1) * .12
+      p.sy = 1 + s(t * 3.2) * .012
+      break
+    }
+    case 'hop': case 'run': {
+      const ph = R.phase % 1, a = s(Math.PI * ph), run = st === 'run'
+      p.lift = a * (run ? .55 : .75)
+      p.pitch = -s(2 * Math.PI * ph) * (run ? .22 : .3)        // nose up on the push, down to land on the front paws
+      p.sz = 1 + (run ? .3 : .18) * a; p.sy = 1 - (run ? .14 : .08) * a; p.sx = 1 - .05 * a
+      p.footB = (ph < .6 ? a : a * .4) * (run ? 1 : .7); p.footR = p.footB * .9
+      p.pawF = (ph > .35 ? a : 0) * (run ? .5 : .35); p.pawY = p.pawF * .3
+      p.earB = run ? .95 : .55; p.earS = .1; p.hP = .1 * a; p.tail = .4 * a
+      break
+    }
+    case 'leap': {
+      // the jump onto a folder you open: one long arc, stretched out, back feet trailing
+      const k = R.leap ? R.leap.k : 0, up = s(Math.PI * k)
+      p.lift = up * (R.leap ? R.leap.h : 1.5); p.pitch = -s(2 * Math.PI * k) * .35
+      p.sz = 1 + .28 * up; p.sy = 1 - .1 * up; p.footB = 1.1 * up; p.footR = p.footB; p.pawF = .5 * up; p.pawY = .15 * up
+      p.earB = .9; p.earS = .1; p.tail = .6 * up
+      break
+    }
+    case 'boop': {
+      // a nudge with the nose
+      const k = clamp(t / .4, 0, 1), up = s(Math.PI * k)
+      p.nZ = .22 * up; p.nY = -.12 * up; p.hP = .4 * up; p.earB = .2 + .2 * up; p.pitch = .08 * up
+      break
+    }
+    case 'groom': {
+      // face washing: up a little, both paws to the face, head bobbing down into them
+      const k = clamp(t / 2.2, 0, 1), on = Math.min(1, k * 6, (1 - k) * 6), w = t * 11
+      p.pitch = -.42 * on; p.lift = .05 * on; p.pawY = (.75 + .12 * s(w)) * on; p.pawF = -.05 * on
+      p.pawL = s(w) * .1 * on; p.pawR = -s(w) * .1 * on
+      p.hP = (.35 + .18 * s(w)) * on; p.earB = .25 + .2 * on; p.earS = .3 * on; p.lid = 1 - .45 * on
+      break
+    }
+    case 'loaf': case 'rest': {
+      // the rest: a round ball, paws tucked under, ears laid back, eyes half shut, slow breathing
+      const k = st === 'rest' ? 1 : ease(clamp(t / .8, 0, 1))
+      p.sy = 1 - .1 * k + s(t * 2.1) * .014; p.sx = 1 + .07 * k; p.sz = 1 - .03 * k
+      p.nY = -.08 * k; p.nZ = -.05 * k; p.hP = .1 * k
+      p.earB = .12 + 1.3 * k; p.earS = .2 + .15 * k
+      p.pawY = -.12 * k; p.pawF = -.3 * k; p.footB = -.1 * k
+      p.lid = 1 - .55 * k
+      break
+    }
+    case 'binky': {
+      const k = clamp(t / .8, 0, 1), up = s(Math.PI * k)
+      p.lift = 2.3 * up; p.twist = s(2 * Math.PI * k) * .75; p.hY = -s(2 * Math.PI * k) * .6; p.roll = s(2 * Math.PI * k) * .25
+      p.footB = 1.2 * Math.max(0, s(Math.PI * clamp((k - .3) / .5, 0, 1))); p.footR = p.footB; p.sz = 1 + .15 * up
+      p.earL = s(t * 24) * .3; p.earR = -s(t * 24) * .3; p.earB = .4
+      break
+    }
+    case 'periscope': {
+      const k = ease(clamp(t / .35, 0, 1))
+      p.pitch = -1.0 * k; p.lift = -.12 * k; p.hP = .95 * k; p.pawY = .55 * k; p.pawF = -.15 * k
+      p.earB = -.08; p.earS = .08; p.sz = 1 + .08 * k; p.hY = s(t * 1.4) * .35 * k
+      break
+    }
+    case 'dig': {
+      const w = t * 30
+      p.pitch = .32; p.hP = -.15; p.earB = .55; p.pawF = .2
+      p.pawY = .1; p.pawL = s(w) * .55; p.pawR = s(w + Math.PI) * .55; p.tail = .5; p.sy = .96
+      break
+    }
+    case 'tug': {
+      const w = t * 13
+      p.pitch = -.18; p.hP = .55; p.nZ = .12; p.earB = .75; p.tug = -.12 - Math.max(0, s(w)) * .14; p.footB = -.15; p.pawF = .1
+      break
+    }
+    case 'shake': {
+      const k = clamp(t / .7, 0, 1), d = 1 - k
+      p.hR = s(t * 42) * .45 * d; p.earL = s(t * 42 - .6) * .5 * d; p.earR = s(t * 42 - .6) * .5 * d; p.earS = .3; p.lid = .7
+      break
+    }
+    case 'thump': {
+      // alarm: stiff, ears straight up, tail up, the back feet slam the floor
+      const w = t * 14, slam = Math.max(0, s(w))
+      p.pitch = .12 * slam; p.footR = -.2 * slam; p.earB = -.12; p.earS = .04; p.tail = 1; p.hY = 0; p.sy = 1.03
+      break
+    }
+  }
+  return p
+}
+
+function applyPose() {
+  const { root, hip, bod, body, feet, paws, neck, ears, eyes, tail } = rig
+  root.position.copy(R.g)
+  root.rotation.y = R.yaw + P.twist
+  hip.position.y = .3 + P.lift; hip.position.z = -1.0 + P.tug
+  hip.rotation.set(P.pitch, 0, P.roll)
+  body.scale.set(P.sx, P.sy, P.sz); body.position.y = .84 * P.sy
+  neck.position.set(0, 1.08 - (1 - P.sy) * 1.1 + P.nY, .5 + (P.sz - 1) * .9 + P.nZ)
+  neck.rotation.set(P.hP, P.hY, P.hR)
+  ears[0].rotation.set(-(P.earB + P.earL), 0, -P.earS - P.earL * .3)
+  ears[1].rotation.set(-(P.earB + P.earR), 0, P.earS + P.earR * .3)
+  feet.forEach((f) => { f.position.z = -.2 - P.footB * .65; f.position.y = .14 + P.footB * .08; f.rotation.x = -P.footR * .6 })
+  paws.forEach((f, i) => { f.position.set(f.position.x, .12 + P.pawY + (i ? P.pawR : P.pawL) * .3, .66 + (P.sz - 1) * .9 + P.pawF + (i ? P.pawR : P.pawL) * .15) })
+  tail.position.set(0, .58 + P.tail * .15, -1.06 - (P.sz - 1) * .9)
+  const open = (R.blink > 0 ? .08 : 1) * P.lid
+  eyes.forEach((e) => e.scale.set(1, .88 * open, .7))
+  rig.shadow.scale.setScalar(1 - clamp(P.lift / 5, 0, .45)); rig.shadow.material.opacity = 1 - clamp(P.lift / 4, 0, .5)
+}
+
+// ---------- 2D bits on top: dust on landing, dirt, thump marks ----------
+const fxc = $('fx'), g = fxc.getContext('2d')
+let fx = []
+function drawFx(dt) {
+  const life = (p) => p.kind === 'dust' ? .45 : .6
+  fx = fx.filter((p) => (p.t += dt) < life(p))
+  for (const p of fx) {
+    const k = p.t / life(p); g.save(); g.globalAlpha = (1 - k) * (p.kind === 'dust' ? .35 : 1)
+    if (p.kind === 'dust') { g.fillStyle = '#a89c8c'; g.beginPath(); g.arc(p.x + p.vx * 18 * k, p.y - 3 * k, 2 + 5 * k, 0, 7); g.fill() }
+    if (p.kind === 'dirt') { g.fillStyle = '#7a5f45'; g.beginPath(); g.arc(p.x + p.vx * (30 + 40 * k), p.y + p.vy * 10 - 34 * Math.sin(Math.PI * k), 1.8, 0, 7); g.fill() }
+    if (p.kind === 'tick') { g.strokeStyle = 'rgba(30,25,20,.6)'; g.lineWidth = 1.5; g.lineCap = 'round'; const a = Math.PI + p.a; g.beginPath(); g.moveTo(p.x + Math.cos(a) * (8 + 4 * k), p.y + Math.sin(a) * (3 + 2 * k)); g.lineTo(p.x + Math.cos(a) * (14 + 7 * k), p.y + Math.sin(a) * (5 + 3 * k)); g.stroke() }
+    g.restore()
+  }
+}
+
+// ---------- the brain ----------
+const TIMED = { boop: .4, binky: .8, shake: .7, thump: 1.35, groom: 2.2 }
+let mouse = { x: 560, y: 360 }, digging = 0, dragDoc = null, menuOpen = false, demo = null, hist = []
+const at = () => screen(R.g)
+function go(state) { R.state = state; R.t = 0; R.until = TIMED[state] ?? 0 }
+const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d }
+function update(dt) {
+  R.t += dt
+  if (R.leap) {
+    const L = R.leap; L.k = Math.min(1, L.k + dt / L.dur)
+    R.g.lerpVectors(L.from, L.to, ease(L.k)); R.state = 'leap'
+    if (L.k >= 1) { R.leap = null; R.state = 'sit'; R.t = 0; R.still = 0; R.holdUntil = performance.now() / 1000 + 1.4 }
+    return
+  }
+  if (R.holdUntil && performance.now() / 1000 < R.holdUntil) return
+  const ts = dragDoc ? { x: dragDoc.x + 2, y: dragDoc.y + 92 } : menuOpen ? { x: menuOpen.x - 34, y: menuOpen.y + 96 } : { x: mouse.x - 30, y: mouse.y + 52 }
+  ts.x = clamp(ts.x, 40, 920); ts.y = clamp(ts.y, 110, 585)
+  const T = ground(ts.x, ts.y), d3 = T.clone().sub(R.g); d3.y = 0
+  const d = d3.length()
+  const busy = R.until > 0 && R.t < R.until
+  if (R.until > 0 && R.t >= R.until) { R.until = 0; if (R.state === 'groom') R.groomed = true; R.state = 'sit' }
+  // shakes: direction changes in the last 0.6 s
+  const now = performance.now() / 1000; hist = hist.filter((h) => now - h.t < .6)
+  if (!busy && !demo && !dragDoc && hist.length > 6) {
+    let flips = 0, path = 0
+    for (let i = 2; i < hist.length; i++) { const a = hist[i - 1].x - hist[i - 2].x, b = hist[i].x - hist[i - 1].x; if (a * b < 0 && Math.abs(b) > 2) flips++; path += Math.hypot(hist[i].x - hist[i - 1].x, hist[i].y - hist[i - 1].y) }
+    if (flips >= 4) { go(path > 900 ? 'thump' : 'shake'); hist = []; return }
+  }
+  const toMouse = ground(mouse.x, mouse.y).sub(R.g)
+  if (demo) {
+    if (demo === 'hop' || demo === 'run') { R.phase += dt * (demo === 'run' ? 6.5 : 4.2); R.face = Math.PI / 2 } else if (!q.get('face')) R.face = .55
+    return
+  }
+  if (busy && !['boop', 'groom'].includes(R.state)) return
+  if (dragDoc) { R.g.lerp(T, Math.min(1, dt * 20)); if (R.state !== 'tug') go('tug'); const f = ground(dragDoc.x + 20, dragDoc.y + 40).sub(R.g); R.face = Math.atan2(f.x, f.z); return }
+  if (digging > 0) { digging -= dt; if (R.state !== 'dig') go('dig'); if (Math.random() < dt * 30) { const s = at(), back = -Math.sin(R.yaw); fx.push({ kind: 'dirt', x: s.x, y: s.y - 4, vx: (back > 0 ? 1 : -1) * (.5 + Math.random()), vy: Math.random() - .5, t: 0 }) } return }
+  // move: as fast as the cursor, in quick hops (long low bounds when it's far)
+  if (d > 2.5 && !(R.state === 'periscope' && d < 30)) {
+    const sp = Math.min(d * 11, 2600), m = Math.min(d, sp * dt)
+    R.g.add(d3.multiplyScalar(m / d)); R.speed = sp
+    const before = R.phase % 1
+    R.phase += dt * clamp(3.6 + sp / 330, 3.6, 7.5)
+    if (R.phase % 1 < before) { const s = at(); for (let i = 0; i < 3; i++) fx.push({ kind: 'dust', x: s.x, y: s.y, vx: Math.random() * 2 - 1, t: 0 }) }
+    if (d > 6) R.face = Math.atan2(T.x - R.g.x, T.z - R.g.z)
+    R.state = sp > 900 ? 'run' : 'hop'
+    R.still = 0; R.groomed = false; R.until = 0
+    return
+  }
+  if (menuOpen) { if (R.state !== 'periscope') go('periscope'); const f = ground(menuOpen.x + 60, menuOpen.y + 60).sub(R.g); R.face = Math.atan2(f.x, f.z); return }
+  // landed: finish the hop on the ground
+  if (R.state === 'hop' || R.state === 'run') { R.state = 'sit'; R.t = 0; R.phase = 0 }
+  R.still += dt
+  // sitting: the body settles three-quarters toward you, the head follows the cursor
+  if (R.state === 'sit') {
+    if (R.still > .5) R.face = clamp(Math.atan2(toMouse.x, toMouse.z) * .5, -.9, .9)
+    R.look = clamp(angDiff(R.yaw, Math.atan2(toMouse.x, toMouse.z)) * .7, -.8, .8)
+    if (R.still > 1.8 && !R.groomed && Math.random() < dt * 1.2) go('groom')
+    if (R.still > 4.5) go('loaf')
+  }
+  if (R.state === 'loaf' && R.t > 1) R.state = 'rest'
+}
+
+// ---------- loop ----------
+let prev = performance.now(), sc = 1
+const FREEZE = q.get('t')
+function frame(t) {
+  const dt = Math.min(.033, (t - prev) / 1000); prev = t
+  update(dt)
+  if (FREEZE != null) R.t = +FREEZE
+  R.nextBlink -= dt; if (R.nextBlink < 0) { R.blink = .12; R.nextBlink = 5 + Math.random() * 7 }
+  R.blink -= dt
+  // turning: a quick spring on the shortest way round
+  R.yawV += (angDiff(R.yaw, R.face) * 420 - R.yawV * 34) * dt; R.yaw += R.yawV * dt
+  const st = demo ?? R.state, target = poseFor(st, R.t)
+  const fast = ['hop', 'run', 'dig', 'binky', 'thump', 'shake', 'groom', 'tug', 'leap'].includes(st)
+  const k = fast ? 1400 : 300, c = fast ? 60 : 26
+  for (let i = 0; i < (FREEZE != null ? 400 : 4); i++) for (const key in P) { V[key] += (-k * (P[key] - target[key]) - c * V[key]) * dt / 4; P[key] += V[key] * dt / 4 }
+  // the nose twitches in little bursts whenever it's awake
+  R.twitch = (st === 'sit' || st === 'periscope' || st === 'tug') && (t / 1000 % 2.6) < 1.4 ? Math.sin(t / 1000 * 38) : 0
+  applyPose()
+  rig.nose.scale.set(1 + R.twitch * .12, 1 - R.twitch * .1, 1); rig.nose.position.y = NOSE[1] + R.twitch * .012
+  renderer.render(scene, camera)
+  g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H)
+  const s = at()
+  if (st === 'thump' && Math.sin(R.t * 14) > .95 && Math.sin((R.t - dt) * 14) <= .95) for (let i = 0; i < 4; i++) fx.push({ kind: 'tick', x: s.x - Math.sin(R.yaw) * 18, y: s.y + 2, a: (i - 1.5) * .45 + (Math.random() - .5) * .2, t: 0 })
+  if (st === 'binky' && Math.abs(R.t - .78) < dt) for (let i = 0; i < 5; i++) fx.push({ kind: 'dust', x: s.x, y: s.y, vx: Math.random() * 2 - 1, t: 0 })
+  drawFx(dt)
+  if (dragDoc) dragDoc.el.style.transform = `translate(${dragDoc.x}px, ${dragDoc.y}px) rotate(${-3 + Math.sin(t / 80) * 1.5}deg)`
+  requestAnimationFrame(frame)
+}
+
+// ---------- pointer ----------
+const toDesk = (e) => { const r = $('desk').getBoundingClientRect(); return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc } }
+let press = null
+function moveTo(p) {
+  mouse = p; hist.push({ ...mouse, t: performance.now() / 1000 })
+  if (press && press.doc && !dragDoc && Math.hypot(mouse.x - press.p.x, mouse.y - press.p.y) > 5) { dragDoc = press.doc; dragDoc.grab = { x: mouse.x - dragDoc.x, y: mouse.y - dragDoc.y }; dragDoc.el.style.zIndex = 20 }
+  if (dragDoc) { dragDoc.x = mouse.x - dragDoc.grab.x; dragDoc.y = mouse.y - dragDoc.grab.y }
+  $('cursor').style.transform = `translate(${mouse.x - 1}px, ${mouse.y - 1}px)`
+}
+$('wrap').addEventListener('pointermove', (e) => { if (!auto) moveTo(toDesk(e)) })
+$('wrap').addEventListener('pointerdown', (e) => { e.preventDefault(); if (auto) return; if (e.button === 2) return; downAt(toDesk(e)) })
+function downAt(p) {
+  mouse = p; R.still = 0
+  if (menuOpen) { closeMenu(); return }
+  const o = onIcon(mouse); icons.forEach((x) => x.el.classList.toggle('sel', x === o))
+  press = { p: mouse, doc: o && o.kind === 'doc' ? o : null }
+  if (!R.until || R.state === 'groom') go('boop')
+}
+addEventListener('pointerup', () => { if (!auto) upAt() })
+function upAt() {
+  if (dragDoc) {
+    const f = icons.find((o) => o.kind === 'folder')
+    dragDoc.el.style.zIndex = ''
+    // into the folder: the file goes in (the folder takes it), the rabbit does a binky
+    if (Math.hypot(dragDoc.x - f.x, dragDoc.y - f.y) < 50) { dragDoc.el.style.opacity = 0; dragDoc.inside = true; go('binky') } else R.state = 'sit'
+    put(dragDoc); dragDoc = null
+  }
+  press = null
+}
+$('wrap').addEventListener('dblclick', (e) => { if (!auto) openAt(toDesk(e)) })
+// a double-click on an icon opens it: the rabbit jumps onto it; anywhere else, a binky
+function openAt(p) {
+  const o = onIcon(p)
+  if (!o) { go('binky'); return }
+  const to = ground(o.x + 42, o.y + 86), from = R.g.clone(), dist = from.distanceTo(to)
+  R.face = Math.atan2(to.x - from.x, to.z - from.z)
+  R.leap = { from, to, k: 0, dur: clamp(.32 + dist / 2200, .35, .7), h: clamp(1.4 + dist / 200, 1.4, 3.4) }
+}
+$('wrap').addEventListener('contextmenu', (e) => {
+  e.preventDefault(); const p = toDesk(e), m = $('menu')
+  menuOpen = { x: clamp(p.x, 80, 740), y: clamp(p.y, 30, 300) }
+  m.style.display = 'block'; m.style.left = menuOpen.x + 'px'; m.style.top = menuOpen.y + 'px'
+})
+function closeMenu() { menuOpen = false; $('menu').style.display = 'none'; R.state = 'sit'; R.still = 0 }
+$('wrap').addEventListener('wheel', (e) => { e.preventDefault(); digging = .35; R.still = 0 }, { passive: false })
+
+// ---------- the moves, one by one ----------
+const MOVES = [['sit', 'Alert', 'stop'], ['hop', 'Hop', 'move'], ['run', 'Bound', 'move fast'], ['groom', 'Wash face', 'after a moment'], ['loaf', 'Loaf', 'rest'], ['boop', 'Nose nudge', 'click'], ['binky', 'Binky', 'double-click'], ['periscope', 'Periscope', 'right-click'], ['dig', 'Dig', 'scroll'], ['tug', 'Tug', 'drag a file'], ['shake', 'Head shake', 'shake gently'], ['thump', 'Thump', 'shake hard']]
+MOVES.forEach(([id, name, how]) => {
+  const b = document.createElement('button'); b.innerHTML = `${name}<small>${how}</small>`
+  b.onclick = () => {
+    const on = demo === id
+    document.querySelectorAll('#moves button').forEach((x) => x.classList.remove('on'))
+    clearInterval(window.moveLoop)
+    if (on) { demo = null; R.state = 'sit'; R.still = 0; return }
+    b.classList.add('on'); demo = id; R.state = id; R.t = 0; R.until = 0
+    if (TIMED[id]) window.moveLoop = setInterval(() => { if (demo === id) R.t = 0 }, (TIMED[id] + .7) * 1000)
+  }
+  $('moves').append(b)
+})
+
+// ---------- controls ----------
+function fit() { sc = $('wrap').clientWidth / 960; $('desk').style.transform = `scale(${sc})` }
+addEventListener('resize', fit); fit()
+function pick(v) { look = v; document.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); $('note').textContent = LOOKS[v].note; build() }
+document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => pick(b.dataset.v))
+$('bg').onclick = (e) => { $('desk').classList.toggle('dark'); e.target.classList.toggle('on') }
+R.g.copy(ground(520, 420))
+pick(look)
+if (q.has('dark')) { $('desk').classList.add('dark'); $('bg').classList.add('on') }
+// ?pose=name&t=s freezes a pose (for pictures); &face=radians turns it
+if (q.get('pose')) { demo = q.get('pose'); R.state = demo; mouse = { x: 560, y: 368 } }
+if (q.get('face')) { R.face = R.yaw = +q.get('face') }
+if (q.has('big')) { camera.zoom = 4; camera.position.x = R.g.x; const s = screen(R.g); camera.updateProjectionMatrix(); camera.position.x += 0; camera.lookAt(R.g.x, 30, R.g.z); camera.position.set(R.g.x + 0, Math.sin(EL) * 1000 + 30, R.g.z + Math.cos(EL) * 1000); camera.lookAt(R.g.x, 30, R.g.z); camera.updateProjectionMatrix() }
+// ?embed: only the desktop. ?demo: plays by itself with a drawn cursor (the site's card and page)
+let auto = false
+if (q.has('embed')) { document.body.classList.add('embed'); fit() }
+if (q.has('demo')) { auto = true; document.body.classList.add('auto'); play() }
+async function play() {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  const glide = async (x, y, ms) => {
+    const a = { ...mouse }, t0 = performance.now()
+    for (;;) { const k = Math.min(1, (performance.now() - t0) / ms), e = ease(k); moveTo({ x: a.x + (x - a.x) * e, y: a.y + (y - a.y) * e }); if (k >= 1) break; await new Promise(requestAnimationFrame) }
+  }
+  const doc = icons.find((o) => o.kind === 'doc'), folder = icons.find((o) => o.kind === 'folder')
+  moveTo({ x: 300, y: 300 })
+  for (;;) {
+    doc.x = 820; doc.y = 70; doc.inside = false; doc.el.style.opacity = 1; put(doc); icons.forEach((x) => x.el.classList.remove('sel'))
+    await glide(620, 250, 900); await sleep(1700)                         // hops after you, then sits and watches
+    await glide(doc.x + 40, doc.y + 30, 900); await sleep(250)
+    downAt({ ...mouse }); await glide(folder.x + 42, folder.y + 30, 1300); await sleep(250); upAt()   // a file to a folder: it holds it all the way
+    await sleep(1500)
+    await glide(420, 330, 1000); await sleep(700)
+    await glide(folder.x + 42, folder.y + 30, 1000); await sleep(150); openAt({ ...mouse }); await sleep(1700)   // open a folder: it jumps onto it
+    await glide(360, 300, 1200); await sleep(300)
+    for (let i = 0; i < 4; i++) { digging = .35; R.still = 0; await sleep(300) }  // scroll: it digs
+    await sleep(6000)                                                          // idle: washes its face, then a loaf
+    await glide(300, 300, 900)
+  }
+}
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>

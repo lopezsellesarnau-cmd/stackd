@@ -23,6 +23,7 @@ const BotFury = dynamic(() => import('./kit/bot-fury').then((m) => m.BotFury), {
 const ModelSheet = dynamic(() => import('./kit/model-sheet').then((m) => m.ModelSheet), { ssr: false })
 import { MacRadialDesktop } from './mac-radial-desktop'
 import { MacDarkroomDesktop } from './mac-darkroom-desktop'
+import { MacBunnyDesktop } from './mac-bunny-desktop'
 import { MacFinishDesktop } from './mac-finish-desktop'
 import { MacShipDesktop, StatusDemo } from './mac-ship-desktop'
 import { MacSaleDesktop, SaleDemo } from './mac-sale-desktop'
@@ -6404,7 +6405,7 @@ function MacAppCard({ slug, name, line, icon, t, row, free }: { slug: string; na
   return (
     <li className={row ? 'w-[86vw] shrink-0 snap-start border-r border-white/15 p-3.5 pb-6 last:border-r-0 sm:w-[46vw] lg:w-[38vw]' : 'border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0'}>
       <a href={`/mac/${slug}`} className="group block">
-        {slug === 'darkroom' ? <div className="pointer-events-none"><MacDarkroomDesktop /></div> : slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' || slug === 'zip' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : slug === 'zip' ? <MacZipDesktop /> : <MacFinishDesktop />}</div> : (
+        {slug === 'bunny' ? <div className="pointer-events-none"><MacBunnyDesktop /></div> : slug === 'darkroom' ? <div className="pointer-events-none"><MacDarkroomDesktop /></div> : slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' || slug === 'zip' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : slug === 'zip' ? <MacZipDesktop /> : <MacFinishDesktop />}</div> : (
           // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
           <div className="relative overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: '960 / 600' }}>
             <div className="absolute inset-x-0 top-0 z-10 flex h-[18px] items-center justify-between bg-black/40 px-2.5 text-[9px] text-white/90 backdrop-blur">

@@ -1,6 +1,6 @@
 // The StackD apps for the Mac: one page each at /mac/<slug>. All come with StackD Pro, except the free ones (free: true).
 export type MacApp = {
-  slug: 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
+  slug: 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -14,6 +14,23 @@ export type MacApp = {
 }
 
 export const MAC_APPS: MacApp[] = [
+  {
+    slug: 'bunny',
+    name: 'StackD Bunny',
+    component: 'bunny',
+    tile: 'radial',
+    icon: 'a hare',
+    line: 'A fluffy little rabbit that lives by your cursor and carries your files.',
+    about: 'A real-looking baby rabbit, in soft 3D fur, that follows your cursor as fast as you move. It hops, sits up and watches, washes its face and rests as a round loaf. Drag a file and it holds it in its mouth; open a folder and it jumps onto it.',
+    features: [
+      ['Keeps up with you', 'Quick hops when you move a little, long low bounds when you move fast. Stop, and it sits up beside the cursor, nose twitching, ears turning to you.'],
+      ['Carries your files', 'Drag a file or a folder and it takes the icon in its mouth and hops along with it. Or select files in Finder, press ⌃⌥B, and click a folder: it jumps there and drops them. Finder moves them, so ⌘Z undoes it.'],
+      ['Real rabbit things', 'Double-click a folder and it jumps onto it. Scroll and it digs. Right-click and it stands up to look. Shake the mouse and it thumps the floor. Leave it and it washes its face, then rests as a loaf.'],
+      ['Never in the way', 'Every click and drop goes through it, in every Space and in full screen. Four coats and three sizes in the menu bar, and it opens at login if you want.'],
+    ],
+    size: '260 KB',
+    code: false,
+  },
   {
     slug: 'darkroom',
     name: 'StackD Darkroom',
