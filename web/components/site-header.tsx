@@ -12,6 +12,7 @@ export function SiteHeader({ extra, here }: { extra?: React.ReactNode; here?: 'c
       <nav className="flex items-center gap-4 text-fg-dim">
         <Link href="/" className={`hidden sm:inline ${link(here === 'components')}`}>Components</Link>
         <Link href="/sounds" className={link(here === 'sounds')}>Sounds</Link>
+        <Link href="/staky" className="transition-colors hover:text-ink">Staky <sup className="text-accent">new</sup></Link>
         <Link href="/skill" className={`hidden sm:inline ${link(here === 'skill')}`}>Agent skill</Link>
         <Link href="/blog" className={link(here === 'blog')}>Blog</Link>
         <a href="https://arnau-lopez.com" target="_blank" rel="noopener noreferrer" className="hidden transition-colors hover:text-ink md:inline">Portfolio ↗</a>
