@@ -133,13 +133,14 @@ export function StakyLanding() {
     const move = (e: PointerEvent) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; wake() }
     const scroll = () => { if (scrollY < innerHeight * 1.3 || sy < innerHeight * 1.2) wake() }
     addEventListener('pointermove', move, { passive: true }); addEventListener('scroll', scroll, { passive: true })
+    const idle = matchMedia('(hover: none)').matches ? setInterval(() => { tx = Math.random() * 1.6 - 0.8; ty = Math.random() * 1.2 - 0.6; wake() }, 2400) : 0
     // things rise in as they come into view, once
     const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target) } }), { rootMargin: '0px 0px -12% 0px' })
     document.querySelectorAll('.rv').forEach(el => rv.observe(el))
     // sections out of view pause their animations (floating, blinking, the timer, the rainbow)
     const off = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('sk-off', !e.isIntersecting)), { rootMargin: '120px' })
     document.querySelectorAll('.sk section').forEach(el => off.observe(el))
-    return () => { removeEventListener('pointermove', move); removeEventListener('scroll', scroll); cancelAnimationFrame(raf); rv.disconnect(); off.disconnect() }
+    return () => { clearInterval(idle); removeEventListener('pointermove', move); removeEventListener('scroll', scroll); cancelAnimationFrame(raf); rv.disconnect(); off.disconnect() }
   }, [])
 
   return (
@@ -345,13 +346,19 @@ const CSS = `
 .sk-pill, .sk-sticker { transition: scale .4s cubic-bezier(.34,1.56,.64,1); } .sk-pill:hover, a.sk-sticker:hover { scale: 1.04; } .sk-pill:active { scale: .97; }
 .sk-off *, .sk-off { animation-play-state: paused !important; }
 @media (max-width: 900px) {
-  .sk-grid { grid-template-columns: repeat(3, 1fr); }
+  .sk-brew > *, .sk-specs > * { min-width: 0; } .sk-blob { max-width: 100%; }
+  .sk-grid .sk-face, .sk-grid .sk-secret { zoom: .85; }
+  .sk-wall .m-no:nth-child(2), .sk-wall .m-no:nth-child(3), .sk-wall .m-no:nth-child(4), .sk-wall .m-no:nth-child(7) { display: none; }
   .sk-acts { grid-template-columns: 1fr 1fr; } .sk-brew, .sk-specs { grid-template-columns: 1fr; }
   .sk-phones { height: 440px; } .sk-phone { width: 160px; margin: 0 -30px; } .sk-mid { width: 176px; } .sk-pot { width: 120px; height: 120px; }
 }
 @media (max-width: 640px) {
   .sk-hero { padding: 150px 20px 160px; } .sk-wall .m-no, .sk-wall > span { display: none; }
-  .sk-wall .sk-face { zoom: .62; } .sk-wall .m-top { top: 60px !important; } .sk-wall .m-bot { top: auto !important; bottom: 24px; }
+  .sk-wall .sk-face { zoom: .62; } .sk-wall .m-top { top: 78px !important; }
+  .sk-grid > :last-child { grid-column: 1 / -1; } .sk-grid .sk-face, .sk-grid .sk-secret { zoom: 1; }
+  .sk-phones { height: 360px; } .sk-phone { width: 128px; border-width: 5px; border-radius: 24px; margin: 0 -26px; } .sk-mid { width: 146px; } .sk-pot { width: 96px; height: 96px; right: 0; }
+  .sk-blob { padding: 18px 20px 22px; margin-bottom: 36px; } .sk-h2 { margin-bottom: 36px; } .sk-specs { gap: 30px; } .sk-live { max-width: 300px; }
+  .sk-nav { padding: 14px 16px; } .sk-sub { font-size: 16px; } .sk-wall .m-bot { top: auto !important; bottom: 24px; }
   .sk-acts { grid-template-columns: 1fr; } .sk-card:nth-child(even) { transform: rotate(1.5deg); }
   .sk-grid { grid-template-columns: repeat(2, 1fr); } .sk-blue, .sk-dark, .sk-yellow { padding: 64px 0; }
 }
