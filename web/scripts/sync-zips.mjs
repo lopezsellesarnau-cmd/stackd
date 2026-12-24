@@ -36,6 +36,7 @@ const OTHER = {
   'sale-mac.zip': join(homedir(), 'StackD/sale-mac/release/StackD-Sale.zip'),
   'errors-mac.zip': join(homedir(), 'StackD/errors-mac/release/StackD-Errors.zip'),
   'zip-mac.zip': join(homedir(), 'StackD/zip-mac/release/StackD-Zip.zip'),
+  'darkroom-mac.zip': join(homedir(), 'StackD/darkroom-mac/release/StackD-Darkroom.zip'),
 }
 const local = (file) => OTHER[file] ?? join(RELEASE, `stackd-${file}`)
 

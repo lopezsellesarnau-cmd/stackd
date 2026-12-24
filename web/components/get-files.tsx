@@ -12,8 +12,10 @@ const EMAIL_KEY = 'stackd:email'
 const PRO_KEY = 'stackd:key'
 
 // These come with an app for the Mac (Pro). Most are all motion and have no Figma version; the Bot has both.
-type MacApp = 'snow-mac' | 'contrail-mac' | 'bot-mac' | 'radial-mac' | 'finish-mac' | 'ship-mac' | 'sale-mac' | 'errors-mac' | 'zip-mac'
-const MAC: Record<string, { file: MacApp; label: string; figma?: boolean }> = {
+type MacApp = 'darkroom-mac' | 'snow-mac' | 'contrail-mac' | 'bot-mac' | 'radial-mac' | 'finish-mac' | 'ship-mac' | 'sale-mac' | 'errors-mac' | 'zip-mac'
+// free: a free app, an email is enough (no Pro)
+const MAC: Record<string, { file: MacApp; label: string; figma?: boolean; free?: boolean }> = {
+  'darkroom': { file: 'darkroom-mac', label: 'StackD Darkroom for Mac', free: true },
   'bot': { file: 'bot-mac', label: 'StackD Bot for Mac', figma: true },
   'radial-menu': { file: 'radial-mac', label: 'StackD Radial for Mac', figma: true },
   'focus-timer': { file: 'finish-mac', label: 'StackD Finish for Mac', figma: true },
@@ -102,7 +104,7 @@ export function GetFiles({ name, free, dark, macOnly }: { name: string; free: bo
   return (
     <div className="w-full space-y-2">
       <Script src="https://cdn.jsdelivr.net/npm/@polar-sh/checkout@0.6.0/dist/embed.global.js" strategy="lazyOnload" data-auto-init />
-      {(macOnly ? pro : codeOpen || pro) && (
+      {(macOnly ? pro || !!mac?.free : codeOpen || pro) && (
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" autoComplete="email" className={field} />
       )}
 
@@ -122,8 +124,8 @@ export function GetFiles({ name, free, dark, macOnly }: { name: string; free: bo
       </div>
       )}
       {mac ? (
-        pro ? (
-          <button type="button" onClick={() => download(mac.file)} disabled={!!busy} className={`${secondary} w-full`}>{busy === mac.file ? 'Getting it…' : mac.label}</button>
+        pro || mac.free ? (
+          <button type="button" onClick={() => download(mac.file)} disabled={!!busy} className={`${secondary} w-full`}>{busy === mac.file ? 'Getting it…' : mac.free ? `Download ${mac.label}` : mac.label}</button>
         ) : (
           checkout(<>{mac.label} <span className={tag}>Pro</span></>, `${secondary} w-full`)
         )
@@ -140,8 +142,8 @@ export function GetFiles({ name, free, dark, macOnly }: { name: string; free: bo
         <p className="text-[12px] text-[#c0392b]">{error}</p>
       ) : (
         <p className={small}>
-          {macOnly && mac ? (pro ? `Your StackD Pro key unlocks ${mac.label}.` : `${mac.label} comes with StackD Pro, with every component.`) : pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? (mac.figma ? 'Code is free. Figma and the Mac app come with StackD Pro.' : 'Code is free. The Mac app comes with StackD Pro.') : 'Code is free. Figma comes with StackD Pro.') : mac ? `The code and ${mac.label} come with StackD Pro.` : 'Code and Figma for every component, new ones almost every day.'}{' '}
-          {!pro && !askKey ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
+          {macOnly && mac?.free ? `${mac.label} is free: enter your email and it downloads.` : macOnly && mac ? (pro ? `Your StackD Pro key unlocks ${mac.label}.` : `${mac.label} comes with StackD Pro, with every component.`) : pro ? 'StackD Pro: code and Figma for every component.' : free ? (mac ? (mac.figma ? 'Code is free. Figma and the Mac app come with StackD Pro.' : 'Code is free. The Mac app comes with StackD Pro.') : 'Code is free. Figma comes with StackD Pro.') : mac ? `The code and ${mac.label} come with StackD Pro.` : 'Code and Figma for every component, new ones almost every day.'}{' '}
+          {!pro && !askKey && !(macOnly && mac?.free) ? <button type="button" onClick={() => setAskKey(true)} className="underline underline-offset-2">Already have Pro?</button> : null}
         </p>
       )}
     </div>

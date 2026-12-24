@@ -9,10 +9,11 @@ import { MacShipDesktop } from '@/components/mac-ship-desktop'
 import { MacSaleDesktop } from '@/components/mac-sale-desktop'
 import { MacErrorsDesktop } from '@/components/mac-errors-desktop'
 import { MacZipDesktop } from '@/components/mac-zip-desktop'
+import { MacDarkroomDesktop } from '@/components/mac-darkroom-desktop'
 import { GetFiles } from '@/components/get-files'
 import { Wallpaper } from '@/components/mac-wallpaper'
 import { PRO_URL } from '@/lib/pro'
-import { MAC_APP, MAC_APPS } from '@/lib/mac-apps'
+import { MAC_APP, MAC_APPS, PRO_APPS } from '@/lib/mac-apps'
 
 // /mac/<app>: one page per StackD app for the Mac, in the home's black, 6TM-like style
 const SITE = 'https://www.stackd.codes'
@@ -32,7 +33,7 @@ export function generateMetadata({ params }: { params: { app: string } }): Metad
     title,
     description: a.about,
     alternates: { canonical: `/mac/${a.slug}` },
-    openGraph: { type: 'website', url: `${SITE}/mac/${a.slug}`, siteName: 'StackD', title, description: a.about, images: [`/components/${a.component}.webp`] },
+    openGraph: { type: 'website', url: `${SITE}/mac/${a.slug}`, siteName: 'StackD', title, description: a.about, images: [a.code === false ? '/components/radial-menu.webp' : `/components/${a.component}.webp`] },
   }
 }
 
@@ -47,7 +48,7 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
     applicationCategory: 'UtilitiesApplication',
     description: a.about,
     url: `${SITE}/mac/${a.slug}`,
-    offers: { '@type': 'Offer', price: '59', priceCurrency: 'EUR', url: PRO_URL },
+    offers: a.free ? { '@type': 'Offer', price: '0', priceCurrency: 'EUR', url: `${SITE}/mac/${a.slug}` } : { '@type': 'Offer', price: '59', priceCurrency: 'EUR', url: PRO_URL },
   }
   const specs: [string, string][] = [
     ['Needs', 'macOS 14 Sonoma or later'],
@@ -73,10 +74,10 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
       </header>
 
       <main id="contenido">
-        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' || a.slug === 'radial' || a.slug === 'finish' || a.slug === 'ship' || a.slug === 'sale' || a.slug === 'errors' || a.slug === 'zip' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
+        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' || a.slug === 'radial' || a.slug === 'finish' || a.slug === 'ship' || a.slug === 'sale' || a.slug === 'errors' || a.slug === 'zip' || a.slug === 'darkroom' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
           {/* a Mac screen with the same motion, live (the web component; the app does it over every app) */}
           <div className="border-white/15 p-3.5 lg:border-r">
-            {a.slug === 'bot' ? <MacBotDesktop controls /> : a.slug === 'radial' ? <MacRadialDesktop /> : a.slug === 'finish' ? <MacFinishDesktop /> : a.slug === 'ship' ? <MacShipDesktop /> : a.slug === 'sale' ? <MacSaleDesktop /> : a.slug === 'errors' ? <MacErrorsDesktop /> : a.slug === 'zip' ? <MacZipDesktop /> : (
+            {a.slug === 'bot' ? <MacBotDesktop controls /> : a.slug === 'radial' ? <MacRadialDesktop /> : a.slug === 'finish' ? <MacFinishDesktop /> : a.slug === 'ship' ? <MacShipDesktop /> : a.slug === 'sale' ? <MacSaleDesktop /> : a.slug === 'errors' ? <MacErrorsDesktop /> : a.slug === 'zip' ? <MacZipDesktop /> : a.slug === 'darkroom' ? <MacDarkroomDesktop /> : (
             <div className="relative overflow-hidden rounded-[10px] border border-white/15">
               <Wallpaper app="other" />
               <div className="relative flex h-6 items-center justify-between bg-black/25 px-3 text-[11px] text-white/90 backdrop-blur">
@@ -90,20 +91,24 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
               </div>
             </div>
             )}
-            <p className="pt-3 text-center text-white/50">{a.slug === 'bot' ? 'How it looks on your Mac, in 3D or 2D: in the corner under the menu bar, with its chat open. Move your cursor: it watches. Pick a style, shape and colour below.' : a.slug === 'radial' ? 'How it looks on your Mac: ⌃⌥Space opens it at your cursor, over whatever you are working on.' : a.slug === 'finish' ? 'How it looks on your Mac: a build runs and ends in the notch, then Claude Code asks to run a command and you allow it from there.' : a.slug === 'sale' ? 'How it looks on your Mac: a €59 sale drops in as a card under today\'s total, then a €7 one. The total in the menu bar moves on when the card folds up.' : a.slug === 'errors' ? 'How it looks on your Mac: a new TypeError is one big beat, then a spike makes the heart race, then an hour with no errors turns it into a steady green line.' : a.slug === 'zip' ? 'How it looks on your Mac: a folder dragged up to the notch opens the pocket; it finds a live Stripe key, leaves that file out and zips the rest, 2.7 MB lighter.' : a.slug === 'ship' ? 'How it looks on your Mac: a Vercel deploy rolls through its steps and goes live, then a GitHub Actions run fails at Test.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
+            <p className="pt-3 text-center text-white/50">{a.slug === 'darkroom' ? 'How it looks on your Mac: a photo dragged out of Finder onto the glass circle opens the ring; point to preview, click to save a copy.' : a.slug === 'bot' ? 'How it looks on your Mac, in 3D or 2D: in the corner under the menu bar, with its chat open. Move your cursor: it watches. Pick a style, shape and colour below.' : a.slug === 'radial' ? 'How it looks on your Mac: ⌃⌥Space opens it at your cursor, over whatever you are working on.' : a.slug === 'finish' ? 'How it looks on your Mac: a build runs and ends in the notch, then Claude Code asks to run a command and you allow it from there.' : a.slug === 'sale' ? 'How it looks on your Mac: a €59 sale drops in as a card under today\'s total, then a €7 one. The total in the menu bar moves on when the card folds up.' : a.slug === 'errors' ? 'How it looks on your Mac: a new TypeError is one big beat, then a spike makes the heart race, then an hour with no errors turns it into a steady green line.' : a.slug === 'zip' ? 'How it looks on your Mac: a folder dragged up to the notch opens the pocket; it finds a live Stripe key, leaves that file out and zips the rest, 2.7 MB lighter.' : a.slug === 'ship' ? 'How it looks on your Mac: a Vercel deploy rolls through its steps and goes live, then a GitHub Actions run fails at Test.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
           </div>
 
           <div className="self-start px-3.5 pb-14 pt-3.5 lg:sticky lg:top-0">
             <h1 className="text-[clamp(40px,4.9vw,74px)] font-normal leading-[1.02] tracking-[-0.03em]">{a.name} - Mac App</h1>
             <p className="mt-1.5">Mac apps · StackD</p>
-            <p className="mb-6 mt-6 text-[26px] tracking-[-0.02em]">€59 / year<span className="ml-2 text-[12px] tracking-normal text-white/60">{`with StackD Pro: all ${MAC_APPS.length} Mac apps and every component`}</span></p>
-            <div className="max-w-[520px]"><GetFiles name={a.component} free={false} dark macOnly /></div>
+            {a.free ? (
+              <p className="mb-6 mt-6 text-[26px] tracking-[-0.02em]">Free<span className="ml-2 text-[12px] tracking-normal text-white/60">no StackD Pro needed, just your email</span></p>
+            ) : (
+              <p className="mb-6 mt-6 text-[26px] tracking-[-0.02em]">€59 / year<span className="ml-2 text-[12px] tracking-normal text-white/60">{`with StackD Pro: all ${PRO_APPS.length} Mac apps and every component`}</span></p>
+            )}
+            <div className="max-w-[520px]"><GetFiles name={a.component} free={!!a.free} dark macOnly /></div>
             <p className="mt-6 max-w-[76ch] text-[13px] leading-[1.55] text-white/80">{a.about}</p>
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div>
                 <h3 className="font-medium text-white/80">Install</h3>
                 <ol className="list-decimal pl-4 text-white/55">
-                  <li>Download the zip with your StackD Pro key</li>
+                  <li>{a.free ? 'Download the zip with your email' : 'Download the zip with your StackD Pro key'}</li>
                   <li>Unzip it and drag the app to Applications</li>
                   <li>Open it: it appears in the menu bar</li>
                 </ol>
@@ -134,10 +139,10 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
           ))}
         </ul>
 
-        <section className="grid gap-3 border-b border-white/15 px-3.5 pb-10 pt-3 md:grid-cols-[1fr_2fr]">
+        {a.code === false ? null : <section className="grid gap-3 border-b border-white/15 px-3.5 pb-10 pt-3 md:grid-cols-[1fr_2fr]">
           <h2 className="text-[12px] font-medium">Also as code</h2>
           <p className="text-[14px] text-white/70">The same motion as a React component for your own site: <Link href={`/components/${a.component}`} className="text-white underline underline-offset-4">{a.name.replace('StackD ', '')} component →</Link></p>
-        </section>
+        </section>}
 
         <h2 className="border-b border-white/15 px-3.5 pb-7 pt-28 text-[clamp(36px,4.6vw,68px)] font-normal leading-none tracking-[-0.025em]">The other Mac apps</h2>
         <ul className="grid grid-cols-1 sm:grid-cols-2">

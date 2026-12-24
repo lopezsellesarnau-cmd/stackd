@@ -1,6 +1,6 @@
-// The StackD apps for the Mac (StackD Pro): one page each at /mac/<slug>
+// The StackD apps for the Mac: one page each at /mac/<slug>. All come with StackD Pro, except the free ones (free: true).
 export type MacApp = {
-  slug: 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
+  slug: 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -9,9 +9,29 @@ export type MacApp = {
   about: string
   features: [string, string][]
   size: string
+  free?: boolean // download with just an email, no StackD Pro
+  code?: false // no web component of its own
 }
 
 export const MAC_APPS: MacApp[] = [
+  {
+    slug: 'darkroom',
+    name: 'StackD Darkroom',
+    component: 'darkroom',
+    tile: 'radial',
+    icon: 'a camera aperture',
+    line: 'Drop a photo on a small glass circle and make it black and white, negative, PNG or JPG from a radial menu.',
+    about: 'A photo editor that is just a Radial menu. Start dragging a picture and a small glass circle shows up; drop it there and the ring opens out of the circle with your photo in the middle. Point at a slice to see the effect on your photo, click to save a copy next to the original. Free, no StackD Pro needed.',
+    features: [
+      ['Six quick changes', 'The opposite format (JPG to PNG, PNG to JPG), black and white, negative, for the web (longest side 1600 px), rotate, and cut out the subject with Apple\'s own subject lifting.'],
+      ['See it first', 'The photo sits in the middle of the ring and turns into the effect you point at, before you click. The pill under it shows the file it will save.'],
+      ['Never touches the original', 'Every change is a new file next to the photo: sunset-bw.jpg, sunset.png, sunset-cutout.png. Hold ⇧ to stack effects: sunset-bw-small.jpg.'],
+      ['From Finder too', 'Select one or more photos in Finder and press ⌃⌥D: the ring opens at your cursor and does them all. The drop circle can stay on screen, and you can drag it anywhere.'],
+    ],
+    size: '220 KB',
+    free: true,
+    code: false,
+  },
   {
     slug: 'bot',
     name: 'StackD Bot',
@@ -159,4 +179,6 @@ export const MAC_APPS: MacApp[] = [
 ]
 export const MAC_APP = Object.fromEntries(MAC_APPS.map((a) => [a.slug, a])) as Record<MacApp['slug'], MacApp>
 // component name in the registry → its app
-export const APP_OF: Record<string, MacApp> = Object.fromEntries(MAC_APPS.map((a) => [a.component, a]))
+export const APP_OF: Record<string, MacApp> = Object.fromEntries(MAC_APPS.filter((a) => a.code !== false).map((a) => [a.component, a]))
+// the ones that come with StackD Pro (the counts say "all N")
+export const PRO_APPS = MAC_APPS.filter((a) => !a.free)

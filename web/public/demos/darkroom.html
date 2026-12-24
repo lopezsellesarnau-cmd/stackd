@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StackD Darkroom · interactive sketch</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: #0B0B0A; color: #fff; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; padding: 20px; }
+  header { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap }
+  header b { font-weight: 500; margin-right: 10px }
+  button { background: none; color: #fff9; border: 1px solid #fff3; border-radius: 99px; padding: 6px 14px; font: inherit; cursor: pointer }
+  button.on { background: #fff; color: #0B0B0A; border-color: #fff }
+  #note { color: #fff8; margin: 0 0 6px; max-width: 980px }
+  #how { color: #fff6; margin: 0 0 14px; max-width: 980px; font-size: 12px }
+  #how kbd { font: 11px ui-monospace, Menlo, monospace; border: 1px solid #fff3; border-radius: 4px; padding: 0 4px }
+  #last a { color: #7fd1ff }
+  .wrap { width: min(100%, 1100px); aspect-ratio: 960/600; position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #fff2; user-select: none }
+  #desk { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; overflow: hidden;
+    background: radial-gradient(120% 90% at 85% 100%, #f0a77d 0%, #b0789f 32%, #5262a0 62%, #23304f 100%); }
+  .menubar { position: absolute; inset: 0 0 auto; height: 24px; background: #0003; backdrop-filter: blur(20px); display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 13px; z-index: 5 }
+  .menubar .r { margin-left: auto; display: flex; gap: 14px; align-items: center }
+  .win { position: absolute; background: #fff; border-radius: 11px; box-shadow: 0 24px 60px -12px #0007; overflow: hidden; color: #141310 }
+  .win .bar { height: 30px; border-bottom: 1px solid #0001; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: #f6f5f4; font-size: 11px; color: #0008 }
+  .win .bar i { width: 11px; height: 11px; border-radius: 50%; display: inline-block }
+  #files { display: grid; grid-template-columns: repeat(4, 92px); gap: 10px 6px; padding: 16px 14px }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: default; border-radius: 6px; padding: 4px 0 }
+  .tile .th { width: 68px; height: 68px; display: grid; place-items: center }
+  .tile .th canvas { max-width: 68px; max-height: 68px; box-shadow: 0 1px 3px #0003; border: 2px solid #fff; }
+  .tile .th canvas.alpha { background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 8px 8px }
+  .tile span { font-size: 11px; padding: 1px 5px; border-radius: 4px; max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .tile.sel span { background: #2a6df4; color: #fff }
+  .tile.sel .th { background: #0001; border-radius: 5px }
+  .tile.new { animation: pop .5s cubic-bezier(.3,1.6,.5,1) }
+  @keyframes pop { from { transform: scale(.4); opacity: 0 } }
+  #ghost { position: absolute; z-index: 40; pointer-events: none; width: 64px; height: 64px; margin: -32px; display: none }
+  #ghost canvas { width: 100%; height: 100%; object-fit: contain; border: 2px solid #fff; border-radius: 3px; box-shadow: 0 10px 24px #0006 }
+  #menu { position: absolute; width: 200px; height: 200px; display: none; z-index: 20 }
+  #tip { position: absolute; transform: translateX(-50%); padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 500; white-space: nowrap; backdrop-filter: blur(14px) saturate(1.6); transition: opacity .15s; opacity: 0; z-index: 21; color: #141310; background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(0,0,0,.22), inset 0 1px 0 #fff }
+  #tip small { color: #0008; font-weight: 400; margin-left: 4px }
+  .seg { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; pointer-events: none }
+  .seg > div { position: absolute; inset: 0; background-size: cover; background-position: center }
+  .seg svg { position: absolute; inset: 0; overflow: visible }
+  .lab { position: absolute; width: 0; height: 0; font-weight: 600; font-size: 10.5px; transition: color .14s }
+  .lab > div { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: flex; align-items: center; white-space: nowrap; letter-spacing: .02em }
+  .lab svg { position: static; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+  #hub { position: absolute; left: 50%; top: 50%; border-radius: 50%; overflow: hidden; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(0,0,0,.25), 0 0 0 3px rgba(255,255,255,.8), 0 4px 10px #0004;
+    background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0 / 8px 8px }
+  #hub canvas { width: 100%; height: 100%; object-fit: cover; display: block }
+  #stack { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 21; pointer-events: none }
+  #stack i { font: 600 10px/1 -apple-system; font-style: normal; padding: 4px 7px; border-radius: 99px; background: #141310; color: #fff }
+  #fly { position: absolute; z-index: 45; pointer-events: none; display: none; transition: all .7s cubic-bezier(.5,0,.2,1) }
+  #fly canvas { width: 100%; height: 100%; object-fit: contain; border: 2px solid #fff; box-shadow: 0 8px 20px #0005 }
+  #toast { position: absolute; z-index: 46; transform: translateX(-50%) translateY(6px); padding: 6px 13px; border-radius: 99px; font-size: 12px; font-weight: 500; white-space: nowrap; color: #141310; background: rgba(255,255,255,.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), inset 0 1px 0 #fff; opacity: 0; transition: opacity .2s, transform .3s; pointer-events: none }
+  #toast.on { opacity: 1; transform: translateX(-50%) }
+  .keys { position: absolute; right: 18px; bottom: 18px; padding: 8px 14px; border-radius: 12px; font-size: 14px; background: rgba(28,28,36,.3); backdrop-filter: blur(20px); box-shadow: inset 0 1px 0 #fff8; transition: opacity .25s; opacity: 0; z-index: 6 }
+  #dock { position: absolute; width: 44px; height: 44px; margin: -22px; border-radius: 50%; z-index: 15; pointer-events: none; display: grid; place-items: center;
+    background: rgba(255,255,255,.42); backdrop-filter: blur(14px) saturate(1.8) brightness(1.08); box-shadow: 0 0 0 1.5px rgba(0,0,0,.22), inset 0 1px 0 #fff, 0 0 0 3px rgba(255,255,255,.55), 0 4px 10px #0003;
+    transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s }
+  #dock svg { width: 18px; height: 18px; fill: none; stroke: #141310; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.3,1.6,.5,1) }
+  #dock::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 1.5px solid #fff; opacity: 0 }
+  #dock.ready { transform: scale(1.12) }
+  #dock.ready::after { animation: ping 1.3s ease-out infinite }
+  #dock.near { transform: scale(1.45) }
+  #dock.near svg { transform: scale(.85) }
+  #dock.near::after { animation: none; opacity: .9; inset: -5px }
+  #dock.gone { opacity: 0; transform: scale(.8) }
+  @keyframes ping { from { opacity: .9; transform: scale(1) } to { opacity: 0; transform: scale(1.9) } }
+  #docklab { position: absolute; transform: translateX(-50%); font-size: 11px; color: #fffb; text-shadow: 0 1px 3px #0006; white-space: nowrap; pointer-events: none; transition: opacity .2s }
+  body.embed { padding: 0; background: transparent; overflow: hidden }
+  body.embed header, body.embed #note, body.embed #how { display: none }
+  body.embed .wrap { width: 100vw; border: 0; border-radius: 0 }
+  #cursor { position: absolute; left: 0; top: 0; width: 18px; height: 26px; z-index: 60; filter: drop-shadow(0 2px 2px #0006); display: none; pointer-events: none }
+</style>
+</head>
+<body>
+<header>
+  <b>StackD Darkroom · sketch v2 (A · Lens)</b>
+  <button id="open">⌃⌥ D</button>
+  <span id="last"></span>
+</header>
+<p id="note"></p>
+<p id="how">Drag a photo out of the Finder window onto the small circle on the desktop, or select it and press <kbd>⌃⌥ D</kbd> (or the button). You can also drop a real JPG or PNG from your Mac here. Point at a slice to preview, click to save a copy next to the original, <kbd>⇧</kbd>-click to stack effects, <kbd>Esc</kbd> or the centre to cancel. The original is never changed.</p>
+<div class="wrap" id="wrap">
+  <div id="desk">
+    <div class="menubar"><b></b><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span class="r"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="#fff"/></svg><span>Thu 24 Dec 9:41</span></span></div>
+    <div class="win" id="finder" style="left:60px;top:60px;width:420px;height:330px"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span style="margin:auto">Pictures</span></div><div id="files"></div></div>
+    <div id="dock"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.5"/></svg></div><div id="docklab">Drop a photo</div>
+    <div id="menu"><div id="segs"></div><div id="hub"><canvas></canvas></div></div><div id="tip"></div><div id="stack"></div>
+    <div id="ghost"><canvas></canvas></div><div id="fly"><canvas></canvas></div><div id="toast"></div>
+    <svg id="cursor" viewBox="0 0 18 26"><path d="M1 1v20l5-5 4 9 3-1.3-4-8.7h7z" fill="#000" stroke="#fff" stroke-width="1.4"/></svg>
+    <div class="keys" id="keys">⌃⌥ D</div>
+    
+  </div>
+</div>
+
+<script>
+// ---------- looks ----------
+// v2: A · Lens chosen. The photo stays upright while dragged; a small glass circle on the desktop is where you drop it,
+// and the radial blooms out of that circle (the circle becomes the centre of the ring).
+const NOTE = 'Drag a photo near the circle: it pulls the photo in. Let go and the radial opens from the circle.'
+
+// ---------- image ops (canvas in, canvas out) ----------
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c }
+const copy = (s) => { const c = mk(s.width, s.height); c.getContext('2d').drawImage(s, 0, 0); return c }
+function px(s, f) {
+  const c = copy(s), x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), p = d.data
+  f(p, c.width, c.height); x.putImageData(d, 0, 0); return c
+}
+const OPS = {
+  bw: (s) => px(s, (p) => { for (let i = 0; i < p.length; i += 4) { let y = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2]; y = (y - 128) * 1.08 + 128; p[i] = p[i + 1] = p[i + 2] = y } }),
+  neg: (s) => px(s, (p) => { for (let i = 0; i < p.length; i += 4) { p[i] = 255 - p[i]; p[i + 1] = 255 - p[i + 1]; p[i + 2] = 255 - p[i + 2] } }),
+  rot: (s) => { const c = mk(s.height, s.width), x = c.getContext('2d'); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(s, 0, 0); return c },
+  small: (s, full) => { const k = Math.min(1, (full ? 1600 : 1600 * s.width / fullW) / Math.max(s.width, s.height)); if (k >= 1) return s; const c = mk(Math.round(s.width * k), Math.round(s.height * k)); c.getContext('2d').drawImage(s, 0, 0, c.width, c.height); return c },
+  fmt: (s) => s,
+  // the sketch cuts out the background around the edges; the Mac app uses Apple Vision (subject lifting, macOS 14)
+  cut: (s) => px(s, (p, w, h) => {
+    const seen = new Uint8Array(w * h), q = new Int32Array(w * h); let qh = 0, qt = 0
+    const c0 = [p[0], p[1], p[2]], far = (i) => Math.abs(p[i] - c0[0]) + Math.abs(p[i + 1] - c0[1]) + Math.abs(p[i + 2] - c0[2]) > 90 && p[i + 3] > 10
+    const seed = (k) => { if (!seen[k] && !far(k * 4)) { seen[k] = 1; q[qt++] = k } }
+    for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x) } for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1) }
+    while (qh < qt) {
+      const k = q[qh++], i = k * 4, x = k % w
+      for (const n of [x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) {
+        if (n < 0 || n >= w * h || seen[n]) continue
+        const j = n * 4, dd = Math.abs(p[i] - p[j]) + Math.abs(p[i + 1] - p[j + 1]) + Math.abs(p[i + 2] - p[j + 2])
+        if (dd < 14 || p[j + 3] < 10) { seen[n] = 1; q[qt++] = n }
+      }
+    }
+    for (let k = 0; k < w * h; k++) if (seen[k]) p[k * 4 + 3] = 0
+  }),
+}
+const I = {
+  bw: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 3v18',
+  neg: 'M4 4h16v16H4zM4 20L20 4',
+  small: 'M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7',
+  rot: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  cut: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.1 7.9L20 20M8.1 16.1L20 4',
+}
+// what each slice does, given the file and the effects stacked so far
+function items(f, st) {
+  const ext = outExt(f, st), other = ext === 'png' ? 'JPG' : 'PNG'
+  const big = Math.max(f.w, f.h)
+  return [
+    { id: 'fmt', label: `Save as ${other}`, text: other },
+    { id: 'bw', label: 'Black & white', icon: I.bw, suf: 'bw' },
+    { id: 'neg', label: 'Negative', icon: I.neg, suf: 'negative' },
+    { id: 'small', label: big > 1600 ? `For the web · ${big} → 1600 px` : 'For the web · already small', icon: I.small, suf: 'small' },
+    { id: 'rot', label: 'Rotate right', icon: I.rot, suf: 'rotated' },
+    { id: 'cut', label: 'Cut out the subject', icon: I.cut, suf: 'cutout' },
+  ]
+}
+function outExt(f, st) {
+  let e = f.ext === 'png' ? 'png' : 'jpg'
+  for (const id of st) { if (id === 'fmt') e = e === 'png' ? 'jpg' : 'png'; if (id === 'cut') e = 'png' }
+  return e
+}
+function outName(f, st) {
+  const base = f.name.replace(/\.[^.]+$/, ''), suf = st.map((id) => items(f, []).find((x) => x.id === id).suf).filter(Boolean)
+  const ext = outExt(f, st), stem = [base, ...new Set(suf)].join('-')
+  let name = `${stem}.${ext}`, k = 2
+  while (files.some((x) => x.name === name)) name = `${stem}-${k++}.${ext}`
+  return name
+}
+
+// ---------- sample photos ----------
+function sunset() {
+  const c = mk(2400, 1600), x = c.getContext('2d'); x.scale(4, 4)
+  const g = x.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, '#1b2a5a'); g.addColorStop(.55, '#e0785a'); g.addColorStop(1, '#ffd28a')
+  x.fillStyle = g; x.fillRect(0, 0, 600, 400)
+  x.fillStyle = '#fff1c1'; x.beginPath(); x.arc(380, 230, 44, 0, 7); x.fill()
+  const hill = (col, pts) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, 400); pts.forEach(([a, b]) => x.lineTo(a, b)); x.lineTo(600, 400); x.fill() }
+  hill('#8a4a6e', [[0, 240], [90, 200], [190, 245], [300, 210], [430, 250], [520, 215], [600, 235]])
+  hill('#4b2c58', [[0, 290], [120, 255], [260, 300], [380, 265], [600, 300]])
+  hill('#241a3a', [[0, 345], [160, 315], [330, 350], [470, 325], [600, 345]])
+  x.fillStyle = '#18122a'; x.fillRect(120, 300, 5, 30); x.beginPath(); x.arc(122, 298, 16, 0, 7); x.fill()
+  return c
+}
+function plant() {
+  const c = mk(1800, 2400), x = c.getContext('2d'); x.scale(4, 4)
+  x.fillStyle = '#ebdfcf'; x.fillRect(0, 0, 450, 600)
+  x.fillStyle = '#d8c9b5'; x.beginPath(); x.ellipse(225, 520, 120, 18, 0, 0, 7); x.fill()
+  const leaf = (a, l, col) => { x.save(); x.translate(225, 360); x.rotate(a); x.fillStyle = col; x.beginPath(); x.ellipse(0, -l / 2, l * 0.22, l / 2, 0, 0, 7); x.fill(); x.restore() }
+  ;[[-0.9, 190, '#2f6e3d'], [-0.45, 230, '#3f8f4f'], [0, 250, '#2f6e3d'], [0.45, 220, '#4aa05a'], [0.95, 180, '#3f8f4f'], [-0.2, 160, '#56b066'], [0.2, 170, '#2f7a40']].forEach((l) => leaf(...l))
+  x.fillStyle = '#c8643b'; x.beginPath(); x.moveTo(150, 360); x.lineTo(300, 360); x.lineTo(280, 515); x.lineTo(170, 515); x.fill()
+  x.fillStyle = '#b0532e'; x.fillRect(142, 350, 166, 26)
+  return c
+}
+const HEX = 'M85.9 70.4L70.4 85.9Q61.9 94.4 50.3 91.3L29.1 85.6Q17.5 82.5 14.4 70.9L8.7 49.7Q5.6 38.1 14.1 29.6L29.6 14.1Q38.1 5.6 49.7 8.7L70.9 14.4Q82.5 17.5 85.6 29.1L91.3 50.3Q94.4 61.9 85.9 70.4Z'
+function logo() {
+  const c = mk(1200, 1200), x = c.getContext('2d'); x.scale(12, 12)
+  x.fillStyle = '#1183FF'; x.fill(new Path2D(HEX))
+  x.fillStyle = '#fff'; [37, 63].forEach((ex) => { x.beginPath(); x.roundRect(ex - 5.5, 39.5, 11, 21, 5.5); x.fill() })
+  return c
+}
+const DEMO = new URLSearchParams(location.search).has('demo')
+const files = []
+function add(name, canvas, isNew) {
+  const ext = /\.png$/i.test(name) ? 'png' : 'jpg'
+  const f = { name, ext, canvas, w: canvas.width, h: canvas.height }
+  files.push(f); renderFiles(isNew ? f : null); return f
+}
+
+// ---------- Finder window ----------
+let selected = null
+const $ = (id) => document.getElementById(id)
+function thumb(src, max) {
+  const k = Math.min(1, max / Math.max(src.width, src.height)), c = mk(Math.max(1, Math.round(src.width * k)), Math.max(1, Math.round(src.height * k)))
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c
+}
+function renderFiles(fresh) {
+  const box = $('files'); box.innerHTML = ''
+  files.forEach((f) => {
+    const t = document.createElement('div'); t.className = 'tile' + (f === selected ? ' sel' : '') + (f === fresh ? ' new' : '')
+    const th = document.createElement('div'); th.className = 'th'
+    const cv = thumb(f.canvas, 136); cv.style.width = cv.width / 2 + 'px'; if (f.ext === 'png') cv.className = 'alpha'
+    th.append(cv); const s = document.createElement('span'); s.textContent = f.name
+    t.append(th, s); box.append(t); f.el = t
+    t.onpointerdown = (e) => startDrag(e, f)
+  })
+}
+
+// ---------- desk coordinates ----------
+let sc = 1, mouse = { x: 680, y: 300 }
+const toDesk = (e) => { const r = $('desk').getBoundingClientRect(); return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc } }
+function inFinder(p) { const w = $('finder'); return p.x > w.offsetLeft && p.x < w.offsetLeft + w.offsetWidth && p.y > w.offsetTop && p.y < w.offsetTop + w.offsetHeight }
+
+// ---------- drag a photo out of Finder ----------
+let drag = null
+function startDrag(e, f) {
+  if (open) return
+  e.preventDefault(); selected = f; files.forEach((x) => x.el && x.el.classList.toggle('sel', x === f))
+  drag = { f, from: toDesk(e), on: false }
+}
+addEventListener('pointermove', (e) => { if (!DEMO) dragMove(toDesk(e)) })
+function dragMove(p) {
+  mouse = p
+  if (drag) {
+    if (!drag.on && Math.hypot(p.x - drag.from.x, p.y - drag.from.y) > 5) {
+      drag.on = true; const g = $('ghost'), cv = g.querySelector('canvas'), t = thumb(drag.f.canvas, 128)
+      cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0)
+      Object.assign(g.style, { display: 'block', opacity: .95, transition: 'none' }); $('dock').classList.add('ready')
+    }
+    if (drag.on) {
+      // close to the circle the photo is pulled in and shrinks toward it
+      const near = magnet(p)
+      $('ghost').style.transform = `translate(${near.x + 32}px, ${near.y + 32}px) scale(${near.k})`
+    }
+  }
+  if (open) pointAt(p)
+}
+addEventListener('pointerup', (e) => { if (!DEMO) dragEnd(toDesk(e)) })
+function dragEnd(p) {
+  if (!drag) return
+  const d = drag; drag = null
+  if (!d.on) return
+  const g = $('ghost'), dock = $('dock'), hit = isNear(p)
+  dock.classList.remove('ready', 'near')
+  if (!hit) {
+    // not on the circle: the photo goes back to its place in Finder
+    const r = d.f.el.querySelector('canvas').getBoundingClientRect(), dr = $('desk').getBoundingClientRect()
+    g.style.transition = 'transform .35s cubic-bezier(.3,1,.4,1), opacity .35s'
+    g.style.transform = `translate(${(r.left + r.width / 2 - dr.left) / sc + 32}px, ${(r.top + r.height / 2 - dr.top) / sc + 32}px) scale(.8)`; g.style.opacity = 0
+    setTimeout(() => (g.style.display = 'none'), 350); return
+  }
+  // on the circle: the photo drops into it, then the ring blooms out of the circle
+  g.style.transition = 'transform .18s cubic-bezier(.4,0,.2,1), opacity .18s'
+  g.style.transform = `translate(${DOCK.x + 32}px, ${DOCK.y + 32}px) scale(.5)`; g.style.opacity = 0
+  setTimeout(() => { g.style.display = 'none'; show(d.f, DOCK, true) }, 160)
+}
+const DOCK = { x: 720, y: 330 }, PULL = 90
+const isNear = (p) => Math.hypot(p.x - DOCK.x, p.y - DOCK.y) < PULL
+function magnet(p) {
+  const d = Math.hypot(p.x - DOCK.x, p.y - DOCK.y), t = clamp(1 - d / PULL, 0, 1), e = t * t * (3 - 2 * t)
+  $('dock').classList.toggle('near', t > 0)
+  return { x: p.x + (DOCK.x - p.x) * e * 0.7, y: p.y + (DOCK.y - p.y) * e * 0.7, k: 1 - e * 0.35 }
+}
+function placeDock() {
+  const dk = $('dock'), lb = $('docklab')
+  dk.style.left = DOCK.x + 'px'; dk.style.top = DOCK.y + 'px'; lb.style.left = DOCK.x + 'px'; lb.style.top = DOCK.y + 34 + 'px'
+}
+
+// ---------- real files dropped on the page ----------
+let dragDepth = 0
+addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; $('dock').classList.add('ready') })
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('dock').classList.remove('ready', 'near') } })
+addEventListener('dragover', (e) => { e.preventDefault(); magnet(toDesk(e)) })
+addEventListener('drop', async (e) => {
+  e.preventDefault(); dragDepth = 0; $('dock').classList.remove('ready', 'near')
+  const file = [...e.dataTransfer.files].find((f) => /image\/(png|jpe?g|heic|webp)/.test(f.type))
+  if (!file) return
+  const bmp = await createImageBitmap(file), c = mk(bmp.width, bmp.height); c.getContext('2d').drawImage(bmp, 0, 0)
+  const name = file.name.replace(/\.(jpeg|heic|webp)$/i, '.jpg')
+  const f = add(name, c, true); selected = f; renderFiles(f)
+  if (!open && isNear(toDesk(e))) show(f, DOCK, true)
+})
+
+// ---------- the ring ----------
+const S = 200, R = S / 2 - 8, R0 = Math.round(R * 0.27), GAP = 4, LABEL_R = R0 + (R - R0) * 0.56
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const mid = (i, n) => -Math.PI / 2 + (i * TAU) / n
+function segment(r0, r1, a0, a1, gap, cr, ci, o = S / 2) {
+  const h = gap / 2, d = (r) => Math.asin(clamp(h / r, 0, 0.99))
+  const p = (r, a) => `${(o + r * Math.cos(a)).toFixed(2)} ${(o + r * Math.sin(a)).toFixed(2)}`
+  const s = (r) => a0 + d(r), e = (r) => a1 - d(r)
+  const span1 = a1 - a0 - 2 * d(r1), span0 = a1 - a0 - 2 * d(r0)
+  const co = Math.max(0.5, Math.min(cr, (r1 - r0) * 0.42, r1 * span1 * 0.42))
+  const cin = Math.max(0.5, Math.min(ci, (r1 - r0) * 0.3, r0 * span0 * 0.42))
+  const big1 = span1 - (2 * co) / r1 > Math.PI ? 1 : 0
+  return [`M${p(r0 + cin, s(r0 + cin))}`, `L${p(r1 - co, s(r1 - co))}`, `Q${p(r1, s(r1))} ${p(r1, s(r1) + co / r1)}`, `A${r1} ${r1} 0 ${big1} 1 ${p(r1, e(r1) - co / r1)}`,
+    `Q${p(r1, e(r1))} ${p(r1 - co, e(r1 - co))}`, `L${p(r0 + cin, e(r0 + cin))}`, `Q${p(r0, e(r0))} ${p(r0, e(r0) - cin / r0)}`, `A${r0} ${r0} 0 0 0 ${p(r0, s(r0) + cin / r0)}`, `Q${p(r0, s(r0))} ${p(r0 + cin, s(r0 + cin))}`, 'Z'].join('')
+}
+const spring = (x) => ({ x, v: 0, to: x })
+function step(s, dt, k, c) { s.v += (-k * (s.x - s.to) - c * s.v) * dt; s.x += s.v * dt }
+
+let open = false, file = null, stack = [], base = null, previews = [], urls = [], fullW = 1, C = { x: 0, y: 0 }
+let glass = null, front = 0, lastD = '', ticket = 0, shown = 0, swap = null, level = [], segs = [], hover = -1, leaving = false
+const host = $('segs')
+
+// keep the ring on screen
+function place(p) { return { x: clamp(p.x, 110, 850), y: clamp(p.y, 130, 470) } }
+
+function computePreviews() {
+  // previews on a small copy: the stacked effects first, then each slice's own on top
+  fullW = file.w
+  base = thumb(file.canvas, 360)
+  for (const id of stack) base = OPS[id](base)
+  level = items(file, stack)
+  previews = level.map((it) => OPS[it.id](base))
+}
+let fromDock = false
+function show(f, at, dock) {
+  file = f; stack = []; open = true; C = at; fromDock = !!dock
+  $('dock').classList.add('gone'); $('docklab').style.opacity = 0
+  if (!dock) { $('keys').style.opacity = 1; setTimeout(() => ($('keys').style.opacity = 0), 900) }
+  const m = $('menu'); m.style.display = 'block'; m.style.left = at.x - S / 2 + 'px'; m.style.top = at.y - S / 2 + 'px'
+  $('tip').style.left = at.x + 'px'; $('tip').style.top = at.y + S / 2 + 4 + 'px'
+  $('stack').style.left = at.x + 'px'; $('stack').style.top = at.y + S / 2 + 32 + 'px'
+  computePreviews(); build(); paintHub(); renderStack()
+  pointAt(mouse)
+}
+function build(stagger = 0.03) {
+  host.innerHTML = ''; leaving = false
+  glass = [0, 1].map(() => {
+    const g = document.createElement('div')
+    Object.assign(g.style, { position: 'absolute', inset: 0, background: 'rgba(255,255,255,.42)', backdropFilter: 'blur(14px) saturate(1.8) brightness(1.08)', WebkitBackdropFilter: 'blur(14px) saturate(1.8) brightness(1.08)', opacity: 0, maskImage: 'linear-gradient(transparent,transparent)' })
+    host.append(g); return g
+  })
+  front = 0; lastD = ''; swap = null
+  const n = level.length, old = segs
+  segs = level.map((it, i) => {
+    const a = mid(i, n), a0 = a - Math.PI / n, a1 = a + Math.PI / n, d = segment(R0, R, a0, a1, GAP, 11, 5)
+    const g = document.createElement('div'); g.className = 'seg'
+    const flesh = document.createElement('div')
+    flesh.style.background = 'rgba(255,255,255,.92)'
+    const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path'); probe.setAttribute('d', d)
+    const len = probe.getTotalLength(), pts = []
+    for (let k = 0; k < 90; k++) { const q = probe.getPointAtLength(len * k / 90); pts.push([q.x, q.y]) }
+    const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', `0 0 ${S} ${S}`)
+    sv.innerHTML = `<defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".55" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient></defs>
+      <path d="${d}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1.6"/><path d="${d}" fill="none" stroke="url(#g${i})" stroke-width="1"/>`
+    const lab = document.createElement('div'); lab.className = 'lab'
+    lab.style.left = S / 2 + Math.cos(a) * LABEL_R + 'px'; lab.style.top = S / 2 + Math.sin(a) * LABEL_R + 'px'
+    lab.innerHTML = `<div>${it.text ? it.text : `<svg viewBox="0 0 24 24"><path d="${it.icon}"/></svg>`}</div>`
+    g.append(flesh, sv, lab); host.append(g)
+    const was = old[i]
+    return { it, g, pts, flesh, lab, a0, a1, grow: was ? { x: 1, v: 0, to: 1 } : { x: 0, v: 0, to: 1 }, fl: spring(was ? was.fl.x : 0.4), bulge: spring(was ? was.bulge.x : 0), squash: spring(1), sway: spring(0), wait: was ? 0 : i * stagger, done: stack.includes(it.id) && it.id !== 'fmt' }
+  })
+}
+function tick(dt) {
+  const n = segs.length
+  segs.forEach((s, i) => {
+    if (!leaving) { s.fl.to = hover === i ? 1 : 0.4; s.bulge.to = hover === i ? 3 : 0 }
+    if (s.wait > 0) { s.wait -= dt; return }
+    for (let k = 0; k < 4; k++) { const q = dt / 4; step(s.grow, q, 420, 34); step(s.fl, q, 460, 34); step(s.bulge, q, 460, 34); step(s.squash, q, 460, 30); step(s.sway, q, 380, 32) }
+  })
+  segs.forEach((s, i) => {
+    const a = mid(i, n) + s.sway.x, deg = a * 180 / Math.PI, k = Math.max(0, s.grow.x)
+    const cx = Math.cos(a) * LABEL_R * 0.8, cy = Math.sin(a) * LABEL_R * 0.8, sq = s.squash.x
+    s.g.style.transform = `rotate(${s.sway.x * 180 / Math.PI}deg) scale(${k}) translate(${Math.cos(a) * s.bulge.x}px, ${Math.sin(a) * s.bulge.x}px) translate(${cx}px, ${cy}px) rotate(${deg}deg) scale(${sq}, ${2 - sq}) rotate(${-deg}deg) translate(${-cx}px, ${-cy}px)`
+    s.g.style.opacity = clamp(k * 1.6, 0, 1)
+    const m = new DOMMatrix(`translate(${S / 2}px, ${S / 2}px) ${s.g.style.transform} translate(${-S / 2}px, ${-S / 2}px)`)
+    s.outline = k < 0.02 ? '' : 'M' + s.pts.map(([x, y]) => { const q = m.transformPoint({ x, y }); return `${q.x.toFixed(1)} ${q.y.toFixed(1)}` }).join('L') + 'Z'
+    const rf = R0 + (R - R0) * clamp(s.fl.x, 0.08, 1)
+    s.flesh.style.clipPath = `path('${segment(R0, rf, s.a0, s.a1, GAP, 10, 5)}')`
+    // B: on the photo the icon gets out of the way; A/C: black icon, faded once that effect is stacked
+    s.lab.style.color = s.done ? 'rgba(20,19,16,.3)' : '#141310'
+  })
+  const d = segs.map((s) => s.outline || '').join('')
+  if (glass && d !== lastD) {
+    lastD = d
+    const url = d ? `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${S}' height='${S}'><path d='${d}'/></svg>`)}")` : ''
+    const n2 = ++ticket, set = glass
+    const ready = () => {
+      if (n2 < shown || set !== glass) return
+      shown = n2
+      const back = glass[front ^ 1]
+      back.style.maskImage = back.style.webkitMaskImage = url || 'linear-gradient(transparent,transparent)'
+      swap = back
+    }
+    if (url) { const img = new Image(); img.src = url.slice(5, -2); img.decode().then(ready, ready) } else ready()
+  }
+  if (swap) {
+    const back = swap; swap = null
+    requestAnimationFrame(() => { if (!glass || !glass.includes(back) || glass.indexOf(back) === front) return; back.style.opacity = 1; glass[front].style.opacity = 0; front = glass.indexOf(back) })
+  }
+  // the hub grows in with the ring
+  const k0 = segs[0] ? clamp(segs[0].grow.x, 0, 1.1) : 0, hd = (R0 * 2 - 6) * (hover >= 0 ? 1.12 : 1) * (fromDock && !leaving ? 1 : k0)
+  const hub = $('hub'); hub.style.width = hub.style.height = hd + 'px'; hub.style.margin = -hd / 2 + 'px'
+}
+
+function pointAt(p) {
+  if (!open || leaving) return
+  const dx = p.x - C.x, dy = p.y - C.y, r = Math.hypot(dx, dy), n = segs.length
+  let h = -1
+  if (r > R0 && r < R + 36) h = ((Math.round((Math.atan2(dy, dx) + Math.PI / 2) / (TAU / n)) % n) + n) % n
+  if (h === hover) return
+  hover = h; paintHub(); tipText()
+}
+function tipText() {
+  const t = $('tip'), it = level[hover]
+  if (!it) { t.style.opacity = 0; return }
+  const next = [...stack, it.id]
+  t.innerHTML = `${it.label}<small>${outName(file, next)}</small>`; t.style.opacity = 1
+}
+function paintHub() {
+  const cv = $('hub').querySelector('canvas'), src = hover >= 0 ? previews[hover] : base
+  const sz = 120; cv.width = cv.height = sz; const x = cv.getContext('2d'); x.clearRect(0, 0, sz, sz)
+  const k = Math.max(sz / src.width, sz / src.height); x.drawImage(src, (sz - src.width * k) / 2, (sz - src.height * k) / 2, src.width * k, src.height * k)
+}
+function renderStack() { $('stack').innerHTML = stack.map((id) => `<i>${items(file, []).find((x) => x.id === id).label.split(' · ')[0]}</i>`).join('') }
+
+// ---------- choosing ----------
+$('desk').addEventListener('click', (e) => {
+  if (!open || leaving) return
+  const p = toDesk(e); pointAt(p)
+  if (hover < 0) return close()
+  choose(hover, e.shiftKey)
+})
+function choose(i, keep) {
+  const s = segs[i], n = segs.length
+  s.squash.x = 0.8; s.squash.v = 0; segs[(i + 1) % n].sway.v += 0.9; segs[(i - 1 + n) % n].sway.v -= 0.9
+  const id = level[i].id
+  if (keep) {
+    // stack it and stay open: the previews are redone on top of it
+    stack = id === 'fmt' && stack.includes('fmt') ? stack.filter((x) => x !== 'fmt') : [...stack, id]
+    computePreviews(); build(0); paintHub(); renderStack(); tipText()
+    return
+  }
+  save([...stack, id])
+}
+function save(st) {
+  // the real thing, at full size
+  let out = file.canvas
+  for (const id of st) out = OPS[id](out, true)
+  const ext = outExt(file, st), name = outName(file, st)
+  let final = out
+  if (ext === 'jpg') { final = mk(out.width, out.height); const x = final.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, out.width, out.height); x.drawImage(out, 0, 0) }
+  final.toBlob((blob) => {
+    const url = URL.createObjectURL(blob), kb = blob.size > 1e6 ? (blob.size / 1e6).toFixed(1) + ' MB' : Math.round(blob.size / 1e3) + ' KB'
+    $('last').innerHTML = `Last: <a href="${url}" download="${name}">${name}</a> · ${final.width}×${final.height} · ${kb}`
+    flyAway(final, name, `${name} · ${kb}`)
+  }, ext === 'png' ? 'image/png' : 'image/jpeg', 0.9)
+  close(true)
+}
+function flyAway(cv, name, msg) {
+  const fly = $('fly'), fc = fly.querySelector('canvas'), t = thumb(cv, 160)
+  fc.width = t.width; fc.height = t.height; fc.getContext('2d').drawImage(t, 0, 0)
+  Object.assign(fly.style, { transition: 'none', display: 'block', left: C.x - 30 + 'px', top: C.y - 30 + 'px', width: '60px', height: '60px', opacity: 1, transform: 'scale(1)' })
+  const f = add(name, cv, true); selected = f; renderFiles(f); f.el.style.visibility = 'hidden'
+  const r = f.el.querySelector('canvas').getBoundingClientRect(), dr = $('desk').getBoundingClientRect()
+  const tx = (r.left - dr.left) / sc, ty = (r.top - dr.top) / sc
+  void fly.offsetWidth
+  Object.assign(fly.style, { transition: 'left .7s cubic-bezier(.5,0,.2,1), top .7s cubic-bezier(.6,-0.4,.3,1), width .7s, height .7s', left: tx + 'px', top: ty + 'px', width: r.width / sc + 'px', height: r.height / sc + 'px' })
+  setTimeout(() => { fly.style.display = 'none'; f.el.style.visibility = ''; f.el.classList.remove('new'); void f.el.offsetWidth; f.el.classList.add('new') }, 720)
+  const toast = $('toast'); toast.textContent = 'Saved ' + msg; toast.style.left = C.x + 'px'; toast.style.top = C.y + 'px'; toast.classList.add('on')
+  clearTimeout(flyAway.t); flyAway.t = setTimeout(() => toast.classList.remove('on'), 1800)
+}
+function close(saved) {
+  if (!open) return
+  leaving = true; hover = -1; $('tip').style.opacity = 0; $('stack').innerHTML = ''
+  segs.forEach((s, i) => { s.wait = (segs.length - i) * 0.015; s.grow.to = 0 })
+  setTimeout(() => { $('dock').classList.remove('gone'); $('docklab').style.opacity = 1; open = false; segs = []; host.innerHTML = ''; $('menu').style.display = 'none' }, 330)
+}
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') close()
+  if (e.code === 'KeyD' && e.ctrlKey && e.altKey) { e.preventDefault(); hotkey() }
+})
+function hotkey() {
+  if (open) return close()
+  if (!selected) { selected = files[0]; renderFiles() }
+  let p = mouse; if (inFinder(p) || p.y < 30) p = { x: 690, y: 330 }
+  show(selected, place(p))
+}
+$('open').onclick = (e) => { e.stopPropagation(); hotkey() }
+
+// ---------- loop + controls ----------
+let prev = performance.now()
+function frame(t) { const dt = Math.min(0.033, (t - prev) / 1000); prev = t; if (segs.length) tick(dt); requestAnimationFrame(frame) }
+function fit() { sc = $('wrap').clientWidth / 960; $('desk').style.transform = `scale(${sc})` }
+addEventListener('resize', fit); fit()
+$('note').textContent = NOTE; placeDock()
+add('sunset.jpg', sunset()); add('plant.jpg', plant()); add('logo.png', logo())
+selected = files[0]; renderFiles()
+const q = new URLSearchParams(location.search)
+if (q.has('embed')) { document.body.classList.add('embed'); fit() }
+// ?demo: plays by itself in a loop, for the web page (a fake cursor drags a photo to the circle, points, saves)
+if (DEMO) setTimeout(demo, 600)
+function tween(from, to, ms, each) {
+  return new Promise((done) => {
+    const t0 = performance.now()
+    const f = (t) => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; each({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }); k < 1 ? requestAnimationFrame(f) : done() }
+    requestAnimationFrame(f)
+  })
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+async function demo() {
+  const cur = $('cursor'); cur.style.display = 'block'
+  const put = (p) => { cur.style.transform = `translate(${p.x - 1}px, ${p.y - 1}px)`; at = p }
+  let at = { x: 760, y: 520 }, round = 0
+  const ring = (i) => ({ x: DOCK.x + Math.cos(mid(i, 6)) * 62, y: DOCK.y + Math.sin(mid(i, 6)) * 62 })
+  const plans = [{ file: 0, look: [1, 2, 3], pick: 1 }, { file: 1, look: [2, 5], pick: 5 }, { file: 0, look: [2, 4, 2], pick: 2 }]
+  for (;;) {
+    const plan = plans[round++ % plans.length], f = files[plan.file]
+    const r = f.el.querySelector('canvas').getBoundingClientRect(), dr = $('desk').getBoundingClientRect()
+    const tile = { x: (r.left + r.width / 2 - dr.left) / sc, y: (r.top + r.height / 2 - dr.top) / sc }
+    await tween(at, tile, 700, put); await wait(250)
+    selected = f; files.forEach((x) => x.el.classList.toggle('sel', x === f))
+    drag = { f, from: tile, on: false }
+    await tween(tile, { x: DOCK.x - 20, y: DOCK.y + 10 }, 1100, (p) => { put(p); dragMove(p) })
+    await wait(200); dragEnd(at); await wait(500)
+    for (const i of plan.look) { await tween(at, ring(i), 380, (p) => { put(p); pointAt(p) }); await wait(750) }
+    await tween(at, ring(plan.pick), 300, (p) => { put(p); pointAt(p) }); await wait(350)
+    choose(plan.pick, false); await wait(2600)
+    // tidy up: the new file goes, so the window never fills up
+    const made = files.pop(); made.el.remove(); renderFiles()
+    await tween(at, { x: 760, y: 520 }, 700, put); await wait(400)
+  }
+}
+// ?open opens on sunset.jpg, &h=N points at slice N, springs run to rest at once (for screenshots)
+if (q.get('open') != null) setTimeout(() => {
+  mouse = DOCK; if (q.get('drag') != null) { const g = $('ghost'), cv = g.querySelector('canvas'), t = thumb(files[0].canvas, 128); cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0); g.style.display = 'block'; $('dock').classList.add('ready'); const m = magnet({ x: DOCK.x - 50, y: DOCK.y - 40 }); g.style.transform = `translate(${m.x + 32}px, ${m.y + 32}px) scale(${m.k})`; return } show(files[0], DOCK, true)
+  const settle = () => { for (let k = 0; k < 150; k++) tick(1 / 60) }
+  settle()
+  if (q.get('h')) { const C2 = C; pointAt({ x: C2.x + Math.cos(mid(+q.get('h'), 6)) * 60, y: C2.y + Math.sin(mid(+q.get('h'), 6)) * 60 }); settle() }
+  if (q.get('save') && hover >= 0) setTimeout(() => choose(hover, false), 300)
+}, 200)
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>

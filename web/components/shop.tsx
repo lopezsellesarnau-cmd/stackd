@@ -22,12 +22,13 @@ const BotFury = dynamic(() => import('./kit/bot-fury').then((m) => m.BotFury), {
 // Model sheet pulls in three.js too: same, loaded on its own
 const ModelSheet = dynamic(() => import('./kit/model-sheet').then((m) => m.ModelSheet), { ssr: false })
 import { MacRadialDesktop } from './mac-radial-desktop'
+import { MacDarkroomDesktop } from './mac-darkroom-desktop'
 import { MacFinishDesktop } from './mac-finish-desktop'
 import { MacShipDesktop, StatusDemo } from './mac-ship-desktop'
 import { MacSaleDesktop, SaleDemo } from './mac-sale-desktop'
 import { MacErrorsDesktop, ErrorsDemo } from './mac-errors-desktop'
 import { MacZipDesktop, ZipDemo } from './mac-zip-desktop'
-import { MAC_APPS } from '@/lib/mac-apps'
+import { MAC_APPS, PRO_APPS } from '@/lib/mac-apps'
 import { PromptBar } from './kit/prompt-bar'
 import { SlideToPay } from './kit/slide-to-pay'
 import { StatCard } from './kit/stat-card'
@@ -6389,7 +6390,7 @@ function MacRow({ t }: { t: T }) {
   return (
     <div className="relative border-y border-white/15">
       <ul ref={row} onScroll={check} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {MAC_APPS.map((a) => <MacAppCard key={a.slug} slug={a.slug} name={a.name} line={a.line} icon={a.icon} t={t} row />)}
+        {MAC_APPS.map((a) => <MacAppCard key={a.slug} slug={a.slug} name={a.name} line={a.line} icon={a.icon} t={t} row free={a.free} />)}
       </ul>
       <div className="pointer-events-none absolute right-3.5 top-[-52px] hidden gap-1.5 sm:flex">
         <button type="button" aria-label="Previous apps" onClick={() => go(-1)} disabled={ends[0]} className={`pointer-events-auto ${arrow}`}>←</button>
@@ -6399,11 +6400,11 @@ function MacRow({ t }: { t: T }) {
   )
 }
 
-function MacAppCard({ slug, name, line, icon, t, row }: { slug: string; name: string; line: string; icon: string; t: T; row?: boolean }) {
+function MacAppCard({ slug, name, line, icon, t, row, free }: { slug: string; name: string; line: string; icon: string; t: T; row?: boolean; free?: boolean }) {
   return (
     <li className={row ? 'w-[86vw] shrink-0 snap-start border-r border-white/15 p-3.5 pb-6 last:border-r-0 sm:w-[46vw] lg:w-[38vw]' : 'border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0'}>
       <a href={`/mac/${slug}`} className="group block">
-        {slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' || slug === 'zip' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : slug === 'zip' ? <MacZipDesktop /> : <MacFinishDesktop />}</div> : (
+        {slug === 'darkroom' ? <div className="pointer-events-none"><MacDarkroomDesktop /></div> : slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' || slug === 'zip' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : slug === 'zip' ? <MacZipDesktop /> : <MacFinishDesktop />}</div> : (
           // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
           <div className="relative overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: '960 / 600' }}>
             <div className="absolute inset-x-0 top-0 z-10 flex h-[18px] items-center justify-between bg-black/40 px-2.5 text-[9px] text-white/90 backdrop-blur">
@@ -6413,7 +6414,7 @@ function MacAppCard({ slug, name, line, icon, t, row }: { slug: string; name: st
             <div className="pointer-events-none absolute inset-0 bg-card text-ink"><Near>{renderTile(slug as Id, t)}</Near></div>
           </div>
         )}
-        <span className="mt-3 block text-[22px] tracking-[-0.02em] underline-offset-4 group-hover:underline">{name}</span>
+        <span className="mt-3 block text-[22px] tracking-[-0.02em] underline-offset-4 group-hover:underline">{name}{free ? <span className="ml-2 align-middle text-[10px] font-medium uppercase tracking-[0.04em] text-[#0B0B0A] bg-white px-1.5 py-0.5">Free</span> : null}</span>
         <span className="mt-1 block max-w-[46ch] text-[12px] text-white/60">{line}</span>
         <span className="mt-3 block text-[12px]">See the app →</span>
       </a>
@@ -6452,7 +6453,7 @@ export function ShopNew() {
           <span>StackD<sup className="text-[.45em]">®</sup></span>
         </h1>
         <nav className={`absolute bottom-[18px] left-5 flex gap-3.5 ${caps}`}>
-          <a href="#components" className="underline underline-offset-2">Components</a><a href="/sounds">Sounds</a><a href="#mac">Mac apps</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
+          <a href="#components" className="underline underline-offset-2">Components</a><a href="/sounds">Sounds</a><a href="/staky">Staky <sup>new</sup></a><a href="#mac">Mac apps</a><a href="/skill">Agent skill</a><a href="/blog">Blog</a>
         </nav>
         <div className={`absolute bottom-[18px] right-5 hidden sm:block ${caps}`}>{comps.length} components · Figma + React</div>
       </section>
@@ -6467,14 +6468,14 @@ export function ShopNew() {
           <p>Most of the code is free. StackD Pro adds Figma, the paid components and the apps for your Mac.</p>
         </div>
         <div><h3 className="mb-2.5">Includes</h3>React + Tailwind<br />Figma kit<br />shadcn registry<br />MCP server<br /><a href="/sounds" className="hover:underline">Sounds</a></div>
-        <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />{MAC_APPS.length} Mac apps</div>
+        <div><h3 className="mb-2.5">StackD Pro</h3>€59 / year<br />Every component<br />Figma for all<br />{PRO_APPS.length} Mac apps</div>
         <div><h3 className="mb-2.5">Mac apps</h3>{MAC_APPS.map((a) => <a key={a.slug} href={`/mac/${a.slug}`} className="block hover:underline">{a.name}</a>)}</div>
       </section>
 
       {/* the Mac apps, each on its own, linking to its page */}
       <div id="mac" className="flex scroll-mt-4 flex-col gap-2 border-t border-white/15 pb-7 pt-10 sm:flex-row sm:items-end sm:justify-between">
         <h2 className={big}>Apps for your Mac</h2>
-        <p className={`px-3.5 ${caps} text-white/60 sm:pr-[110px]`}>With StackD Pro · €59 / year · all {MAC_APPS.length}</p>
+        <p className={`px-3.5 ${caps} text-white/60 sm:pr-[110px]`}>With StackD Pro · €59 / year · all {PRO_APPS.length} · Darkroom is free</p>
       </div>
       <MacRow t={t} />
 
@@ -6525,3 +6526,7 @@ export function ShopNew() {
     </div>
   )
 }
+
+// For the local film page (app/film): the home page's own pieces, so the video looks like stackd.codes.
+export { COPY, ITEMS, MINI, PRICE, FIND, SMALL, GROTESK, SERIF, OpenAsPage, Near, ScaleBox, renderTile, MacAppCard }
+export type { Id }
