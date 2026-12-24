@@ -1,6 +1,6 @@
 // The StackD apps for the Mac: one page each at /mac/<slug>. All come with StackD Pro, except the free ones (free: true).
 export type MacApp = {
-  slug: 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
+  slug: 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -14,6 +14,23 @@ export type MacApp = {
 }
 
 export const MAC_APPS: MacApp[] = [
+  {
+    slug: 'garden',
+    name: 'StackD Commit garden',
+    component: 'garden',
+    tile: 'radial',
+    icon: 'a flower',
+    line: 'A tiny lavender planet on your desktop: every commit you make plants the next bush in the row.',
+    about: 'A small planet that sits on your desktop like a widget, with no box around it. Lavender grows in rows around it, and every commit you make, in any of your repos, plants the next bush in the row while a little bot rolls over to plant it. Go days without a commit and the lavender greys and droops; commit and it blooms again.',
+    features: [
+      ['Your commits, planted live', 'It reads your own commits (your git email) from the repos you choose, a year back. Commit, and within a second or two the planet turns, the bot rolls over and the bush grows, with the message on top.'],
+      ['Turn it, read it', 'Drag the planet to turn it any way. Hover a bush to see its commit: message, repo, when, lines added and removed. Your streak and today\'s commits sit under it and in the menu bar.'],
+      ['A widget with no box', 'It stays on the desktop under your windows, in every Space. Drag the line under the planet to put it anywhere; it remembers.'],
+      ['Light on your Mac', 'It only draws when something moves: about 5% of one core while it turns by itself, nothing when it stands still, the desktop is covered or the screen sleeps. Nothing leaves your Mac.'],
+    ],
+    size: '290 KB',
+    code: false,
+  },
   {
     slug: 'bunny',
     name: 'StackD Bunny',

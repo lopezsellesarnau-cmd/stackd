@@ -18,8 +18,8 @@
     }
   ],
   "meta": {
-    "free": false,
-    "price": 7,
+    "free": true,
+    "price": 0,
     "gumroad": "https://arnolop.gumroad.com/l/bot_loader"
   }
 }

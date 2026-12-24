@@ -9,6 +9,7 @@
 // mac/StackD-Radial.zip              StackD Radial for Mac
 // mac/StackD-Finish.zip              StackD Finish for Mac
 // mac/StackD-Ship.zip, StackD-Sale.zip, StackD-Errors.zip, StackD-Zip.zip   Ship, Sale, Errors and Zip for Mac
+// mac/StackD-Bunny.zip, StackD-Commit-garden.zip                          Bunny and Commit garden for Mac
 // After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
@@ -50,6 +51,8 @@ cpSync(join(ROOT, 'ship-mac/release/StackD-Ship.zip'), join(pro, 'mac/StackD-Shi
 cpSync(join(ROOT, 'sale-mac/release/StackD-Sale.zip'), join(pro, 'mac/StackD-Sale.zip'))
 cpSync(join(ROOT, 'errors-mac/release/StackD-Errors.zip'), join(pro, 'mac/StackD-Errors.zip'))
 cpSync(join(ROOT, 'zip-mac/release/StackD-Zip.zip'), join(pro, 'mac/StackD-Zip.zip'))
+cpSync(join(ROOT, 'bunny-mac/release/StackD-Bunny.zip'), join(pro, 'mac/StackD-Bunny.zip'))
+cpSync(join(ROOT, 'garden-mac/release/StackD-Commit-garden.zip'), join(pro, 'mac/StackD-Commit-garden.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -89,6 +92,10 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Errors.zip\`: StackD Errors, the Pulse pill in your menu bar. A small heart monitor that beats with your Sentry errors: a new issue is one big beat and the pill opens with the error, a spike makes it race, and an hour with no errors turns it into a steady green line. Open it the same way: on first launch it asks for a read-only Sentry personal token (event:read, org:read, project:read; it stays in your Keychain). It lives in the menu bar (the heartbeat).
 
 \`mac/StackD-Zip.zip\`: StackD Zip, the Notch pocket. Drag a folder to the notch: it zips only what belongs in it (it follows your .gitignore and always leaves out .git, node_modules and .env) and checks the files that go in for live keys (Stripe, AWS, GitHub, OpenAI, Anthropic, private keys…) before they leave your Mac. A key stops the zipper until you choose; the zip lands next to the folder and is copied, ready to paste. No account, no permissions, nothing leaves your Mac.
+
+\`mac/StackD-Bunny.zip\`: StackD Bunny, a fluffy little rabbit in 3D fur that lives by your cursor. It hops after it, holds the file you drag in its mouth, jumps onto the folder you open and rests as a loaf. Select files in Finder and press ⌃⌥B: it carries them to the folder you click (⌘Z undoes it). Open it the same way: the first time you carry files it asks to control Finder. It lives in the menu bar (the hare).
+
+\`mac/StackD-Commit-garden.zip\`: StackD Commit garden, a small lavender planet on your desktop. Every commit you make in the repos you choose plants the next bush in the row; days without one and the lavender droops. Drag it to turn it, hover a bush for its commit, drag the line under it to move it. Open it the same way: on first launch it asks for the folder where your projects live. It needs Git (the Command Line Tools). It lives in the menu bar (the flower).
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.

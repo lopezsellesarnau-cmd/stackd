@@ -24,6 +24,7 @@ const ModelSheet = dynamic(() => import('./kit/model-sheet').then((m) => m.Model
 import { MacRadialDesktop } from './mac-radial-desktop'
 import { MacDarkroomDesktop } from './mac-darkroom-desktop'
 import { MacBunnyDesktop } from './mac-bunny-desktop'
+import { MacGardenDesktop } from './mac-garden-desktop'
 import { MacFinishDesktop } from './mac-finish-desktop'
 import { MacShipDesktop, StatusDemo } from './mac-ship-desktop'
 import { MacSaleDesktop, SaleDemo } from './mac-sale-desktop'
@@ -712,9 +713,10 @@ const ITEMS: { id: Id; cat: Cat }[] = [
 
 // The paid ones; everything else is free
 // Squeeze button and Split list are free, like the next new ones for now
+// 24 dec 2026: eight everyday pieces made free (OTP input, Pull to refresh, Elastic tabs, File drop, Focus timer, World clock, Bot loader, Glass tiles)
 const PRICE: Partial<Record<Id, string>> = {
   // a Pro sound (the free five have no price)
-  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', timer: '€7', login: '€7', tabs: '€7', feedback: '€7', palette: '€7', drop: '€7', loader: '€7', otp: '€7', glass: '€7', swap: '€7', compare: '€7', memo: '€7', clock: '€7', pull: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', fury: 'Pro', sheet: 'Pro', snow: 'Pro', contrail: 'Pro', radial: 'Pro', lookbook: 'Pro', lava: 'Pro', swatch: 'Pro', chrome: 'Pro', globe: 'Pro', records: 'Pro', fit: 'Pro', promo: 'Pro', paywall: 'Pro', folder: 'Pro', gen: 'Pro', flow: 'Pro' }
+  ...Object.fromEntries(SOUND_NAMES.filter((n) => !FREE_SOUNDS.includes(n)).map((n) => [`snd-${n}`, '€7'])), bagdrop: '€7', flap: '€7', dial: '€7', login: '€7', feedback: '€7', palette: '€7', swap: '€7', compare: '€7', memo: '€7', activity: '€7', heat: '€7', ring: '€7', bars: '€7', morph: '€7', fury: 'Pro', sheet: 'Pro', snow: 'Pro', contrail: 'Pro', radial: 'Pro', lookbook: 'Pro', lava: 'Pro', swatch: 'Pro', chrome: 'Pro', globe: 'Pro', records: 'Pro', fit: 'Pro', promo: 'Pro', paywall: 'Pro', folder: 'Pro', gen: 'Pro', flow: 'Pro' }
 
 
 // Body colour, and the eye colour that reads on it
@@ -6405,7 +6407,7 @@ function MacAppCard({ slug, name, line, icon, t, row, free }: { slug: string; na
   return (
     <li className={row ? 'w-[86vw] shrink-0 snap-start border-r border-white/15 p-3.5 pb-6 last:border-r-0 sm:w-[46vw] lg:w-[38vw]' : 'border-b border-white/15 p-3.5 pb-6 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-last-child(-n+2)]:border-b-0'}>
       <a href={`/mac/${slug}`} className="group block">
-        {slug === 'bunny' ? <div className="pointer-events-none"><MacBunnyDesktop /></div> : slug === 'darkroom' ? <div className="pointer-events-none"><MacDarkroomDesktop /></div> : slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' || slug === 'zip' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : slug === 'zip' ? <MacZipDesktop /> : <MacFinishDesktop />}</div> : (
+        {slug === 'garden' ? <div className="pointer-events-none"><MacGardenDesktop /></div> : slug === 'bunny' ? <div className="pointer-events-none"><MacBunnyDesktop /></div> : slug === 'darkroom' ? <div className="pointer-events-none"><MacDarkroomDesktop /></div> : slug === 'bot' || slug === 'radial' || slug === 'finish' || slug === 'ship' || slug === 'sale' || slug === 'errors' || slug === 'zip' ? <div className="pointer-events-none">{slug === 'bot' ? <MacBotDesktop /> : slug === 'radial' ? <MacRadialDesktop /> : slug === 'ship' ? <MacShipDesktop /> : slug === 'sale' ? <MacSaleDesktop /> : slug === 'errors' ? <MacErrorsDesktop /> : slug === 'zip' ? <MacZipDesktop /> : <MacFinishDesktop />}</div> : (
           // the app runs over the whole Mac: its live tile fills a Mac screen, under a menu bar
           <div className="relative overflow-hidden rounded-[10px] border border-white/15" style={{ aspectRatio: '960 / 600' }}>
             <div className="absolute inset-x-0 top-0 z-10 flex h-[18px] items-center justify-between bg-black/40 px-2.5 text-[9px] text-white/90 backdrop-blur">

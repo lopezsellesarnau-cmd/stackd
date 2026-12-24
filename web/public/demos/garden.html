@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StackD Commit garden</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;color:#fff;font:13px/1.4 -apple-system,"SF Pro Text",BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* a Mac desktop: wallpaper, menu bar */
+body{background:radial-gradient(120% 90% at 80% 10%,#f2a76a 0%,#c76a7e 30%,#5b4a8e 62%,#1e2346 100%)}
+body.light{background:radial-gradient(120% 90% at 70% 0%,#ffffff 0%,#dfe8f2 40%,#b9c9dd 100%);color:#111}
+body.dark{background:radial-gradient(120% 90% at 70% 0%,#2a3140 0%,#141820 60%,#07090d 100%)}
+#bar{position:fixed;left:0;right:0;top:0;height:26px;display:flex;align-items:center;gap:16px;padding:0 14px;background:rgba(20,22,30,.25);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-weight:500;color:#fff;z-index:5}
+#bar .sp{flex:1}
+/* the widget: a large Mac widget's footprint, but no box: only the planet, floating on the wallpaper */
+#widget{position:fixed;right:56px;top:64px;width:344px;height:344px}
+#widget canvas{display:block;width:344px;height:344px}
+#outline{position:absolute;inset:0;border-radius:22px;border:1px dashed rgba(255,255,255,.35);pointer-events:none;display:none}
+body.showbox #outline{display:block}
+#cap{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:12px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.35);pointer-events:none}
+#cap span{opacity:.7;font-weight:500}
+body.light #cap{text-shadow:none;color:#222}
+#tip{position:fixed;pointer-events:none;z-index:6;padding:8px 11px;max-width:260px;opacity:0;transition:opacity .15s;border-radius:11px;background:rgba(24,22,34,.72);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-size:12px}
+#tip.on{opacity:1}#tip .m{font-weight:600}#tip .r{opacity:.6;font-size:11px;margin-top:2px}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-right:6px;background:#a07ccf;color:#1b1030}
+#pop{position:absolute;left:50%;top:14px;transform:translate(-50%,-6px);padding:6px 11px;border-radius:99px;background:rgba(24,22,34,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:12px;white-space:nowrap;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;color:#fff}
+#pop.on{opacity:1;transform:translate(-50%,0)}
+/* sketch controls */
+#stage{display:contents}
+body.embed #stage{display:block;position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;overflow:hidden;background:inherit}
+body.embed{background:#1e2346}
+body.embed #stage{background:radial-gradient(120% 90% at 80% 10%,#f2a76a 0%,#c76a7e 30%,#5b4a8e 62%,#1e2346 100%)}
+body.embed #sim{display:none}
+body.embed #widget{right:44px;top:60px}
+body.embed #tip{display:none}
+#term{display:none}
+body.embed #term{display:block;position:absolute;left:52px;top:96px;width:470px;height:300px;border-radius:12px;background:rgba(18,16,26,.82);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.4);overflow:hidden;font:12.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;color:#e6e1f4}
+#term .tb{height:28px;display:flex;align-items:center;gap:7px;padding:0 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+#term .tb i{width:11px;height:11px;border-radius:50%;background:#ff5f57}#term .tb i:nth-child(2){background:#febc2e}#term .tb i:nth-child(3){background:#28c840}
+#term .tb span{flex:1;text-align:center;font:600 11.5px -apple-system,system-ui;color:rgba(255,255,255,.55);margin-right:40px}
+#term pre{margin:0;padding:12px 14px;white-space:pre-wrap;height:248px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}#term pre>div{white-space:pre-wrap}
+#term .p{color:#9ad48a}#term .d{color:rgba(230,225,244,.5)}#term .c{display:inline-block;width:7px;height:14px;background:#e6e1f4;vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#sim{position:fixed;left:24px;bottom:24px;width:240px;padding:14px;z-index:4;display:flex;flex-direction:column;gap:6px;background:rgba(18,16,28,.55);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.1);border-radius:16px;color:#fff}
+#sim h3{margin:0 0 4px;font-size:11px;font-weight:600;opacity:.55;text-transform:uppercase;letter-spacing:.06em}
+#sim button{all:unset;cursor:pointer;padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.09);font-size:12.5px;text-align:center}
+#sim button:hover{background:rgba(255,255,255,.18)}
+#sim .row{display:flex;gap:6px}#sim .row button{flex:1}
+#sim .note{opacity:.45;font-size:11px;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="stage"><div id="term"><div class="tb"><i></i><i></i><i></i><span>~/code/shop</span></div><pre id="tx"></pre></div>
+<div id="bar"><b></b><span>Finder</span><span>File</span><span>Edit</span><span>View</span><span class="sp"></span><span id="clock">Thu 24 Dec 18:40</span></div>
+<div id="widget"><div id="outline"></div><div id="pop"></div><div id="cap"></div></div>
+<div id="tip"></div></div>
+<div id="sim">
+  <h3>Try it</h3>
+  <button id="b1">git commit</button>
+  <div class="row"><button id="b5">5 commits</button><button id="b30">A month of work</button></div>
+  <button id="bDry">No commits for 5 days</button>
+  <h3 style="margin-top:8px">Wallpaper</h3>
+  <div class="row"><button data-w="">Dusk</button><button data-w="light">Light</button><button data-w="dark">Dark</button></div>
+  <button id="bBox">Show the widget's size</button>
+  <div class="note">Hover a plant to see its commit</div>
+</div>
+<script type="importmap">{"imports":{"three":"/demos/vendor/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"/demos/vendor/BufferGeometryUtils.js"}}</script>
+<script type="module">
+/* Commit garden, the widget: a small Mundi planet in Provence, floating on the desktop with no box round it.
+   Its lavender grows in rows round the planet; every commit plants the next bush in the row. Empty places in the rows
+   are tilled earth, waiting. Go days without a commit and the lavender greys and droops; commit and it blooms again. */
+import * as THREE from 'three';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {furyBot,FURY_R} from '/demos/garden-lib/fury.js';
+
+const QS=new URLSearchParams(location.search);
+const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),UP=V(0,1,0),C=h=>new THREE.Color(h);
+const R=4,BR=.34,TOUCH=false,SZ=344;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setClearColor(0,0);
+let DPR=Math.min(devicePixelRatio,2);renderer.setPixelRatio(DPR);renderer.setSize(SZ,SZ);
+renderer.autoClear=false;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.getElementById('widget').prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,.1,200);
+// ---------- the painted look ----------
+const NOISE=`
+float h31(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
+float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+1.),f.x),f.y),f.z);}`;
+const FLOWERS=['#e4402a','#f2b632','#f6f1e6','#4f63d8','#e77fb3','#f07a2a'].map(C);
+const time={value:0};
+// kind: 'ground' | 'blade' | 'leaf' | 'bark' | 'strand' (a willow's hanging string of leaves)
+function painted(kind,{stops,cols,st=6,stA=.35,tint=0,flowers=0,rim=0,moss=0,tA='#f0c040',tB='#2f9aa6',rich=0,pal=null,shade='#120818'}){
+  const m=new THREE.MeshLambertMaterial({color:'#ffffff',side:kind==='blade'||kind==='strand'||kind==='card'?THREE.DoubleSide:THREE.FrontSide});
+  const u={uC:{value:cols.map(C)},uS:{value:stops},uSt:{value:st},uStA:{value:stA},uTint:{value:tint},uFl:{value:flowers},uRim:{value:rim},
+    uTA:{value:C(tA)},uTB:{value:C(tB)},uRimC:{value:C('#f8f6b0')},uF:{value:FLOWERS},uTime:time,uMoss:{value:moss},uRich:{value:rich},uPalOn:{value:pal?1:0},uShade:{value:C(shade)},uPal:{value:(pal||Array(6).fill('#000')).map(C)},uM:{value:['#0d2a14','#3f8a2a','#a8d84a'].map(C)}};
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,u);
+    sh.vertexShader=sh.vertexShader
+      .replace('#include <common>','#include <common>\nuniform float uTime; varying vec3 vW; varying float vTip; varying vec3 vFlw; varying float vPh, vUx;'+(kind==='blade'||kind==='card'?'\nattribute vec3 aFl;':'')+(kind==='strand'?'\nattribute vec2 aPh;':'')+'\nvarying float vLen;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvTip = uv.y; vFlw = vec3(0.); vPh = 0.; vUx = uv.x;'+(kind==='card'?'\nvFlw = aFl;':'')+(kind==='strand'?`
+        vPh = aPh.x; vLen = aPh.y;
+        float sw = pow(uv.y, 1.6);
+        transformed.x += (sin(uTime * 1.1 + vPh) * .7 + sin(uTime * 2.3 + vPh * 1.9) * .3) * .11 * sw;
+        transformed.z += sin(uTime * .8 + vPh * 1.7) * .07 * sw;`:'')+(kind==='blade'?`
+        vFlw = aFl;
+        float ph = dot(instanceMatrix[3].xyz, vec3(1.3,.7,1.1));
+        transformed.x += (sin(uTime*1.5 + ph) * .7 + sin(uTime*2.7 + ph*2.1) * .3) * .055 * uv.y * uv.y;`:''))
+      .replace('#include <project_vertex>',`#include <project_vertex>
+        vec4 wp0 = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+          wp0 = instanceMatrix * wp0;
+        #endif
+        vW = (modelMatrix * wp0).xyz;`);
+    sh.fragmentShader=sh.fragmentShader
+      .replace('#include <common>','#include <common>\nuniform vec3 uC[6], uTA, uTB, uRimC, uF[6]; uniform vec3 uM[3]; uniform float uMoss, uRich, uPalOn; uniform vec3 uPal[6], uShade; uniform float uS[6], uSt, uStA, uTint, uFl, uRim; varying vec3 vW; varying float vTip; varying vec3 vFlw; varying float vPh, vUx, vLen;'+NOISE+`
+        vec3 ramp(float x){vec3 c=uC[0];for(int i=1;i<6;i++)c=mix(c,uC[i],smoothstep(uS[i-1],uS[i],x));return c;}`)
+      .replace('#include <alphatest_fragment>','#include <alphatest_fragment>'+(kind==='card'?`
+        // a maple leaf: five pointed lobes round a centre, and a short stem
+        vec2 lp = vec2(vUx - .5, vTip - .44); float la = atan(lp.x, lp.y), lobes = pow(abs(cos(la * 2.5)), 1.1), tooth = .025 * sin(la * 15.);
+        float lr = .26 + .2 * lobes + tooth; float stem = step(abs(lp.x), .015) * step(lp.y, -.1) * step(-.44, lp.y);
+        if (length(lp) > lr && stem < .5) discard;`:'')+(kind==='strand'?`
+        // slender leaves, alternating left and right along a thin stem
+        float lk = vTip * vLen * 14., leaf = 0.;
+        for (int j = -1; j <= 1; j++) {
+          float cell = floor(lk) + float(j), ls = mod(cell, 2.) < 1. ? -1. : 1., an = ls * .55;
+          vec2 p = vec2((vUx - .5) * .15, (lk - cell - .5) / 14.) - vec2(ls * .026, 0.);
+          p = mat2(cos(an), -sin(an), sin(an), cos(an)) * p;
+          leaf = max(leaf, 1. - length(p / vec2(.019, .06)));
+        }
+        float stem = 1. - smoothstep(.04, .08, abs(vUx - .5));
+        if (max(leaf * 6., stem) < .5) discard;`:''))
+      .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>'+(kind==='blade'||kind==='strand'||kind==='card'?'\nnormal = normalize(vNormal);':''))
+      .replace('#include <opaque_fragment>',`
+        float L = dot(outgoingLight, vec3(.2126,.7152,.0722)) / max(dot(diffuseColor.rgb, vec3(.2126,.7152,.0722)), 1e-4);
+        ${kind==='blade'?'L *= mix(.72, 1.08, vTip);':''}
+        ${kind==='strand'?'L = L * mix(.55, 1.08, smoothstep(0., .35, vTip)) + (fract(vPh * 7.31) - .5) * .18 + .14 * smoothstep(.5, 1., vTip);':''}
+        vec3 q = vW * uSt;
+        float n = vn(q) * .55 + vn(q * 2.17 + 3.1) * .3 + vn(q * 4.9 + 7.) * .15;
+        L = clamp(L + (n - .5) * uStA, 0., 1.45);
+        vec3 col = ramp(L);
+        float lo = vn(vW * .42 + 11.);
+        col = mix(col, uTA * (.12 + .95 * L), smoothstep(.6 - .14 * uRich, .85 - .1 * uRich, lo) * uTint * smoothstep(.15, .6, L));
+        col = mix(col, uTB * (.10 + .75 * L), smoothstep(.62 - .14 * uRich, .88 - .1 * uRich, 1. - lo) * uTint * .7);
+        if (uPalOn > 0.) {
+          // a dream meadow: soft drifts of colour (orange, magenta, violet, yellow, lime, green) blending into each other;
+          // the field is in world space, so the ground and its grass share it
+          // each colour has its own blob field; the strongest wins, with soft edges; green (the last) is the base
+          vec3 acc = vec3(0.); float ws = 0.;
+          for (int i = 0; i < 6; i++) {
+            float fi = float(i), w = vn(vW * .4 + vec3(fi * 7.3, fi * 3.1, -fi * 5.7)) * .85 + vn(vW * 1.1 + fi * 11.) * .15;
+            w = exp(w * 17.) * (i == 5 ? 1.5 : 1.);           // a soft-max: wide, gentle blends between colours          // a sharp soft-max: one colour wins, the edge stays soft
+            acc += uPal[i] * w; ws += w; }
+          vec3 pc = acc / max(ws, 1e-5);
+          pc = max(mix(vec3(dot(pc, vec3(.2126, .7152, .0722))), pc, 1.45), 0.);   // keep it vivid
+          // shade like the reference: shadows go soft violet, the sun makes it glow
+          float sl = clamp(L, 0., 1.25);
+          vec3 lit = mix(pc * .3 + uShade, pc * 1.05, smoothstep(.0, 1., sl));
+          col = mix(col, lit, uPalOn);
+        }
+        if (uFl > 0.) {
+          vec3 fq = vW * uFl, fc = floor(fq), ff = fract(fq) - .5, o = vec3(h31(fc + 1.1), h31(fc + 2.2), h31(fc + 3.3)) - .5;
+          float fd = length(ff - o * .5), meadow = smoothstep(.42, .72, vn(vW * .55 + 5.));
+          if (h31(fc) < meadow * (.6 + .35 * uRich) + .15 * uRich) {
+            int k = int(h31(fc + 9.) * 5.99); vec3 fcol = uF[0];
+            for (int i = 1; i < 6; i++) if (i == k) fcol = uF[i];
+            col = mix(col, fcol * (.12 + .95 * clamp(L, 0., 1.15)), smoothstep(.22, .15, fd));
+          }
+        }
+        if (uMoss > 0.) { float mm = (1. - smoothstep(.05, .38, vTip)) * smoothstep(.35, .62, vn(vW * 5.) * .7 + vn(vW * 13.) * .3 + (1. - vTip) * .25);
+          vec3 mc = mix(mix(uM[0], uM[1], smoothstep(0., .55, L)), uM[2], smoothstep(.55, 1.1, L));
+          col = mix(col, mc, mm * uMoss); }
+        ${kind==='blade'?'if (vFlw.r + vFlw.g + vFlw.b > 0. && vTip > .72) col = vFlw * (.12 + .95 * clamp(L, 0., 1.15));':''}
+        ${kind==='card'?'col = mix(col, vFlw * (.1 + .98 * clamp(L, 0., 1.15)), .72);':''}
+        if (uRim > 0.) { float fr = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.);
+          col += uRimC * fr * uRim * smoothstep(.2, .8, L); }
+        outgoingLight = col;
+        #include <opaque_fragment>`)};
+  m.userData.u=u;m.customProgramCacheKey=()=>'tiny-'+kind;
+  return m}
+const GRASS={stops:[0,.16,.4,.68,.95,1.25],cols:['#040d0b','#0a2f22','#1f6a2a','#56b02c','#ade045','#f6f3a2']};
+const LEAF={stops:[0,.15,.36,.6,.88,1.18],cols:['#071a10','#14481f','#2f8a2c','#6cc236','#bfe650','#f6f4a6']};
+const BARK={stops:[0,.2,.45,.7,.95,1.25],cols:['#0a0605','#21140e','#46291a','#73492c','#a57447','#d4a676']};
+
+// everything on the planet lives in `world`, which turns about its own axis A
+const world=new THREE.Group();scene.add(world);
+const A=V(1,.5,-.35).normalize(),E1=V().crossVectors(A,V(0,1,0)).normalize(),E2=V().crossVectors(A,E1);
+
+// ---------- the planet: Provence's dry, warm earth ----------
+const swell=d=>.16*Math.sin(2.3*d.x+1.1)*Math.sin(2.1*d.y+.4)*Math.sin(1.7*d.z+2)+.06*Math.sin(5.1*d.x+3.3*d.z+.7)*Math.sin(4.3*d.y+1.9);
+const hgt=d=>R+swell(d)*.6;
+let geo=new THREE.IcosahedronGeometry(1,48);geo.deleteAttribute('normal');geo.deleteAttribute('uv');geo=mergeVertices(geo);
+{const p=geo.attributes.position,d=V();for(let i=0;i<p.count;i++){d.fromBufferAttribute(p,i).normalize().multiplyScalar(hgt(d));p.setXYZ(i,d.x,d.y,d.z)}
+  geo.computeVertexNormals();geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(p.count*2),2))}
+const PROV=['#c39a68','#b3824f','#d4b27a','#9a8a58','#c8a070','#8c8f5a'];
+const ground=new THREE.Mesh(geo,painted('ground',{...GRASS,st:7,stA:.38,tint:0,flowers:0,pal:PROV,rim:.45,shade:'#2c1a2e'}));
+ground.receiveShadow=true;world.add(ground);
+
+// ---------- the rows: circles round A, like lines of latitude; a place for a bush every STEP along each ----------
+const ROW=.9,STEP=.44;
+const rows=[];
+for(let ph=ROW*.9/R;ph<Math.PI-ROW*.7/R;ph+=ROW/R){const rr=Math.sin(ph)*R;if(rr<1.1)continue;rows.push({ph,n:Math.floor(2*Math.PI*rr/STEP)})}
+// fill from the equator out: the middle row first, then one above, one below…
+rows.sort((a,b)=>Math.abs(a.ph-Math.PI/2)-Math.abs(b.ph-Math.PI/2));
+let seed=21;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const HUES=['#7d63c4','#8a6ccc','#9473c9','#7a5fb8','#a07ccf','#8e70d6','#6f5bb6'].map(C);
+const slots=[];
+rows.forEach((r,ri)=>{const o=rnd()*6.28;for(let i=0;i<r.n;i++){const th=o+i/r.n*Math.PI*2;
+  const d=V().copy(A).multiplyScalar(Math.cos(r.ph)).addScaledVector(E1,Math.sin(r.ph)*Math.cos(th)).addScaledVector(E2,Math.sin(r.ph)*Math.sin(th)).normalize();
+  const tang=V().crossVectors(A,d).normalize();
+  slots.push({d,tang,th,row:ri,k:2.6*(.9+rnd()*.25),kx:1+rnd()*.25,ky:.85+rnd()*.3,hue:HUES[rnd()*HUES.length|0].clone().offsetHSL((rnd()-.5)*.02,0,(rnd()-.5)*.06),g:0,c:null})}});
+
+// ---------- one lavender bush (Mundi's planet 6): a sage mound, a fan of stems, a purple spike on each ----------
+const SAGE={stops:[0,.16,.4,.68,.95,1.25],cols:['#0b1210','#1e2d26','#3c5546','#67836a','#9db394','#dbe4c8']};
+const bushGeo=(()=>{const H=.3,parts=[];let s2=5;const r2=()=>(s2=(s2*16807)%2147483647)/2147483647;
+  const uvY=(g,f)=>{const p=g.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){uv[i*2]=.5;uv[i*2+1]=f(p.getY(i))}g.setAttribute('uv',new THREE.BufferAttribute(uv,2));return g};
+  {let g=new THREE.IcosahedronGeometry(1,2);g.deleteAttribute('uv');g.deleteAttribute('normal');g=mergeVertices(g);
+    const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const k=1+.12*Math.sin(x*9+z*7)*Math.sin(y*8+x*5);p.setXYZ(i,x*k,y*k,z*k)}
+    g.scale(.15,.085,.12);g.translate(0,.035,0);g.computeVertexNormals();parts.push(uvY(g.toNonIndexed(),y=>Math.max(0,y)/H*.6))}
+  const whorl=r=>{const g=new THREE.OctahedronGeometry(r,0);g.scale(1,1.35,1);g.rotateY(r2()*3);g.deleteAttribute('uv');return g};
+  for(let i=0;i<24;i++){const a=r2()*6.28,rho=Math.sqrt(r2()),tilt=.05+.62*rho+(r2()-.5)*.08,len=.2+.05*(1-rho*rho)+r2()*.025;
+    const dir=V(Math.sin(tilt)*Math.cos(a)*1.2,Math.cos(tilt),Math.sin(tilt)*Math.sin(a)*.95).normalize(),foot=V(Math.cos(a)*.06*rho,.06,Math.sin(a)*.045*rho);
+    const q=new THREE.Quaternion().setFromUnitVectors(UP,dir);
+    const bare=len*.58,s=new THREE.PlaneGeometry(.006,len);s.translate(0,len/2,0);s.rotateY(r2()*3);s.applyQuaternion(q);s.translate(foot.x,foot.y,foot.z);
+    parts.push(uvY(s.toNonIndexed(),y=>Math.min(.7,y/H*.7)));
+    const W=5,r0=.0125+r2()*.002;let t=bare;
+    for(let k=0;k<W;k++){const f=k/(W-1),w=whorl(r0*(1-.38*f));w.translate(0,t,0);w.applyQuaternion(q);w.translate(foot.x,foot.y,foot.z);
+      parts.push(uvY(w,y=>.76+.24*Math.min(1,Math.max(0,(y-.12)/(H-.12)))));t+=(k<2?.022:.016)*(1-.15*f)}}
+  return mergeGeometries(parts.map(g=>{g.deleteAttribute('normal');g.computeVertexNormals();return g}))})();
+const NS=slots.length,fl=new Float32Array(NS*3);bushGeo.setAttribute('aFl',new THREE.InstancedBufferAttribute(fl,3));
+const bushes=new THREE.InstancedMesh(bushGeo,painted('blade',{...SAGE,st:9,stA:.3,rim:.35}),NS);
+bushes.castShadow=true;bushes.receiveShadow=true;bushes.frustumCulled=false;bushes.count=0;world.add(bushes);
+// the empty places: a little ridge of tilled earth, so the rows read before they are planted
+const moundGeo=(()=>{const g=new THREE.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2);g.scale(.12,.03,.075);return g})();
+const mounds=new THREE.InstancedMesh(moundGeo,painted('ground',{...GRASS,st:9,stA:.35,tint:0,flowers:0,pal:['#a8784a','#9c6c40','#b48252','#946640','#a47448','#98703e'],rim:.2,shade:'#2c1a2e'}),NS);
+mounds.receiveShadow=true;mounds.frustumCulled=false;world.add(mounds);
+const basis=(s)=>{const x=V().crossVectors(s.d,s.tang).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(s.tang,s.d,x.negate()))};
+slots.forEach((s,i)=>{s.q=basis(s);const m=new THREE.Matrix4().compose(V().copy(s.d).multiplyScalar(hgt(s.d)-.01),s.q,V(1,1,1));mounds.setMatrixAt(i,m)});
+
+// a little sun-bleached grass between the rows, as on planet 6
+{const N=1800,pos=[],uv=[],nor=[],r=Math.random;
+  for(let b=0;b<3;b++){const a=b*2.1+r()*.5,lean=.25+r()*.25,h=.09+r()*.07,w=.028,cx=Math.cos(a),cz=Math.sin(a),px=-cz,pz=cx;
+    pos.push(-px*w,0,-pz*w,px*w,0,pz*w,cx*lean*h,h,cz*lean*h);uv.push(0,0,1,0,.5,1);nor.push(0,1,0,0,1,0,0,1,0)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('aFl',new THREE.InstancedBufferAttribute(new Float32Array(N*3),3));
+  const mesh=new THREE.InstancedMesh(g,painted('blade',{...GRASS,st:7,stA:.3,tint:0,pal:PROV,shade:'#2c1a2e'}),N);mesh.receiveShadow=true;
+  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),q2=new THREE.Quaternion(),d=V(),s=V();
+  for(let n=0;n<N;){d.set(r()*2-1,r()*2-1,r()*2-1);const l=d.length();if(l>1||l<.1)continue;d.divideScalar(l);
+    q.setFromUnitVectors(UP,d).multiply(q2.setFromAxisAngle(UP,r()*6.28));const k=.7+r()*.7;s.set(k,k*.8,k);m.compose(d.clone().multiplyScalar(hgt(d)-.02),q,s);mesh.setMatrixAt(n++,m)}
+  mesh.frustumCulled=false;world.add(mesh)}
+
+// ---------- the history: two months of commits, a twelve-day streak ----------
+const DAY=864e5,NOW=Date.now();
+const REPOS=['web','api','ios-app','design-system'];
+const MSGS=[['feat','pricing page with yearly toggle'],['fix','hero video stutters on Safari'],['style','tighter cards on mobile'],['feat','search with ⌘K'],['docs','README: local setup'],['fix','checkout total rounding'],['refactor','split the shop grid'],['chore','bump next to 16'],['feat','dark mode'],['feat','webhooks for orders'],['fix','rate limit off by one'],['refactor','move auth to middleware'],['feat','widgets on the home screen'],['fix','crash when offline'],['feat','Tooltip component'],['docs','tokens page'],['fix','focus ring on Safari'],['feat','sign in with Apple']];
+const KC={feat:'#f2b632',fix:'#ff6b57',docs:'#f6f1e6',refactor:'#8fa2ff',style:'#f39ac7',chore:'#f0a05a'};
+const commits=[];
+const mk=(t)=>{const [kind,msg]=MSGS[rnd()*MSGS.length|0];return{kind,msg,repo:REPOS[rnd()*REPOS.length|0],t,add:(rnd()*160|0)+3,del:rnd()*50|0}};
+const HIST=+(QS.get('n')||0);
+for(let day=59;day>=0;day--){if(day>11&&rnd()<.25)continue;if(day===12)continue;const n=1+(rnd()*4|0);for(let i=0;i<n;i++)commits.push(mk(NOW-day*DAY-(1-i/n)*DAY*.45))}
+commits.sort((a,b)=>a.t-b.t);
+commits.forEach((c,i)=>{if(i<NS){slots[i].c=c;slots[i].g=1}});
+
+// ---------- light: a sun from the top left of the view ----------
+const sun=new THREE.DirectionalLight('#ffe6c4',Math.PI*1.05);sun.castShadow=true;sun.shadow.mapSize.setScalar(1024);
+Object.assign(sun.shadow.camera,{left:-R-1.5,right:R+1.5,top:R+1.5,bottom:-R-1.5,near:1,far:40});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=3;
+scene.add(sun,sun.target,new THREE.AmbientLight('#ffffff',Math.PI*.16));
+const EL=.36,DIST=(R+1.25)/Math.sin(THREE.MathUtils.degToRad(15));
+camera.position.set(0,Math.sin(EL)*DIST,Math.cos(EL)*DIST);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+{const cx=V().setFromMatrixColumn(camera.matrixWorld,0),cy=V().setFromMatrixColumn(camera.matrixWorld,1),cz=V().setFromMatrixColumn(camera.matrixWorld,2);
+  sun.position.copy(cx.multiplyScalar(-.72).addScaledVector(cy,.62).addScaledVector(cz,.2).normalize()).multiplyScalar(20)}
+const VIEW=V().copy(camera.position).normalize();
+
+// ---------- the gardener ----------
+const bot=furyBot(renderer,{detail:12,shells:20,color:'#'+(QS.get('bot')||'01BCA7')});bot.ball.scale.setScalar(BR/FURY_R);bot.scene.environmentIntensity=.45;
+bot.key.position.copy(sun.position);
+const proxy=new THREE.Mesh(new THREE.SphereGeometry(BR,16,12),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));proxy.castShadow=true;world.add(proxy);
+const B={p:null,goal:null,then:null,h:0,vy:0,vt:V(),lq:new THREE.Quaternion()};
+const tmp=V(),qq=new THREE.Quaternion();
+const planted=()=>slots.findIndex(s=>!s.c);
+// the bot waits beside the end of the row, where the next bush goes
+const besideNext=()=>{const i=Math.max(0,planted());const s=slots[i];return V().copy(s.d).addScaledVector(s.tang,.3/R).addScaledVector(V().crossVectors(s.d,s.tang),.32/R).normalize()};
+B.p=besideNext();
+function botStep(dt){
+  if(B.goal){const ang=B.p.angleTo(B.goal),st=Math.min(ang,3*dt/R);
+    if(ang<.004){B.goal=null;const f=B.then;B.then=null;f&&f()}
+    else{const ax=tmp.crossVectors(B.p,B.goal).normalize();B.p.applyAxisAngle(ax,st).normalize();qq.setFromAxisAngle(ax,st*R/BR);B.lq.premultiply(qq);B.vt.copy(ax).cross(B.p).multiplyScalar(-3)}}
+  else{B.vt.multiplyScalar(Math.exp(-dt*6));
+    // at rest: look at you
+    const wp=V().copy(B.p).applyQuaternion(world.quaternion),z=V().copy(camera.position).sub(wp);z.addScaledVector(wp,-z.dot(wp)/wp.lengthSq()).normalize();
+    const y=wp.clone().normalize(),x=V().crossVectors(y,z),want=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+    const wq=world.quaternion.clone().invert().multiply(want);B.lq.slerp(wq,1-Math.exp(-dt*4))}
+  if(B.h>0||B.vy>0){B.vy-=14*dt;B.h=Math.max(0,B.h+B.vy*dt);if(B.h===0)B.vy=0}
+  const lp=V().copy(B.p).multiplyScalar(hgt(B.p)+BR+B.h);proxy.position.copy(lp);
+  bot.ball.position.copy(lp).applyQuaternion(world.quaternion);bot.ball.quaternion.copy(world.quaternion).multiply(B.lq);
+  bot.update(dt,B.vt.clone().applyQuaternion(B.lq.clone().invert()))}
+
+// ---------- turning: slowly by itself; a new bush is brought round to the front ----------
+// it turns slowly by itself; drag it with the cursor (it keeps a little momentum); a new bush is brought to the front
+const spin={speed:.05,goal:null,hold:0,rest:0,vx:0,vy:0,drag:null};
+camera.updateMatrixWorld();
+const CR=V().setFromMatrixColumn(camera.matrixWorld,0),CU=V().setFromMatrixColumn(camera.matrixWorld,1);
+const FRONT=V().copy(VIEW).applyAxisAngle(CR,-.1).normalize();
+const qa=new THREE.Quaternion(),qb=new THREE.Quaternion();
+const turn=(dx,dy)=>{world.quaternion.premultiply(qa.setFromAxisAngle(CU,dx)).premultiply(qb.setFromAxisAngle(CR,dy)).normalize()};
+const faceSlot=s=>{const wd=V().copy(s.d).applyQuaternion(world.quaternion);spin.goal=new THREE.Quaternion().setFromUnitVectors(wd,FRONT).multiply(world.quaternion)};
+{const i=planted();if(i>0){faceSlot(slots[i-1]);world.quaternion.copy(spin.goal).multiply(qa.setFromAxisAngle(A,.45));spin.goal=null}}
+
+// ---------- planting ----------
+const popEl=document.getElementById('pop');let popT=0;
+const sparks=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({size:.09,transparent:true,depthWrite:false,color:'#e4d2ff'}));world.add(sparks);let spark=null;
+function burst(at){const N=22,P=new Float32Array(N*3),vel=[];for(let i=0;i<N;i++){P.set([at.x,at.y,at.z],i*3);vel.push(V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(1.3).addScaledVector(at.clone().normalize(),1.3))}
+  sparks.geometry.setAttribute('position',new THREE.BufferAttribute(P,3));spark={t:0,vel}}
+let queue=[],busy=false,fakeShift=0;
+function commit(fast,msg){queue.push({fast,msg});if(!busy)next();schedule()}
+function next(){const job=queue.shift();if(job===undefined){busy=false;return}busy=true;const fast=job.fast;
+  const i=planted();if(i<0){busy=false;return}const s=slots[i];
+  const c=mk(Date.now()+fakeShift);fakeShift=0;if(job.msg){const m=/^(\w+)(\([^)]*\))?:\s*(.*)$/.exec(job.msg);c.kind=m?m[1]:'chore';c.msg=m?m[3]:job.msg;c.repo='shop'}
+  faceSlot(s);schedule();
+  const plant=()=>{s.c=c;s.g=0;commits.push(c);hop(fast?3:4.2);burst(V().copy(s.d).multiplyScalar(hgt(s.d)+.25));
+    popEl.innerHTML=`<span class="pill" style="background:${KC[c.kind]}">${c.kind}</span>${c.msg}<span style="opacity:.55"> · ${c.repo}</span>`;popEl.classList.add('on');popT=fast?1.2:3;
+    refresh();setTimeout(next,fast?260:900)};
+  // the bot rolls along the row to beside the place, then plants
+  const nearby=V().copy(s.d).addScaledVector(V().crossVectors(s.d,s.tang),.32/R).normalize();
+  if(fast){B.p.copy(nearby);B.goal=null;plant()}else go(nearby,plant)}
+const go=(d,then)=>{B.goal=d.clone().normalize();B.then=then||null};
+const hop=(v=4)=>{if(B.h===0)B.vy=v};
+
+// ---------- the caption under the planet ----------
+const $=id=>document.getElementById(id);
+const dayKey=t=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/DAY);
+function streak(){const days=new Set(commits.map(c=>dayKey(c.t)));let k=dayKey(Date.now()+fakeShift),n=0;if(!days.has(k))k--;while(days.has(k)){n++;k--}return n}
+const daysSince=()=>(Date.now()+fakeShift-commits[commits.length-1].t)/DAY;
+function refresh(){const today=dayKey(Date.now()+fakeShift),n=commits.filter(c=>dayKey(c.t)===today).length,st=streak();
+  $('cap').innerHTML=st?`${st}-day streak <span>· ${commits.length} plants${n?` · ${n} today`:''}</span>`:`Thirsty <span>· last commit ${Math.floor(daysSince())} days ago</span>`}
+refresh();
+$('b1').onclick=()=>commit(false);
+$('b5').onclick=()=>{for(let i=0;i<5;i++)commit(true)};
+$('b30').onclick=()=>{for(let i=0;i<40;i++)commit(true)};
+$('bDry').onclick=()=>{fakeShift=5*DAY;refresh();schedule()};
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{document.body.classList.remove('light','dark');if(b.dataset.w)document.body.classList.add(b.dataset.w)});
+$('bBox').onclick=()=>document.body.classList.toggle('showbox');
+if(QS.get('wall'))document.body.classList.add(QS.get('wall'));if(QS.has('box'))document.body.classList.add('showbox');
+
+// hover a bush: its commit
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),tip=$('tip');
+function hoverAt(e){const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse,camera);const h=ray.intersectObjects([ground,bushes],false)[0];
+  const s=h&&h.object===bushes?slots[h.instanceId]:null;
+  if(s&&s.c){const c=s.c,ago=(Date.now()-c.t)/1000;tip.innerHTML=`<div class="m"><span class="pill" style="background:${KC[c.kind]}">${c.kind}</span>${c.msg}</div><div class="r">${c.repo} · ${ago<3600?Math.max(1,ago/60|0)+' min':ago<86400?(ago/3600|0)+' h':(ago/86400|0)+' days'} ago · +${c.add} −${c.del}</div>`;
+    tip.classList.add('on');tip.style.left=Math.min(innerWidth-280,e.clientX-250)+'px';tip.style.top=(e.clientY+14)+'px';spin.hold=1}else{tip.classList.remove('on');spin.hold=0}}
+const cvs=renderer.domElement;cvs.style.cursor='grab';
+cvs.addEventListener('pointerdown',e=>{spin.drag={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};spin.goal=null;spin.vx=spin.vy=0;try{cvs.setPointerCapture(e.pointerId)}catch{}cvs.style.cursor='grabbing';tip.classList.remove('on');schedule()});
+cvs.addEventListener('pointermove',e=>{const d=spin.drag;
+  if(d){const now=performance.now(),dx=(e.clientX-d.x)*.009,dy=(e.clientY-d.y)*.009,dts=Math.max(.008,(now-d.t)/1000);turn(dx,dy);
+    spin.vx=spin.vx*.5+dx/dts*.5;spin.vy=spin.vy*.5+dy/dts*.5;d.x=e.clientX;d.y=e.clientY;d.t=now;d.moved+=Math.abs(dx)+Math.abs(dy);schedule()}
+  else hoverAt(e)});
+cvs.addEventListener('pointerup',e=>{const d=spin.drag;spin.drag=null;cvs.style.cursor='grab';spin.rest=5;
+  if(d&&performance.now()-d.t>90)spin.vx=spin.vy=0;spin.vx=THREE.MathUtils.clamp(spin.vx,-6,6);spin.vy=THREE.MathUtils.clamp(spin.vy,-6,6);schedule()});
+cvs.addEventListener('pointerleave',()=>{tip.classList.remove('on');spin.hold=0;schedule()});
+setInterval(()=>{const d=new Date(Date.now()+fakeShift);$('clock').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})},1000);
+
+// ---------- frame ----------
+const mtx=new THREE.Matrix4(),sc=V(),ps=V(),qs=new THREE.Quaternion(),qd=new THREE.Quaternion();
+const easeBack=t=>{const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const DRYC=C('#8f826e');let dry=0;
+if(QS.has('dry')){fakeShift=5*DAY;dry=1;refresh()}
+let last=performance.now();
+function frame(now){const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;time.value=now/1000;
+  const dg=dryGoal=THREE.MathUtils.smoothstep(daysSince(),1.2,4.5);dry+=(dg-dry)*(1-Math.exp(-dt*(dg<dry?1.6:.8)));
+  if(spin.drag){}
+  else if(spin.goal){world.quaternion.slerp(spin.goal,1-Math.exp(-dt*2.6));if(world.quaternion.angleTo(spin.goal)<.003){world.quaternion.copy(spin.goal);spin.goal=null}}
+  else if(Math.abs(spin.vx)+Math.abs(spin.vy)>.03){turn(spin.vx*dt,spin.vy*dt);const k=Math.exp(-dt*2.5);spin.vx*=k;spin.vy*=k}
+  else if(spin.rest>0)spin.rest-=dt;
+  else if(!spin.hold&&SPIN)world.quaternion.multiply(qa.setFromAxisAngle(A,spin.speed*dt));
+  // bushes: the planted ones (instance i = slot i, so the count is all it takes), growing in, greying when dry
+  const np=Math.max(0,planted()<0?NS:planted());bushes.count=np;
+  let colours=false;growing=false;
+  for(let i=0;i<np;i++){const s=slots[i];if(s.done&&dry<.002&&!(s.dryWas>.002))continue;
+    if(s.g<1){s.g=Math.min(1,s.g+dt*1.4);growing=true}const e=easeBack(s.g),k=s.k*e;
+    qd.setFromAxisAngle(V(0,0,1),dry*.35*Math.sin(i*1.7));sc.set(k*s.kx,k*s.ky*(1-dry*.25),k);
+    mtx.compose(ps.copy(s.d).multiplyScalar(hgt(s.d)-.025),qs.copy(s.q).multiply(qd),sc);bushes.setMatrixAt(i,mtx);
+    const c=s.hue.clone().lerp(DRYC,dry*.85);fl.set([c.r,c.g,c.b],i*3);s.dryWas=dry;s.done=s.g>=1;colours=true}
+  if(colours){bushes.instanceMatrix.needsUpdate=true;bushGeo.attributes.aFl.needsUpdate=true}
+  // mounds: hidden under planted places
+  if(mounds.userData.np!==np){for(let i=0;i<NS;i++){const s=slots[i];mtx.compose(ps.copy(s.d).multiplyScalar(hgt(s.d)-.01),s.q,i<np?sc.set(0,0,0):sc.set(1,1,1));mounds.setMatrixAt(i,mtx)}mounds.instanceMatrix.needsUpdate=true;mounds.userData.np=np}
+  if(spark){spark.t+=dt;const p=sparks.geometry.attributes.position;for(let i=0;i<p.count;i++){const v=spark.vel[i];p.setXYZ(i,p.getX(i)+v.x*dt,p.getY(i)+v.y*dt,p.getZ(i)+v.z*dt);v.multiplyScalar(1-dt*2)}
+    p.needsUpdate=true;sparks.material.opacity=Math.max(0,1-spark.t/1.1);if(spark.t>1.2){spark=null;sparks.material.opacity=0}}
+  if(popT>0){popT-=dt;if(popT<=0)popEl.classList.remove('on')}
+  botStep(dt);bot.key.target.position.copy(bot.ball.position);bot.key.target.updateMatrixWorld();
+  renderer.clear();renderer.render(scene,camera);renderer.render(bot.scene,camera)}
+/* ---------- drawing only when it is worth it ----------
+   Something moving (a drag, momentum, a bush growing, the bot rolling or hopping, a commit's sparks): full speed.
+   Only the slow turn: IDLE_FPS frames a second (the planet moves under a pixel a frame, so it still looks smooth).
+   Nothing moving (hovering a bush, or turning off): no frames at all until the next event. Hidden: nothing. */
+const SPIN=QS.get('spin')!=='0',IDLE_FPS=+(QS.get('idle')||10);
+let growing=false,dryGoal=0,pending=false,paused=false;
+const isBusy=()=>!!(spin.drag||spin.goal||Math.abs(spin.vx)+Math.abs(spin.vy)>.03||B.goal||B.h>0||B.vy>0||spark||popT>0||growing||busy||Math.abs(dry-dryGoal)>.003);
+const perf={frames:0,cpu:0,el:null};
+function schedule(){if(pending||paused||document.hidden)return;pending=true;
+  if(isBusy())requestAnimationFrame(tick);
+  else if((SPIN&&!spin.hold)||spin.rest>0)setTimeout(()=>requestAnimationFrame(tick),1000/IDLE_FPS);
+  else pending=false}
+function tick(now){pending=false;const t0=performance.now();frame(now);perf.cpu+=performance.now()-t0;perf.frames++;schedule()}
+document.addEventListener('visibilitychange',()=>{last=performance.now();schedule()});
+pending=true;requestAnimationFrame(tick);   // always draw the first frame
+if(QS.has('perf')){perf.el=document.createElement('div');perf.el.style.cssText='position:fixed;right:56px;top:420px;width:344px;text-align:center;font:11px ui-monospace,monospace;opacity:.8';document.body.append(perf.el);
+  setInterval(()=>{perf.el.textContent=`${perf.frames} frames/s · ${(perf.cpu/Math.max(1,perf.frames)).toFixed(1)} ms each · ${(renderer.info.render.triangles/1000|0)}k triangles`;(window.__perfLog=window.__perfLog||[]).push(perf.el.textContent);perf.frames=0;perf.cpu=0},1000)}
+// for the Mac app: stop drawing while the desktop isn't visible
+window.garden={pause(){paused=true},resume(){paused=false;last=performance.now();schedule()},commit:()=>commit(false)};
+if(QS.has('dragtest'))setTimeout(()=>{const r=cvs.getBoundingClientRect(),x=r.left+170,y=r.top+170,ev=(t,dx)=>cvs.dispatchEvent(new PointerEvent(t,{clientX:x+dx,clientY:y+dx*.3,pointerId:1,bubbles:true}));
+  ev('pointerdown',0);for(let i=1;i<=12;i++)ev('pointermove',i*12);ev('pointerup',144)},500);
+if(QS.has('embed')){document.body.classList.add('embed');const st=$('stage'),fit=()=>{const k=Math.min(innerWidth/960,innerHeight/600);st.style.transform=`translate(${(innerWidth-960*k)/2}px,${(innerHeight-600*k)/2}px) scale(${k})`};fit();addEventListener('resize',fit)}
+if(QS.has('demo')){
+  const tx=$('tx'),LINES=['feat: dark mode for the shop','fix(cart): total rounding on refunds','docs: how to run it locally','style: tighter product cards','feat: search with ⌘K','refactor: split the checkout steps','fix: hero video stutters on Safari','feat(api): webhooks for orders'];
+  let k=0,log=[];const show=(cur)=>{tx.innerHTML='<div>'+log.slice(-11).join('\n')+(cur!==undefined?'\n'+cur:'')+'</div>'};
+  const prompt='<span class="p">~/code/shop</span> $ ';
+  log.push('<span class="d">Last login: Thu Dec 24 on ttys001</span>');show(prompt+'<span class="c"></span>');
+  const one=()=>{if(paused||document.hidden){setTimeout(one,1500);return}
+    const msg=LINES[k++%LINES.length],cmd=`git commit -am "${msg}"`;let i=0;
+    const type=()=>{i+=2;show(prompt+cmd.slice(0,i)+'<span class="c"></span>');if(i<cmd.length)setTimeout(type,38);else{
+      log.push(prompt+cmd);const h=Math.random().toString(16).slice(2,9),n=1+(Math.random()*4|0),add=4+(Math.random()*90|0);
+      log.push(`[main ${h}] ${msg}`,`<span class="d"> ${n} file${n>1?'s':''} changed, ${add} insertions(+), ${Math.random()*20|0} deletions(-)</span>`);show(prompt+'<span class="c"></span>');
+      commit(false,msg);setTimeout(one,6500)}};
+    setTimeout(type,500)};
+  setTimeout(one,1800)}
+// off screen (in a page that scrolled past it): no drawing at all
+new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v===!paused)return;paused=!v;if(v){last=performance.now();schedule()}}).observe(document.body);
+window.__g={commit,slots,commits,spin,B,world};
+</script>
+</body>
+</html>
