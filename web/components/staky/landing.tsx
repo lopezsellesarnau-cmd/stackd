@@ -292,7 +292,7 @@ const CSS = `
 @media (max-width: 900px) {
   .sk-hero, .sk-packsec { grid-template-columns: 1fr; } .sk-3d { order: -1; max-height: 52vh; } .sk-steps { grid-template-columns: 1fr; gap: 30px; }
   .sk-turn { grid-template-columns: 1fr; } .sk-turn canvas { max-width: 420px; margin: 0 auto; } .sk-turn > div:nth-child(2) { order: -1; } .sk-r { text-align: left; }
-  .sk-star { height: 640px; transform: scale(.62); margin: -110px -40% -120px; } .sk-join { flex-direction: column; } .sk section { padding: 80px 0; }
+  .sk-star { height: 640px; transform: scale(.62); margin: -110px -40% -120px; } .sk-join { flex-direction: column; } .sk-join input[type=email] { flex: none; width: 100%; } .sk-join .sk-btn { width: 100%; } .sk section { padding: 80px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-dv, .sk-pkhint i { animation: none; } .sk .rv { opacity: 1; transform: none; transition: none; } }
 `
