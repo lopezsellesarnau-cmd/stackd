@@ -1,6 +1,6 @@
 // The StackD apps for the Mac: one page each at /mac/<slug>. All come with StackD Pro, except the free ones (free: true).
 export type MacApp = {
-  slug: 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
+  slug: 'tokens' | 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -14,6 +14,23 @@ export type MacApp = {
 }
 
 export const MAC_APPS: MacApp[] = [
+  {
+    slug: 'tokens',
+    name: 'StackD Token meter',
+    component: 'tokens',
+    tile: 'radial',
+    icon: 'a gauge',
+    line: 'What your Claude usage costs today, in a rail of rings on the edge of your screen.',
+    about: 'A small rail docked to the right edge of your screen, with one ring per Claude model, filled to how much of its budget you have used today. Tap a ring and a little bubble pops out with what it spent and what is left. Tap the gear and the rail opens into a table where every ring flies down to its row and the numbers count up.',
+    features: [
+      ['Your Claude Code, priced', 'It reads Claude Code\'s own logs on your Mac and prices every reply at the API rates, cache and fast mode included. On a Pro or Max plan it shows what the same work would cost on the API. No key needed.'],
+      ['Real API cost, if you want it', 'Paste an Anthropic Admin key and a row shows what your API organisation really paid this month. The key stays in your Keychain.'],
+      ['Budgets you choose', 'Set a budget per model, per day (and per month for the API). The rings fill up to it, and today\'s total sits in the menu bar.'],
+      ['Never in the way', 'It stays on the edge in every Space and in full screen, and only catches the mouse right over the rail. Move it higher or lower from the menu bar, and it opens at login if you want.'],
+    ],
+    size: '250 KB',
+    code: false,
+  },
   {
     slug: 'garden',
     name: 'StackD Commit garden',
