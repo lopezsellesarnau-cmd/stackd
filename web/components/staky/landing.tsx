@@ -1,59 +1,14 @@
 'use client'
 
-// The Staky landing (/staky): dark, die-cut stickers, letters made of our own fabrics, and every face with
-// the long StackD eyes that look at your pointer and blink. Two waitlist forms (hero and the end).
+// The Staky landing (/staky): white, blue, big type. The 3D Staky in the hero (eyes follow you), the weekly
+// pack from the app (swipe to cut it open), six of Staky's own screens in a star, a 3D Staky you can turn
+// around with what it is made of, and the waitlist. Design source: ~/staky/design/landing-v2.html
 import { useEffect, useState } from 'react'
 
-const W = '#f4efe6'
-type Rarity = 'common' | 'rare' | 'secret'
-const FACES: [string, string, string, Rarity][] = [
-  ['knit3d-olive', 'Olive rib', W, 'common'], ['mohair-star', 'Brushed star', W, 'rare'], ['mohair-dye', 'Olive tie-dye', W, 'rare'], ['rib-navy', 'Navy rib', W, 'common'],
-  ['puffer-green', 'Green puffer', W, 'common'], ['stripe-brown', 'Choc stripe', W, 'common'], ['puffer-check', 'Check puffer', W, 'rare'], ['ombre-berry', 'Berry ombré', W, 'rare'],
-  ['cricket-black', 'Cricket cable', '#141414', 'common'], ['mountain-brown', 'Snow peaks', '#d2c9ad', 'rare'], ['spray-cable', 'Sprayed cable', '#6a3c20', 'common'], ['wave-navy', 'Navy wave', W, 'common'],
-  ['brushed-turquoise', 'Brushed cow', '#7cb8b4', 'rare'], ['airbrush', 'Airbrush', '#3a3530', 'rare'], ['thermal', 'Thermal', '#ffd3e4', 'rare'], ['swirl-red', 'Red swirl', '#f7f3ec', 'rare'],
-  ['boucle-squiggle', 'Bouclé squiggle', W, 'rare'], ['drip-brown', 'Brown drip', '#5c2a17', 'rare'], ['aura', 'Aura', '#d4ea5a', 'secret'], ['jupiter', 'Jupiter rib', W, 'rare'],
-  ['shag-staky', 'STAKY shag', '#f4efe6', 'secret'], ['dice', 'Dice & spiral', '#121212', 'rare'], ['checker', 'Melted check', '#f4efe6', 'rare'], ['leopard', 'Leopard mohair', '#141210', 'rare'],
-]
-const EYE = Object.fromEntries(FACES.map(f => [f[0], f[2]]))
-const RB = ['#5ee7ff', '#a78bfa', '#ff7ab6', '#ffc56b', '#5ee7ff']
+const B = '#2b4cff'
 
-/** One Staky: the fabric in a circle with the two long eyes on top */
-function Face({ k, size, ring = false, children, i = 0 }: { k: string; size: number; ring?: boolean; children?: React.ReactNode; i?: number }) {
-  const ew = size * 0.135, eh = size * 0.27, gap = size * 0.2
-  return (
-    <div className={`sk-face ${ring ? 'sk-ring' : ''}`} style={{ width: size, height: size, backgroundImage: `url(/staky/f/${k}.webp)` }}>
-      <div className="sk-eyes" style={{ gap, ['--m' as string]: `${size * 0.05}px`, animationDelay: `-${(i * 1.37) % 5}s` }}>
-        <i style={{ width: ew, height: eh, background: EYE[k] ?? W }} />
-        <i style={{ width: ew, height: eh, background: EYE[k] ?? W }} />
-      </div>
-      {children}
-    </div>
-  )
-}
-
-// "several shapes and textures" type: every letter its own material (our fabrics, checker, chrome, outline, serif…)
-const BRIGHT = ['checker', 'ombre-berry', 'swirl-red', 'thermal', 'jupiter', 'aura', 'mohair-star', 'brushed-turquoise', 'airbrush', 'puffer-green', 'boucle-squiggle', 'mohair-dye']
-const LSTY = ['fab', 'chr', 'fab', 'out', 'fab', 'ser', 'chk', 'fab', 'blb', 'fab', 'pnk']
-function Tex({ text, seed = 0 }: { text: string; seed?: number }) {
-  let n = seed * 7, i = -1
-  return (
-    <span className="sk-tw" aria-label={text}>
-      {text.split(' ').map((word, wi) => (
-        <span key={wi} aria-hidden>{wi > 0 && ' '}<span className="sk-w">
-          {Array.from(word).map(ch => {
-            i++
-            const st = LSTY[(n++ * 5 + i * 3 + seed) % LSTY.length], rot = ((i * 37 + seed * 11) % 9) - 4, dy = ((i * 13 + seed) % 5) - 2
-            const bg = st === 'fab' ? { backgroundImage: `url(/staky/t/${BRIGHT[(i * 7 + seed * 5) % BRIGHT.length]}.webp)` } : {}
-            return <span key={i} className={`L-${st}`} style={{ ...bg, transform: `rotate(${rot}deg) translateY(${dy}px)`, ['--i' as string]: i }}>{ch}</span>
-          })}
-        </span></span>
-      ))}
-    </span>
-  )
-}
-
-/** The waitlist: email + a white pill. Remembers on this device that you joined, and your place */
-function Join({ source, light = false }: { source: string; light?: boolean }) {
+/** The waitlist: email + a blue pill. Remembers on this device that you joined, and your place */
+function Join({ source }: { source: string }) {
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
   const [msg, setMsg] = useState('')
@@ -81,286 +36,263 @@ function Join({ source, light = false }: { source: string; light?: boolean }) {
   if (state === 'done')
     return (
       <div className="sk-done">
-        <span className="sk-sticker" style={{ background: '#3ddc6a', color: '#0b0b0b', transform: 'rotate(-4deg)' }}>you’re in{place ? ` · #${place}` : ''}</span>
-        <p style={{ color: light ? '#0b0b0b' : '#bbb' }}>We’ll write once, when drop 01 is ready. Your answers brew your face then.</p>
+        <span className="sk-btn">you’re in{place ? ` · #${place}` : ''}</span>
+        <p>we’ll write once, when drop 01 is ready.</p>
       </div>
     )
   return (
-    <form className={`sk-form ${light ? 'sk-light' : ''}`} onSubmit={send}>
+    <form className="sk-join" onSubmit={send}>
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="sk-hp" aria-hidden />
       <label className="sr-only" htmlFor={`em-${source}`}>Email</label>
-      <input id={`em-${source}`} type="email" required placeholder="your@email.com" value={email} onChange={e => setEmail(e.target.value)} className={light ? 'sk-in sk-in-l' : 'sk-in'} />
-      <div className="sk-cta">
-        <button className="sk-pill" disabled={state === 'sending'}>{state === 'sending' ? 'saving…' : 'get in line'}</button>
-        <span className="sk-dot" aria-hidden>?</span>
-      </div>
+      <input id={`em-${source}`} type="email" required placeholder="your@email.com" value={email} onChange={e => setEmail(e.target.value)} />
+      <button className="sk-btn" disabled={state === 'sending'}>{state === 'sending' ? 'saving…' : 'get in line'}</button>
       {msg && <p className="sk-err">{msg}</p>}
     </form>
   )
 }
 
-function Clock() {
-  const [t, setT] = useState('')
-  useEffect(() => {
-    const f = () => setT(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }))
-    f(); const id = setInterval(f, 15000); return () => clearInterval(id)
-  }, [])
-  return <b className="sk-time">{t || '12:00'}</b>
+// the blue TPU ring around each of the six device screens, lit like in the app. Ring = 18% of the screen
+// radius, the same as the real case (screen r 24.5 mm, case r 29 mm)
+const TPU = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 280 280" width="600" height="600"><defs><filter id="t" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="h"/><feDiffuseLighting in="h" surfaceScale="5" diffuseConstant="1.05" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="46"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1.25" k2="0" k3="0" k4="0" result="lit"/><feSpecularLighting in="h" surfaceScale="5" specularConstant=".38" specularExponent="9" lighting-color="#dfe6ff" result="s"><feDistantLight azimuth="235" elevation="58"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feMerge><feMergeNode in="lit"/><feMergeNode in="s2"/></feMerge></filter><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#0a145a" flood-opacity=".3"/></filter></defs><g filter="url(#sh)"><circle cx="120" cy="120" r="74" fill="#000"/><circle cx="120" cy="120" r="80.7" fill="none" stroke="#3352ff" stroke-width="13.5" filter="url(#t)"/></g></svg>`
+const TPU_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TPU)
+const DV: [string, string][] = [['weather', 'weather'], ['timer', 'focus timer'], ['music', 'music'], ['messages', 'messages'], ['clock', 'clock'], ['battery', 'battery']]
+
+// faces that can come out of the pack: [name, eye colour, rarity]
+const F: Record<string, [string, string, string]> = {
+  'mountain-brown': ['Snow peaks', '#d2c9ad', 'rare'], 'puffer-check': ['Check puffer', '#f5f1e8', 'rare'], thermal: ['Thermal', '#ffd3e4', 'rare'], checker: ['Melted check', '#f4efe6', 'rare'],
+  leopard: ['Leopard mohair', '#141210', 'rare'], 'rib-navy': ['Navy rib', '#f5f1e8', 'common'], 'stripe-brown': ['Choc stripe', '#f5f1e8', 'common'], 'cricket-black': ['Cricket cable', '#141414', 'common'],
+  'ombre-berry': ['Berry ombré', '#f5f1e8', 'rare'], 'puffer-green': ['Green puffer', '#f5f1e8', 'common'],
 }
+const RC: Record<string, string> = { common: '#fff', rare: '#9fd0ff', secret: '#ffe14d' }
 
-// stickers around the hero title: [face, left %, top %, size, rotation]
-const WALL: [string, number, number, number, number][] = [
-  ['checker', 4, 8, 150, -8], ['thermal', 78, 6, 120, 7], ['leopard', 87, 40, 160, -5], ['airbrush', 2, 55, 130, 6], ['ombre-berry', 16, 78, 100, -4],
-  ['jupiter', 70, 74, 116, 9], ['mohair-star', 46, 84, 90, -10], ['brushed-turquoise', 26, 3, 86, 12], ['swirl-red', 62, 2, 76, -6], ['puffer-green', 92, 82, 84, 4],
-]
-
-// on a phone only five stickers stay, along the top and bottom edges, clear of the text
-const MOB: Record<string, string> = { checker: 'm-top', thermal: 'm-top', 'swirl-red': 'm-top', 'ombre-berry': 'm-bot', jupiter: 'm-bot' }
+/** the pack from the app: swipe across the top to cut it, the card slides out and flips. Returns a cleanup */
+function startPack() {
+  const $ = (id: string) => document.getElementById(id) as HTMLElement
+  const stage = $('sk-stage'), pk = $('sk-pk'), strip = $('sk-strip'), body = $('sk-body'), card = $('sk-card'), cut = $('sk-cut'), rays = $('sk-rays')
+  const S = { cut: 0, lo: null as number | null, hi: 0, open: false, t0: 0, rx: 0, ry: 0, last: null as number | null, vis: false, prev: '' }
+  const reset = () => {
+    Object.assign(S, { cut: 0, lo: null, hi: 0, open: false, last: null }); stage.classList.remove('done'); cut.style.width = '0'; strip.style.opacity = body.style.opacity = '1'; rays.style.opacity = '0'
+    const ks = Object.keys(F).filter(k => k !== S.prev), k = ks[Math.floor(Math.random() * ks.length)]; S.prev = k
+    $('sk-fc').style.backgroundImage = `url(/staky/f/${k}.webp)`; $('sk-fc').querySelectorAll('i').forEach(i => (i.style.background = F[k][1]))
+    $('sk-cn').textContent = F[k][0]; $('sk-cr').textContent = F[k][2]; $('sk-cr').style.background = RC[F[k][2]]
+  }
+  reset(); $('sk-again').onclick = reset
+  const shred = (x: number) => { for (let i = 0; i < 2; i++) { const d = document.createElement('span'); d.className = 'sk-shred'; d.style.left = x + 'px'; d.style.top = '42px'; d.style.background = ['#d8ff3a', '#ff2bd6', '#9fd0ff', B][i * 2 + Math.floor(Math.random() * 2)]; pk.append(d)
+    d.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 60}px, ${60 + Math.random() * 50}px) rotate(${(Math.random() - .5) * 720}deg)`, opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.3,.1,.7,1)' }).onfinish = () => d.remove() } }
+  const move = (e: PointerEvent) => { const r = stage.getBoundingClientRect(); S.ry = ((e.clientX - r.left) / r.width - .5) * 30; S.rx = -((e.clientY - r.top) / r.height - .5) * 22
+    if (S.lo !== null && !S.open) { const sr = pk.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - sr.left) / sr.width)); S.lo = Math.min(S.lo, f); S.hi = Math.max(S.hi, f); S.cut = S.hi - S.lo
+      cut.style.left = S.lo * 236 + 'px'; cut.style.width = S.cut * 236 + 'px'; if (Math.abs(f - (S.last ?? f)) > .025) { S.last = f; shred(f * 236) } if (S.cut > .9) { S.open = true; S.t0 = performance.now() / 1000 } } }
+  const down = (e: PointerEvent) => { const sr = pk.getBoundingClientRect(); if (!S.open && e.clientY < sr.top + sr.height * .4) { stage.setPointerCapture(e.pointerId); S.lo = S.hi = (e.clientX - sr.left) / sr.width } }
+  const up = () => { if (!S.open) S.lo = null }
+  stage.addEventListener('pointermove', move); stage.addEventListener('pointerdown', down); stage.addEventListener('pointerup', up)
+  const io = new IntersectionObserver(es => { S.vis = es[0].isIntersecting }); io.observe(stage)
+  const easeB = (k: number) => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2), easeO = (k: number) => 1 - Math.pow(1 - k, 3), cl = (x: number) => Math.max(0, Math.min(1, x))
+  let raf = 0
+  const loop = (now: number) => { raf = requestAnimationFrame(loop); if (!S.vis) return; const t = now / 1000, sway = S.open ? 0 : 1
+    const rx = S.rx * sway + Math.sin(t * 1.1) * 3 * sway, ry = S.ry * sway + Math.sin(t * .8) * 6 * sway
+    pk.style.setProperty('--ry', ry + 'deg'); pk.style.transform = `scale(1.25) rotateX(${rx}deg) rotateY(${ry}deg) translateY(${Math.sin(t * 1.5) * 4 * sway}px)`
+    if (!S.open) { const hr = (S.lo ?? 0) < .5; strip.style.transformOrigin = hr ? '100% 100%' : '0 100%'; strip.style.transform = `translateZ(1px) rotate(${(hr ? -1 : 1) * S.cut * 7}deg)`; body.style.transform = 'translateZ(1px)'; card.style.transform = 'translateZ(-3px)'; return }
+    const u = t - S.t0, s1 = Math.min(u, 1.2)
+    strip.style.transform = `translateZ(1px) translate(${120 * s1}px, ${-260 * s1 + 520 * s1 * s1}px) rotateZ(${s1 * 160}deg) rotateX(${s1 * 220}deg)`; strip.style.opacity = String(1 - cl((u - .6) / .4))
+    const sh = u < .6 ? Math.sin(u * 50) * (.6 - u) * 5 : 0, puff = 1 + Math.sin(cl(u / .4) * Math.PI) * .03, fd = Math.max(0, u - 1.5)
+    body.style.transform = `translateZ(1px) translateY(${520 * fd * fd}px) rotateZ(${sh + fd * 24}deg) rotateX(${fd * 50}deg) scale(${puff})`; body.style.opacity = String(1 - cl((u - 2.1) / .3))
+    const out = cl((u - .45) / 1), slide = out < .5 ? 2 * out * out : 1 - Math.pow(-2 * out + 2, 2) / 2, c = cl((u - 1.6) / .8), cE = easeB(c), fl = cl((u - 1.8) / .7), fE = fl ? easeB(fl) : 0
+    card.style.transform = `translateZ(${c ? -3 + 40 * cE : -3}px) translateY(${-slide * 150 + (c ? easeO(c) * 160 : 0)}px) rotateZ(${Math.sin(u * 9) * (1 - out) * 1.5}deg) rotateY(${fE * 180}deg) scale(${1 + .2 * (c ? cE : 0)})`
+    rays.style.opacity = String(cl((u - 2.1) / .4)); rays.style.transform = `rotate(${t * 20}deg)`
+    if (u > 2.6) stage.classList.add('done') }
+  raf = requestAnimationFrame(loop)
+  return () => { cancelAnimationFrame(raf); io.disconnect(); stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerdown', down); stage.removeEventListener('pointerup', up) }
+}
 
 export function StakyLanding() {
   useEffect(() => {
-    const root = document.documentElement
-    // the eyes follow the pointer with an eased glide; the loop stops when they arrive
-    let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0, sy = -1
-    const tick = () => {
-      cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14
-      root.style.setProperty('--lx', cx.toFixed(4)); root.style.setProperty('--ly', cy.toFixed(4))
-      const y = Math.min(scrollY, innerHeight * 1.2)
-      if (y !== sy) { sy = y; root.style.setProperty('--sy', y.toFixed(1)) }
-      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(tick) : 0
-    }
-    const wake = () => { if (!raf) raf = requestAnimationFrame(tick) }
-    const move = (e: PointerEvent) => { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; wake() }
-    const scroll = () => { if (scrollY < innerHeight * 1.3 || sy < innerHeight * 1.2) wake() }
-    addEventListener('pointermove', move, { passive: true }); addEventListener('scroll', scroll, { passive: true })
-    const idle = matchMedia('(hover: none)').matches ? setInterval(() => { tx = Math.random() * 1.6 - 0.8; ty = Math.random() * 1.2 - 0.6; wake() }, 2400) : 0
-    // things rise in as they come into view, once
-    const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target) } }), { rootMargin: '0px 0px -12% 0px' })
-    document.querySelectorAll('.rv').forEach(el => rv.observe(el))
-    // sections out of view pause their animations (floating, blinking, the timer, the rainbow)
-    const off = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('sk-off', !e.isIntersecting)), { rootMargin: '120px' })
-    document.querySelectorAll('.sk section').forEach(el => off.observe(el))
-    return () => { clearInterval(idle); removeEventListener('pointermove', move); removeEventListener('scroll', scroll); cancelAnimationFrame(raf); rv.disconnect(); off.disconnect() }
+    const stopPack = startPack()
+    const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target) } }), { rootMargin: '0px 0px -10% 0px' })
+    document.querySelectorAll('.sk .rv').forEach(el => rv.observe(el))
+    // the two 3D Stakys load after the page (three.js is only fetched here)
+    let dead = false; const stakys: { destroy(): void }[] = []
+    import('./staky3d.js').then(({ mountStaky }) => {
+      if (dead) return
+      const hero = document.getElementById('sk-3d') as HTMLCanvasElement, turn = document.getElementById('sk-3d-turn') as HTMLCanvasElement
+      stakys.push(mountStaky(hero, { face: 'mountain-brown', distance: 150, lift: 0, restYaw: -0.38, restPitch: -0.2, lite: true }))
+      stakys.push(mountStaky(turn, { face: 'puffer-check', distance: 165, lift: 0, restYaw: 0.5, restPitch: -0.15, lite: true, drag: true }))
+    })
+    return () => { dead = true; stopPack(); rv.disconnect(); stakys.forEach(s => s.destroy()) }
   }, [])
 
   return (
     <main id="contenido" className="sk">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
       <nav className="sk-nav">
-        <a href="/" className="sk-back">← StackD</a>
-        <a href="#join" className="sk-sticker" style={{ background: '#fff', color: '#0b0b0b' }}>join the waitlist</a>
+        <a href="#" className="sk-logo" aria-label="staky">st<i />ky</a>
+        <a href="#join" className="sk-btn">join the waitlist</a>
       </nav>
 
-      {/* ── hero ── */}
-      <section className="sk-hero">
-        <div className="sk-wall" aria-hidden>
-          {WALL.map(([k, l, t, s, r], i) => (
-            <div key={k} className={`sk-float ${MOB[k] ?? 'm-no'}`} style={{ left: `${l}%`, top: `${t}%`, ['--r' as string]: `${r}deg`, ['--k' as string]: 0.15 + (i % 4) * 0.12, animationDelay: `-${i * 0.7}s` }}>
-              <Face k={k} size={s} i={i} />
+      <div className="sk-wrap sk-hero">
+        <div>
+          <h1 className="sk-big rv"><span>a tiny</span><span>friend</span><span>you wear.</span></h1>
+          <p className="rv">a round screen with a fabric face and two eyes that follow you. it doesn’t talk. it does things.</p>
+          <div className="rv"><Join source="staky-hero" /></div>
+        </div>
+        <canvas className="sk-3d" id="sk-3d" aria-label="Staky in 3D: a round blue device with a knitted snow-peaks face, looking at you" />
+      </div>
+      <hr className="sk-rule" />
+
+      <section><div className="sk-wrap sk-packsec">
+        <div className="rv">
+          <h2 className="sk-mid"><span>a new face</span><span>every week.</span></h2>
+          <p style={{ marginTop: 26 }}>every monday a pack lands in the app. cut it open and a new face slides out for your staky. 24 to collect, two of them secret.</p>
+          <p className="sk-lbl" style={{ marginTop: 18 }}>try it → swipe across the top of the pack</p>
+        </div>
+        <div className="sk-stage rv" id="sk-stage">
+          <div className="sk-rays" id="sk-rays" />
+          <div className="sk-pk" id="sk-pk">
+            <div className="sk-card" id="sk-card">
+              <div className="sk-cb"><b>staky</b></div>
+              <div className="sk-cf"><div className="sk-fc" id="sk-fc"><i /><i /></div><div className="sk-cn" id="sk-cn" /><div className="sk-cr" id="sk-cr" /></div>
             </div>
-          ))}
-          <span className="sk-sticker sk-float" style={{ left: '20%', top: '30%', background: '#ffe94d', color: '#0b0b0b', ['--r' as string]: '-9deg', ['--k' as string]: 0.5 }}>drop 01</span>
-          <span className="sk-sticker sk-float" style={{ left: '74%', top: '30%', background: '#5ee7ff', color: '#0b0b0b', ['--r' as string]: '8deg', ['--k' as string]: 0.35, animationDelay: '-2s' }}>??</span>
-        </div>
-        <div className="sk-hero-c">
-          <h1 className="sk-big rv"><Tex text="STAKY" seed={2} /></h1>
-          <p className="sk-lead rv" style={{ ['--d' as string]: '.35s' }}>A tiny friend you wear.</p>
-          <p className="sk-sub rv" style={{ ['--d' as string]: '.45s' }}>A round screen with a fabric face and two eyes that follow you. It doesn’t talk. It does things.</p>
-          <div id="join-top" className="rv" style={{ ['--d' as string]: '.55s' }}><Join source="hero" /></div>
-        </div>
-      </section>
-
-      {/* ── what it does ── */}
-      <section className="sk-blue">
-        <div className="sk-frame">
-          <div className="sk-blob rv"><span className="sk-pk">no voice</span><h2><Tex text="IT DOESN’T TALK." seed={4} /><br /><Tex text="IT DOES THINGS." seed={7} /></h2></div>
-          <div className="sk-acts">
-            <article className="sk-card rv">
-              <Face k="knit3d-olive" size={150} ring i={1}><Clock /></Face>
-              <h3>“What time is it?”</h3><p>It shows you, right there on its face.</p>
-            </article>
-            <article className="sk-card rv">
-              <Face k="rib-navy" size={150} ring i={2}><span className="sk-sun" /></Face>
-              <h3>“Do I need a jacket?”</h3><p>The weather, drawn over its fabric.</p>
-            </article>
-            <article className="sk-card rv">
-              <Face k="stripe-brown" size={150} ring i={3}><span className="sk-drain" /></Face>
-              <h3>“Ten minutes for the pasta.”</h3><p>A timer that drains its face.</p>
-            </article>
-            <article className="sk-card rv">
-              <Face k="mohair-dye" size={150} ring i={4}><span className="sk-rainbow" /></Face>
-              <h3>Little sounds, a rainbow light.</h3><p>That’s how it answers. Shake it, tap it, wave at it.</p>
-            </article>
+            <div className="sk-body" id="sk-body"><div className="sk-foil" /><div className="sk-crimp" style={{ bottom: 0 }} /><div className="sk-art">?<small>drop 01</small></div><div className="sk-sheen" /></div>
+            <div className="sk-strip" id="sk-strip"><div className="sk-foil" /><div className="sk-crimp" style={{ top: 0 }} /><div className="sk-sheen" /></div>
+            <div className="sk-cutline" /><div className="sk-cut" id="sk-cut" />
           </div>
+          <div className="sk-pkhint sk-lbl">swipe to cut <i>→</i></div>
+          <button className="sk-btn sk-again" id="sk-again">open another</button>
         </div>
-      </section>
+      </div></section>
+      <hr className="sk-rule" />
 
-      {/* ── the brew ── */}
-      <section className="sk-dark">
-        <div className="sk-frame sk-brew">
-          <div>
-            <div className="sk-blob rv" style={{ transform: 'rotate(2deg)' }}><span className="sk-pk">it’s a mystery</span><h2><Tex text="YOUR ANSWERS" seed={1} /><br /><Tex text="BREW ITS FACE" seed={5} /></h2></div>
-            <ol className="sk-steps rv">
-              <li><b>1</b><span><strong>Seven questions.</strong> Morning or night, your season, cat or dog. Nothing about faces.</span></li>
-              <li><b>2</b><span><strong>It brews on the device.</strong> Every answer drops a colour in; it swirls, flashes and opens its eyes.</span></li>
-              <li><b>3</b><span><strong>Meet yours.</strong> Common, rare, or one of the secret ones. With its own serial and its own nerves.</span></li>
-            </ol>
-          </div>
-          <div className="sk-phones rv" aria-hidden>
-            <div className="sk-phone" style={{ transform: 'rotate(-7deg) translateY(24px)' }}><img src="/staky/app/quiz.webp" alt="" /></div>
-            <div className="sk-phone sk-mid"><img src="/staky/app/reveal.webp" alt="" /></div>
-            <div className="sk-phone" style={{ transform: 'rotate(6deg) translateY(30px)' }}><img src="/staky/app/pet.webp" alt="" /></div>
-            <img className="sk-pot" src="/staky/app/brew.webp" alt="" />
-          </div>
+      <section><div className="sk-wrap">
+        <h2 className="sk-mid rv" style={{ textAlign: 'center' }}><span>it doesn’t talk.</span><span>it does things.</span></h2>
+        <div className="sk-star rv">
+          <div className="sk-mid2"><p className="sk-lbl" style={{ margin: '0 auto' }}>on staky’s own screen</p><p style={{ margin: '10px auto 0' }}>the weather, a focus timer, the song that’s playing, who wrote you. drawn in fur, right on its face.</p></div>
+          {DV.map(([k, n], i) => { const a = (-90 + i * 60) * Math.PI / 180, r = i % 2 ? 300 : 280
+            return (
+              <div key={k} className="sk-dv" style={{ left: `calc(50% + ${Math.cos(a) * r * 1.18}px)`, top: `calc(50% + ${Math.sin(a) * r}px)`, animationDelay: `-${i * .9}s` }}>
+                <img className="sk-ring" src={TPU_URL} alt="" />
+                <div className="sk-scr"><img src={`/staky/dev/${k}.webp`} alt={`${n} on staky’s screen`} loading="lazy" /></div>
+                <div className="sk-lbl sk-dvl">{n}</div>
+              </div>
+            ) })}
         </div>
-      </section>
+      </div></section>
+      <hr className="sk-rule" />
 
-      {/* ── the faces ── */}
-      <section className="sk-dark" style={{ paddingTop: 40 }}>
-        <div className="sk-frame">
-          <h2 className="sk-h2 rv"><Tex text="25 FACES." seed={3} /> <Tex text="ONE IS YOURS." seed={6} /></h2>
-          <div className="sk-grid">
-            {FACES.map(([k, name, , r], i) => (
-              <figure key={k} className="sk-fc rv" style={{ ['--d' as string]: `${(i % 5) * 0.06}s` }}>
-                {r === 'secret' ? <div className="sk-secret" style={{ width: 112, height: 112 }}>?</div> : <Face k={k} size={112} i={i} />}
-                <figcaption><span>{r === 'secret' ? '???' : name}</span><em className={`sk-r sk-${r}`}>{r}</em></figcaption>
-              </figure>
-            ))}
-            <figure className="sk-fc rv" style={{ ['--d' as string]: '.24s' }}><div className="sk-secret" style={{ width: 112, height: 112 }}>?</div><figcaption><span>???</span><em className="sk-r sk-secret-t">secret</em></figcaption></figure>
-          </div>
+      <section><div className="sk-wrap">
+        <h2 className="sk-mid rv"><span>your answers</span><span>brew its face.</span></h2>
+        <div className="sk-steps">
+          <div className="rv"><b>1</b><h3>seven questions</h3><p>morning or night, your season, cat or dog. nothing about faces.</p></div>
+          <div className="rv"><b>2</b><h3>it brews on the device</h3><p>every answer becomes an orb. they spin, collide, flash, and the eyes open.</p></div>
+          <div className="rv"><b>3</b><h3>meet yours</h3><p>common, rare, or one of the secret ones. with its own serial.</p></div>
         </div>
-      </section>
+      </div></section>
+      <hr className="sk-rule" />
 
-      {/* ── the thing itself ── */}
-      <section className="sk-dark" style={{ paddingTop: 20 }}>
-        <div className="sk-frame sk-specs">
-          <img className="sk-live rv" src="/staky/app/live.webp" alt="Staky with its face on" />
-          <div>
-            <h2 className="sk-h2 rv" style={{ textAlign: 'left' }}><Tex text="SMALL. ROUND." seed={8} /><br /><Tex text="ALWAYS LOOKING." seed={9} /></h2>
-            <div className="sk-pills rv">
-              {['1.75″ round AMOLED', 'Feels motion', 'Two mics', 'A speaker', 'USB-C', 'iPhone app', 'Faces you can swap'].map(s => <span key={s}>{s}</span>)}
-            </div>
-            <p className="sk-sub" style={{ textAlign: 'left', margin: 0 }}>Your iPhone holds the wardrobe: change its face whenever you want, and unlock the secret ones.</p>
-          </div>
+      <section><div className="sk-wrap">
+        <h2 className="sk-mid rv" style={{ textAlign: 'center' }}><span>turn it around.</span></h2>
+        <div className="sk-turn">
+          <div className="rv sk-r"><h3 className="sk-lbl">made of</h3><ul>
+            <li><b>blue tpu case</b><span>soft rubber, 1.6 mm, grips your hand</span></li>
+            <li><b>aluminium body</b><span>55 mm across, 15 mm thin</span></li>
+            <li><b>1.75″ round amoled</b><span>466 × 466, under glass</span></li>
+            <li><b>lanyard loops</b><span>wear it, clip it, hang it</span></li></ul></div>
+          <div className="rv"><canvas id="sk-3d-turn" aria-label="Staky in 3D. Drag to turn it around." /><p className="sk-lbl sk-hint">drag to turn it ↻</p></div>
+          <div className="rv"><h3 className="sk-lbl">it can</h3><ul>
+            <li><b>look at you</b><span>a fabric face, eyes that follow and blink</span></li>
+            <li><b>show what matters</b><span>weather, timer, music, messages</span></li>
+            <li><b>feel motion</b><span>picks it up, shakes, taps</span></li>
+            <li><b>make little sounds</b><span>a small speaker, never a voice</span></li>
+            <li><b>charge over usb-c</b><span>talks to your iphone over bluetooth</span></li></ul></div>
         </div>
-      </section>
+      </div></section>
+      <hr className="sk-rule" />
 
-      {/* ── join ── */}
-      <section className="sk-yellow" id="join">
-        <div className="sk-frame" style={{ textAlign: 'center' }}>
-          <div className="sk-blob rv" style={{ display: 'inline-block', transform: 'rotate(-2deg)' }}><span className="sk-pk">drop 01 · 2027</span><h2><Tex text="GET IN LINE" seed={10} /></h2></div>
-          <p className="sk-sub" style={{ color: '#0b0b0b', margin: '18px auto 22px' }}>Join the waitlist. One email when it’s ready. No spam.</p>
-          <div style={{ maxWidth: 460, margin: '0 auto' }}><Join source="footer" light /></div>
-        </div>
-      </section>
-      <footer className="sk-foot"><span>Staky is made by <a href="/">StackD</a>.</span><span>© 2026</span></footer>
+      <section id="join"><div className="sk-wrap">
+        <p className="sk-lbl">drop 01 · 2027</p>
+        <h2 className="sk-big rv" style={{ marginBottom: 30 }}><span>get in</span><span>line.</span></h2>
+        <Join source="staky-end" />
+        <p className="sk-soft" style={{ marginTop: 16 }}>one email when it’s ready. no spam.</p>
+      </div></section>
+      <hr className="sk-rule" />
+      <footer className="sk-foot sk-lbl"><span>staky is made by <a href="/">stackd</a></span><span>© 2026</span></footer>
     </main>
   )
 }
 
 const CSS = `
-.sk { background: #0b0b0b; color: #fff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 1.45; overflow: hidden; }
-.sk-frame { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-.sk-nav { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; }
-.sk-back { color: #fff; font-weight: 700; font-size: 14px; opacity: .8; text-decoration: none; } .sk-back:hover { opacity: 1; }
-.sk-sticker { display: inline-block; padding: 8px 14px 9px; border-radius: 99px; font: 900 14px/1 'Helvetica Neue', Arial; text-transform: uppercase; letter-spacing: -.01em; box-shadow: 0 0 0 3px #fff, 0 10px 24px rgba(0,0,0,.4); text-decoration: none; }
-.sk-face { position: relative; border-radius: 50%; background-size: 142%; background-position: center; box-shadow: 0 0 0 5px #fff, 0 18px 40px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
-.sk-ring { box-shadow: 0 0 0 6px #b9bcc4, 0 0 0 8px #6d7078, 0 14px 30px rgba(0,0,0,.3); }
-.sk-eyes { display: flex; transform: translate3d(calc(var(--lx, 0) * var(--m)), calc(var(--ly, 0) * var(--m)), 0); animation: sk-bl 5.2s infinite; z-index: 1; }
-.sk-eyes i { display: block; border-radius: 99px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
-@keyframes sk-bl { 0%, 94%, 100% { scale: 1 1; } 96% { scale: 1 .08; } }
-.sk-hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 90px 20px 70px; }
-.sk-wall { position: absolute; inset: 0; pointer-events: none; }
-.sk-float { position: absolute; animation: sk-fl 7s ease-in-out infinite; transform: translate3d(0, calc(var(--sy, 0) * var(--k, .2) * -1px), 0) rotate(var(--r, 0deg)); will-change: transform; }
-@keyframes sk-fl { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
-.sk-hero-c { position: relative; z-index: 2; text-align: center; max-width: 560px; }
-.sk-big { font: 900 clamp(88px, 17vw, 210px)/.9 'Helvetica Neue', Arial; letter-spacing: -.05em; margin: 0 0 14px; }
-.sk-lead { font: 900 clamp(26px, 4vw, 38px)/1 'Helvetica Neue', Arial; text-transform: uppercase; letter-spacing: -.035em; margin: 0 0 12px; }
-.sk-sub { color: #bbb; font-size: 17px; max-width: 460px; margin: 0 auto 26px; }
-.sk-form { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.sk { --b: ${B}; background: #fff; color: var(--b); font: 500 17px/1.5 var(--f-grotesk), sans-serif; overflow-x: hidden; }
+.sk * { box-sizing: border-box; }
+.sk-wrap { width: min(1200px, 100% - 48px); margin: 0 auto; position: relative; }
+.sk-big { font: 400 clamp(64px, 10.5vw, 168px)/.86 var(--f-bagel); letter-spacing: -.02em; margin: 0; }
+.sk-mid { font: 400 clamp(46px, 6.4vw, 104px)/.9 var(--f-bagel); letter-spacing: -.02em; margin: 0; }
+.sk-big span, .sk-mid span { display: block; }
+.sk-lbl { font: 400 12px/1 var(--f-silk); letter-spacing: .02em; }
+.sk p { max-width: 440px; }
+.sk-soft { color: rgba(43,76,255,.75); }
+.sk-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 16px 28px; background: rgba(255,255,255,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.sk-logo { font: 400 30px/1 var(--f-bagel); text-decoration: none; color: var(--b); display: flex; align-items: center; }
+.sk-logo i { display: inline-block; width: 26px; height: 26px; margin: 0 1px; border-radius: 50%; background: url(/staky/f/mountain-brown.webp) center / 118%; box-shadow: 0 0 0 4px var(--b); position: relative; top: 2px; }
+.sk-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 22px; background: var(--b); color: #fff; font: 400 13px var(--f-silk); text-decoration: none; border: 0; cursor: pointer; }
+.sk-btn:hover { background: #1a36f5; } .sk-btn:disabled { opacity: .6; }
+.sk-hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: calc(100vh - 76px); padding: 20px 0 60px; }
+.sk-hero p { margin: 28px 0 22px; font-size: 19px; }
+.sk-3d { width: 100%; aspect-ratio: 1; max-height: 74vh; display: block; }
+.sk-join { display: flex; flex-wrap: wrap; gap: 8px; max-width: 460px; }
+.sk-join input[type=email] { flex: 1; min-width: 0; height: 56px; padding: 0 22px; border: 2px solid var(--b); border-radius: 28px; font: 500 16px var(--f-grotesk); color: var(--b); background: #fff; outline: none; }
+.sk-join input::placeholder { color: rgba(43,76,255,.45); } .sk-join input:focus { box-shadow: 0 0 0 4px rgba(43,76,255,.15); }
+.sk-join .sk-btn { height: 56px; border-radius: 28px; padding: 0 24px; font-size: 15px; }
 .sk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.sk-in { height: 58px; border-radius: 29px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); color: #fff; padding: 0 24px; font: 600 17px 'Helvetica Neue', Arial; outline: none; text-align: center; }
-.sk-in:focus { border-color: #fff; } .sk-in-l { background: #fff; color: #0b0b0b; border-color: #0b0b0b; }
-.sk-cta { display: flex; gap: 10px; }
-.sk-pill { flex: 1; height: 62px; border: 0; border-radius: 31px; background: #fff; color: #0b0b0b; font: 900 21px/1 'Helvetica Neue', Arial; letter-spacing: -.02em; cursor: pointer; box-shadow: 0 0 0 3px #0b0b0b inset; transition: transform .15s; }
- .sk-pill:disabled { opacity: .6; }
-.sk-dot { width: 62px; height: 62px; flex: none; border-radius: 50%; background: #ffe94d; color: #0b0b0b; display: flex; align-items: center; justify-content: center; font: 900 24px 'Helvetica Neue', Arial; }
-.sk-light .sk-dot { background: #0b0b0b; color: #ffe94d; }
-.sk-err { color: #ff7ab6; font-size: 14px; margin: 2px 0 0; }
-.sk-done { display: flex; flex-direction: column; align-items: center; gap: 14px; } .sk-done p { margin: 0; font-size: 15px; max-width: 360px; }
-.sk-blue { background: radial-gradient(120% 70% at 50% 40%, #2a35ff, #1520e8 70%, #0d16c4); padding: 90px 0; }
-.sk-dark { padding: 90px 0; }
-.sk-yellow { background: #ffe94d; padding: 90px 0; color: #0b0b0b; }
-.sk-blob { position: relative; background: #0d0d0d; color: #fff; border-radius: 46px 74px 52px 84px / 62px 46px 74px 54px; box-shadow: 0 0 0 6px #fff, 0 20px 40px rgba(0,0,0,.35); padding: 22px 30px 28px; transform: rotate(-2deg); max-width: 640px; margin: 0 auto 50px; }
-.sk-blob h2 { font: 900 clamp(34px, 5.6vw, 60px)/1 'Helvetica Neue', Arial; letter-spacing: -.045em; margin: 0; }
-.sk-pk { display: inline-block; border: 2px solid #fff; border-radius: 99px; padding: 5px 12px 6px; font: 600 13px/1 'Helvetica Neue', Arial; margin-bottom: 12px; transform: rotate(-5deg); }
-.sk-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.sk-card { background: #ececec; color: #111; border-radius: 30px; padding: 26px 20px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 14px 30px rgba(0,30,120,.3); }
-.sk-card:nth-child(odd) { transform: rotate(-1.5deg); } .sk-card:nth-child(2) { --d: .08s; } .sk-card:nth-child(3) { --d: .16s; } .sk-card:nth-child(4) { --d: .24s; } .sk-card:nth-child(even) { transform: rotate(1.5deg) translateY(14px); }
-.sk-card h3 { font: 900 18px/1.05 'Helvetica Neue', Arial; text-transform: uppercase; letter-spacing: -.02em; margin: 26px 0 6px; } .sk-card p { margin: 0; color: #555; font-size: 15px; }
-.sk-time { position: absolute; bottom: 14%; left: 50%; translate: -50% 0; z-index: 2; background: rgba(0,0,0,.72); color: #fff; border-radius: 99px; padding: 4px 10px; font: 800 17px/1 'Helvetica Neue', Arial; font-variant-numeric: tabular-nums; }
-.sk-sun { position: absolute; top: 9%; right: 13%; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b8, #f0a83a); box-shadow: 0 0 0 5px rgba(255,197,107,.35), 0 0 22px #ffc56b; z-index: 2; animation: sk-spin 12s linear infinite; }
-@property --sk-p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
-.sk-drain { position: absolute; inset: 0; background: conic-gradient(rgba(8,8,10,.82) var(--sk-p), transparent 0); animation: sk-dr 8s linear infinite; }
-@keyframes sk-dr { from { --sk-p: 0%; } to { --sk-p: 100%; } }
-.sk-rainbow { position: absolute; inset: 6px; border-radius: 50%; background: conic-gradient(${RB.join(',')}); -webkit-mask: radial-gradient(closest-side, transparent 86%, #000 88%); mask: radial-gradient(closest-side, transparent 86%, #000 88%); animation: sk-spin 2.4s linear infinite; will-change: rotate; }
-.sk-card .sk-face:has(.sk-rainbow) { box-shadow: 0 0 0 6px #b9bcc4, 0 0 0 8px #6d7078, 0 0 26px 6px rgba(167,139,250,.55), 0 14px 30px rgba(0,0,0,.3); }
-@keyframes sk-spin { to { rotate: 360deg; } }
-.sk-brew { display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; } .sk-brew .sk-blob { margin: 0 0 40px; }
-.sk-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
-.sk-steps li { display: flex; gap: 16px; align-items: flex-start; color: #bbb; font-size: 17px; } .sk-steps strong { color: #fff; }
-.sk-steps b { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #0b0b0b; display: flex; align-items: center; justify-content: center; font: 900 18px 'Helvetica Neue', Arial; transform: rotate(-8deg); }
-.sk-phones { position: relative; display: flex; justify-content: center; align-items: flex-start; height: 560px; }
-.sk-phone { width: 210px; flex: none; border-radius: 34px; border: 7px solid #1d1d1f; background: #000; overflow: hidden; box-shadow: 0 0 0 1.5px #444, 0 30px 60px rgba(0,0,0,.6); margin: 0 -24px; }
-.sk-phone img { display: block; width: 100%; } .sk-mid { z-index: 2; width: 232px; }
-.sk-pot { position: absolute; z-index: 3; width: 170px; height: 170px; border-radius: 50%; object-fit: cover; right: 2%; bottom: 0; box-shadow: 0 20px 50px rgba(167,139,250,.5); }
-.sk-h2 { font: 900 clamp(38px, 6vw, 72px)/1 'Helvetica Neue', Arial; letter-spacing: -.045em; text-align: center; margin: 0 0 50px; }
-.sk-grid { display: grid; grid-template-columns: repeat(5, 1fr); max-width: 900px; margin: 0 auto; gap: 30px 14px; }
-.sk-fc { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.sk-fc:nth-child(3n) { transform: rotate(4deg); } .sk-fc:nth-child(3n+1) { transform: rotate(-3deg); }
-.sk-fc figcaption { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 800 13px/1 'Helvetica Neue', Arial; text-transform: uppercase; }
-.sk-secret { border-radius: 50%; background: #161616; box-shadow: 0 0 0 5px #fff; display: flex; align-items: center; justify-content: center; font: 900 46px 'Helvetica Neue', Arial; color: #ffe94d; }
-.sk-r { font-style: normal; font-size: 10px; letter-spacing: .08em; padding: 3px 8px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,.35); color: #aaa; }
-.sk-rare { border-color: #a78bfa; color: #c9b8ff; } .sk-secret-t, .sk-r.sk-secret { border-color: #ffe94d; color: #ffe94d; }
-.sk-specs { display: grid; grid-template-columns: 1fr 1.2fr; gap: 50px; align-items: center; }
-.sk-live { width: 100%; max-width: 420px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; justify-self: center; }
-.sk-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: -20px 0 24px; }
-.sk-pills span { border: 2px solid #fff; border-radius: 99px; padding: 8px 14px; font: 700 14px/1 'Helvetica Neue', Arial; }
-.sk-pills span:nth-child(3n) { background: #fff; color: #0b0b0b; } .sk-pills span:nth-child(4n+1) { transform: rotate(-3deg); }
-.sk-foot { display: flex; justify-content: space-between; padding: 26px 22px; color: #777; font-size: 14px; } .sk-foot a { color: #fff; }
-.sk-tw { display: inline; } .sk-w { display: inline-block; white-space: nowrap; } .sk-w > span { display: inline-block; }
-.L-fab { color: transparent; background-size: cover; background-position: center; background-repeat: no-repeat; font-weight: 900; -webkit-text-stroke: 1.5px #fff; -webkit-background-clip: text; background-clip: text; }
-.L-chk { color: transparent; background: conic-gradient(#fff 25%, #8fe3a8 0 50%, #fff 0 75%, #8fe3a8 0) 0 0/9px 9px; -webkit-text-stroke: 1px #fff; -webkit-background-clip: text; background-clip: text; }
-.L-chr { color: transparent; background: linear-gradient(#ffffff, #b8c2d6 45%, #6f7a92 50%, #e9eef8 56%, #ffffff); -webkit-text-stroke: 1px rgba(255,255,255,.8); -webkit-background-clip: text; background-clip: text; }
-.L-out { color: transparent; -webkit-text-stroke: 2px #fff; }
-.L-ser { color: #fff; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 700; }
-.L-blb { color: #a9b8ff; font-family: 'Arial Rounded MT Bold', 'Helvetica Neue', Arial; text-shadow: 0 3px 0 #5b6cff, 0 0 10px rgba(160,180,255,.6); }
-.L-pnk { color: #ff7ab6; }
-/* smooth: rise in once, letters pop one after another, springs on hover, nothing animates off screen */
-.rv { opacity: 0; translate: 0 46px; transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s), translate 1s cubic-bezier(.16,1,.3,1) var(--d, 0s); }
-.rv.in { opacity: 1; translate: 0 0; }
-.rv .L-fab, .rv .L-chk, .rv .L-chr, .rv .L-out, .rv .L-ser, .rv .L-blb, .rv .L-pnk { opacity: 0; scale: .4; translate: 0 .35em; transition: opacity .35s ease calc(var(--i) * 45ms + var(--d, 0s) + .1s), scale .7s cubic-bezier(.34,1.7,.5,1) calc(var(--i) * 45ms + var(--d, 0s) + .1s), translate .7s cubic-bezier(.34,1.6,.5,1) calc(var(--i) * 45ms + var(--d, 0s) + .1s); }
-.rv.in .L-fab, .rv.in .L-chk, .rv.in .L-chr, .rv.in .L-out, .rv.in .L-ser, .rv.in .L-blb, .rv.in .L-pnk { opacity: 1; scale: 1; translate: 0 0; }
-.sk-fc .sk-face, .sk-fc .sk-secret, .sk-card { transition: scale .5s cubic-bezier(.34,1.56,.64,1), opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s), translate 1s cubic-bezier(.16,1,.3,1) var(--d, 0s); }
-.sk-fc:hover .sk-face, .sk-fc:hover .sk-secret { scale: 1.1; } .sk-card:hover { scale: 1.03; }
-.sk-pill, .sk-sticker { transition: scale .4s cubic-bezier(.34,1.56,.64,1); } .sk-pill:hover, a.sk-sticker:hover { scale: 1.04; } .sk-pill:active { scale: .97; }
-.sk-off *, .sk-off { animation-play-state: paused !important; }
+.sk-err { width: 100%; margin: 4px 0 0; color: #e0245e; font-size: 14px; }
+.sk-done p { margin: 12px 0 0; color: rgba(43,76,255,.75); } .sk-done .sk-btn { cursor: default; height: 56px; border-radius: 28px; padding: 0 24px; font-size: 15px; }
+.sk-rule { height: 2px; background: var(--b); margin: 0; border: 0; }
+.sk section { padding: 120px 0; }
+.sk-packsec { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.sk-stage { position: relative; height: 560px; perspective: 900px; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sk-pk { position: relative; width: 236px; height: 330px; transform-style: preserve-3d; }
+.sk-card { position: absolute; left: 30px; top: 58px; width: 176px; height: 240px; transform-style: preserve-3d; }
+.sk-card > div { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.sk-cb { background: var(--b); border: 6px solid #fff; background-image: radial-gradient(rgba(255,255,255,.35) 2px, transparent 2.5px); background-size: 14px 14px; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(10,20,90,.25); }
+.sk-cb b { font: 400 38px/1 var(--f-bagel); color: #fff; transform: rotate(-8deg); }
+.sk-cf { background: #fff; transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; padding-top: 20px; box-shadow: 0 0 0 3px var(--b), 0 14px 30px rgba(10,20,90,.25); }
+.sk-fc { width: 134px; height: 134px; border-radius: 50%; background-size: 118%; background-position: center; position: relative; box-shadow: 0 0 0 4px var(--b); }
+.sk-fc i { position: absolute; top: 37%; width: 14.8%; height: 29.5%; border-radius: 99px; } .sk-fc i:first-child { left: 24.8%; } .sk-fc i:last-child { left: 60.4%; }
+.sk-cn { margin-top: 14px; font: 700 18px var(--f-grotesk); color: #111; text-transform: lowercase; }
+.sk-cr { margin-top: 6px; padding: 3px 8px 2px; font: 400 10px/1 var(--f-silk); color: #111; box-shadow: 0 0 0 2px #111; }
+.sk-body, .sk-strip { position: absolute; left: 0; width: 236px; overflow: hidden; }
+.sk-body { top: 44px; height: 286px; } .sk-strip { top: 0; height: 46px; transform-origin: 0 100%; }
+.sk-foil { position: absolute; inset: 0; background: conic-gradient(from calc(200deg + var(--ry, 0deg) * 3), #2b4cff, #6f8bff, #ff2bd6, #2b4cff, #9fd0ff, #d8ff3a, #2b4cff); }
+.sk-crimp { position: absolute; left: 0; right: 0; height: 22px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.5) 0 3px, rgba(255,255,255,.1) 3px 7px); }
+.sk-sheen { position: absolute; inset: -40%; background: linear-gradient(115deg, rgba(255,255,255,0) 35%, rgba(255,255,255,.55) 48%, rgba(255,255,255,0) 60%); transform: translateX(calc(var(--ry, 0deg) * -4)); }
+.sk-art { position: absolute; inset: 0; display: grid; place-items: center; font: 400 92px/1 var(--f-bagel); color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.sk-art small { position: absolute; bottom: 34px; font: 400 12px var(--f-silk); text-shadow: none; }
+.sk-cutline { position: absolute; left: 0; right: 0; top: 44px; border-top: 2px dashed rgba(255,255,255,.9); z-index: 2; }
+.sk-cut { position: absolute; left: 0; top: 42px; height: 5px; width: 0; background: #d8ff3a; box-shadow: 0 0 10px #d8ff3a; border-radius: 3px; z-index: 3; }
+.sk-shred { position: absolute; width: 6px; height: 9px; z-index: 6; pointer-events: none; border-radius: 1px; }
+.sk-rays { position: absolute; left: 50%; top: 50%; width: 620px; height: 620px; margin: -310px; border-radius: 50%; opacity: 0; pointer-events: none; background: repeating-conic-gradient(rgba(43,76,255,.18) 0 7deg, rgba(43,76,255,0) 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%); }
+.sk-pkhint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; } .sk-pkhint i { display: inline-block; font-style: normal; animation: sk-nudge 1.2s ease-in-out infinite; }
+@keyframes sk-nudge { 50% { transform: translateX(8px) } }
+.sk-again { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.sk-stage.done .sk-again { opacity: 1; pointer-events: auto; } .sk-stage.done .sk-pkhint { opacity: 0; }
+.sk-star { position: relative; height: 760px; margin-top: 30px; }
+.sk-mid2 { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 300px; }
+.sk-dv { position: absolute; width: 210px; height: 210px; margin: -105px; animation: sk-fl 6s ease-in-out infinite; }
+.sk-ring { position: absolute; left: -32px; top: -32px; width: 274px; height: 274px; max-width: none; pointer-events: none; }
+.sk-scr { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px; border-radius: 50%; overflow: hidden; background: #000; }
+.sk-scr img { width: 100%; height: 100%; display: block; }
+.sk-dvl { position: absolute; left: 0; right: 0; top: 232px; text-align: center; }
+@keyframes sk-fl { 50% { translate: 0 -10px } }
+.sk-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 60px; }
+.sk-steps b { display: block; font: 400 56px/1 var(--f-bagel); } .sk-steps h3 { margin: 14px 0 6px; font: 700 22px var(--f-grotesk); } .sk-steps p { margin: 0; color: rgba(43,76,255,.8); }
+.sk-turn { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 24px; align-items: center; margin-top: 40px; }
+.sk-turn canvas { width: 100%; aspect-ratio: 1; display: block; }
+.sk-turn ul { list-style: none; margin: 0; padding: 0; } .sk-turn li { padding: 14px 0; border-top: 2px solid var(--b); } .sk-turn li:last-child { border-bottom: 2px solid var(--b); }
+.sk-turn li b { display: block; font: 700 18px/1.2 var(--f-grotesk); } .sk-turn li span { font-size: 15px; color: rgba(43,76,255,.75); }
+.sk-turn h3 { margin: 0 0 12px; } .sk-r { text-align: right; } .sk-hint { text-align: center; margin: 4px auto 0; }
+.sk-foot { display: flex; justify-content: space-between; padding: 26px 28px; } .sk-foot a { color: var(--b); }
+.sk .rv { opacity: 0; transform: translateY(24px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); } .sk .rv.in { opacity: 1; transform: none; }
 @media (max-width: 900px) {
-  .sk-brew > *, .sk-specs > * { min-width: 0; } .sk-blob { max-width: 100%; }
-  .sk-grid .sk-face, .sk-grid .sk-secret { zoom: .85; }
-  .sk-wall .m-no:nth-child(2), .sk-wall .m-no:nth-child(3), .sk-wall .m-no:nth-child(4), .sk-wall .m-no:nth-child(7) { display: none; }
-  .sk-acts { grid-template-columns: 1fr 1fr; } .sk-brew, .sk-specs { grid-template-columns: 1fr; }
-  .sk-phones { height: 440px; } .sk-phone { width: 160px; margin: 0 -30px; } .sk-mid { width: 176px; } .sk-pot { width: 120px; height: 120px; }
+  .sk-hero, .sk-packsec { grid-template-columns: 1fr; } .sk-3d { order: -1; max-height: 52vh; } .sk-steps { grid-template-columns: 1fr; gap: 30px; }
+  .sk-turn { grid-template-columns: 1fr; } .sk-turn canvas { max-width: 420px; margin: 0 auto; } .sk-turn > div:nth-child(2) { order: -1; } .sk-r { text-align: left; }
+  .sk-star { height: 640px; transform: scale(.62); margin: -110px -40% -120px; } .sk-join { flex-direction: column; } .sk section { padding: 80px 0; }
 }
-@media (max-width: 640px) {
-  .sk-hero { padding: 150px 20px 160px; } .sk-wall .m-no, .sk-wall > span { display: none; }
-  .sk-wall .sk-face { zoom: .62; } .sk-wall .m-top { top: 78px !important; }
-  .sk-grid > :last-child { grid-column: 1 / -1; } .sk-grid .sk-face, .sk-grid .sk-secret { zoom: 1; }
-  .sk-phones { height: 360px; } .sk-phone { width: 128px; border-width: 5px; border-radius: 24px; margin: 0 -26px; } .sk-mid { width: 146px; } .sk-pot { width: 96px; height: 96px; right: 0; }
-  .sk-blob { padding: 18px 20px 22px; margin-bottom: 36px; } .sk-h2 { margin-bottom: 36px; } .sk-specs { gap: 30px; } .sk-live { max-width: 300px; }
-  .sk-nav { padding: 14px 16px; } .sk-sub { font-size: 16px; } .sk-wall .m-bot { top: auto !important; bottom: 24px; }
-  .sk-acts { grid-template-columns: 1fr; } .sk-card:nth-child(even) { transform: rotate(1.5deg); }
-  .sk-grid { grid-template-columns: repeat(2, 1fr); } .sk-blue, .sk-dark, .sk-yellow { padding: 64px 0; }
-}
-@media (prefers-reduced-motion: reduce) { .sk-float, .sk-eyes, .sk-sun, .sk-drain, .sk-rainbow { animation: none; } .rv, .rv * { opacity: 1 !important; translate: none !important; scale: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sk-dv, .sk-pkhint i { animation: none; } .sk .rv { opacity: 1; transform: none; transition: none; } }
 `
