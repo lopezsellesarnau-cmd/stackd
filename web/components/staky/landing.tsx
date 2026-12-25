@@ -90,7 +90,7 @@ function startPack() {
   let raf = 0
   const loop = (now: number) => { raf = requestAnimationFrame(loop); if (!S.vis) return; const t = now / 1000, sway = S.open ? 0 : 1
     const rx = S.rx * sway + Math.sin(t * 1.1) * 3 * sway, ry = S.ry * sway + Math.sin(t * .8) * 6 * sway
-    pk.style.setProperty('--ry', ry + 'deg'); pk.style.transform = `scale(1.25) rotateX(${rx}deg) rotateY(${ry}deg) translateY(${Math.sin(t * 1.5) * 4 * sway}px)`
+    pk.style.setProperty('--ry', ry + 'deg'); pk.style.transform = `scale(var(--pks, 1.25)) rotateX(${rx}deg) rotateY(${ry}deg) translateY(${Math.sin(t * 1.5) * 4 * sway}px)`
     if (!S.open) { const hr = (S.lo ?? 0) < .5; strip.style.transformOrigin = hr ? '100% 100%' : '0 100%'; strip.style.transform = `translateZ(1px) rotate(${(hr ? -1 : 1) * S.cut * 7}deg)`; body.style.transform = 'translateZ(1px)'; card.style.transform = 'translateZ(-3px)'; return }
     const u = t - S.t0, s1 = Math.min(u, 1.2)
     strip.style.transform = `translateZ(1px) translate(${120 * s1}px, ${-260 * s1 + 520 * s1 * s1}px) rotateZ(${s1 * 160}deg) rotateX(${s1 * 220}deg)`; strip.style.opacity = String(1 - cl((u - .6) / .4))
@@ -165,9 +165,9 @@ export function StakyLanding() {
         <h2 className="sk-mid rv" style={{ textAlign: 'center' }}><span>it doesn’t talk.</span><span>it does things.</span></h2>
         <div className="sk-star rv">
           <div className="sk-mid2"><p className="sk-lbl" style={{ margin: '0 auto' }}>on staky’s own screen</p><p style={{ margin: '10px auto 0' }}>the weather, a focus timer, the song that’s playing, who wrote you. drawn in fur, right on its face.</p></div>
-          {DV.map(([k, n], i) => { const a = (-90 + i * 60) * Math.PI / 180, r = i % 2 ? 300 : 280
+          {DV.map(([k, n], i) => { const a = (-90 + i * 60) * Math.PI / 180, r = i % 2 ? 1.07 : 1
             return (
-              <div key={k} className="sk-dv" style={{ left: `calc(50% + ${Math.cos(a) * r * 1.18}px)`, top: `calc(50% + ${Math.sin(a) * r}px)`, animationDelay: `-${i * .9}s` }}>
+              <div key={k} className="sk-dv" style={{ ['--x' as string]: (Math.cos(a) * r).toFixed(3), ['--y' as string]: (Math.sin(a) * r).toFixed(3), animationDelay: `-${i * .9}s` }}>
                 <img className="sk-ring" src={TPU_URL} alt="" />
                 <div className="sk-scr"><img src={`/staky/dev/${k}.webp`} alt={`${n} on staky’s screen`} loading="lazy" /></div>
                 <div className="sk-lbl sk-dvl">{n}</div>
@@ -246,7 +246,7 @@ const CSS = `
 .sk-rule { height: 2px; background: var(--b); margin: 0; border: 0; }
 .sk section { padding: 120px 0; }
 .sk-packsec { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
-.sk-stage { position: relative; height: 560px; perspective: 900px; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sk-stage { position: relative; height: 560px; perspective: 900px; display: grid; place-items: center; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .sk-pk { position: relative; width: 236px; height: 330px; transform-style: preserve-3d; }
 .sk-card { position: absolute; left: 30px; top: 58px; width: 176px; height: 240px; transform-style: preserve-3d; }
 .sk-card > div { position: absolute; inset: 0; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -274,7 +274,8 @@ const CSS = `
 .sk-stage.done .sk-again { opacity: 1; pointer-events: auto; } .sk-stage.done .sk-pkhint { opacity: 0; }
 .sk-star { position: relative; height: 760px; margin-top: 30px; }
 .sk-mid2 { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; width: 300px; }
-.sk-dv { position: absolute; width: 210px; height: 210px; margin: -105px; animation: sk-fl 6s ease-in-out infinite; }
+.sk-star { --R: 280px; --sx: 1.18; --sy: 1; --oy: 0px; }
+.sk-dv { position: absolute; left: calc(50% + var(--x) * var(--R) * var(--sx)); top: calc(50% + var(--oy) + var(--y) * var(--R) * var(--sy)); width: 210px; height: 210px; margin: -105px; animation: sk-fl 6s ease-in-out infinite; }
 .sk-ring { position: absolute; left: -32px; top: -32px; width: 274px; height: 274px; max-width: none; pointer-events: none; }
 .sk-scr { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px; border-radius: 50%; overflow: hidden; background: #000; }
 .sk-scr img { width: 100%; height: 100%; display: block; }
@@ -292,7 +293,8 @@ const CSS = `
 @media (max-width: 900px) {
   .sk-hero, .sk-packsec { grid-template-columns: 1fr; } .sk-3d { order: -1; max-height: 52vh; } .sk-steps { grid-template-columns: 1fr; gap: 30px; }
   .sk-turn { grid-template-columns: 1fr; } .sk-turn canvas { max-width: 420px; margin: 0 auto; } .sk-turn > div:nth-child(2) { order: -1; } .sk-r { text-align: left; }
-  .sk-star { height: 640px; transform: scale(.62); margin: -110px -40% -120px; } .sk-join { flex-direction: column; } .sk-join input[type=email] { flex: none; width: 100%; } .sk-join .sk-btn { width: 100%; } .sk section { padding: 80px 0; }
+  .sk-star { --R: 112px; --sx: 1; --sy: 1.28; --oy: 36px; height: 540px; margin-top: 28px; } .sk-mid2 { position: static; transform: none; width: 100%; margin: 0 auto 10px; } .sk-dv { scale: .5; } .sk-dvl { font-size: 22px; top: 222px; }
+  .sk-stage { height: 460px; --pks: .95; } .sk-join { flex-direction: column; } .sk-join input[type=email] { flex: none; width: 100%; } .sk-join .sk-btn { width: 100%; } .sk section { padding: 80px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sk-dv, .sk-pkhint i { animation: none; } .sk .rv { opacity: 1; transform: none; transition: none; } }
 `
