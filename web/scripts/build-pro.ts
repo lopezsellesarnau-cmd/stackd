@@ -11,6 +11,7 @@
 // mac/StackD-Ship.zip, StackD-Sale.zip, StackD-Errors.zip, StackD-Zip.zip   Ship, Sale, Errors and Zip for Mac
 // mac/StackD-Bunny.zip, StackD-Commit-garden.zip                          Bunny and Commit garden for Mac
 // mac/StackD-Token-meter.zip                                              Token meter for Mac
+// mac/StackD-Dock-Player.zip                                              Dock Player for Mac
 // After it: node scripts/sync-zips.mjs --upload (for figma.zip and stackd-pro.zip), then upload stackd-pro.zip to Polar.
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
@@ -55,6 +56,7 @@ cpSync(join(ROOT, 'zip-mac/release/StackD-Zip.zip'), join(pro, 'mac/StackD-Zip.z
 cpSync(join(ROOT, 'bunny-mac/release/StackD-Bunny.zip'), join(pro, 'mac/StackD-Bunny.zip'))
 cpSync(join(ROOT, 'garden-mac/release/StackD-Commit-garden.zip'), join(pro, 'mac/StackD-Commit-garden.zip'))
 cpSync(join(ROOT, 'tokens-mac/release/StackD-Token-meter.zip'), join(pro, 'mac/StackD-Token-meter.zip'))
+cpSync(join(ROOT, 'dockplayer-mac/release/StackD-Dock-Player.zip'), join(pro, 'mac/StackD-Dock-Player.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -100,6 +102,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Commit-garden.zip\`: StackD Commit garden, a small lavender planet on your desktop. Every commit you make in the repos you choose plants the next bush in the row; days without one and the lavender droops. Drag it to turn it, hover a bush for its commit, drag the line under it to move it. Open it the same way: on first launch it asks for the folder where your projects live. It needs Git (the Command Line Tools). It lives in the menu bar (the flower).
 
 \`mac/StackD-Token-meter.zip\`: StackD Token meter, a rail of rings on the right edge of your screen with what your Claude usage costs today, one ring per model. Tap a ring for what it spent and what is left, tap the gear for the table. It reads Claude Code's logs at API rates; add an Anthropic Admin key (Budgets) for what your API organisation really paid this month. It lives in the menu bar (the gauge, with today's total).
+
+\`mac/StackD-Dock-Player.zip\`: StackD Dock Player, the album cover of what you are playing right inside your Dock, with pause (a ring fills as the song plays) and next. It works with Spotify and Apple Music. Open it the same way: on first launch it asks for Accessibility (to find its spot in the Dock) and, when a song plays, to control your music app. It adds a gap to your Dock, so the Dock restarts once when you open it and once when you quit it. It lives in the menu bar (the music note).
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.

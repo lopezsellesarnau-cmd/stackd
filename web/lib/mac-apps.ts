@@ -1,6 +1,6 @@
 // The StackD apps for the Mac: one page each at /mac/<slug>. All come with StackD Pro, except the free ones (free: true).
 export type MacApp = {
-  slug: 'tokens' | 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
+  slug: 'dock' | 'tokens' | 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -14,6 +14,23 @@ export type MacApp = {
 }
 
 export const MAC_APPS: MacApp[] = [
+  {
+    slug: 'dock',
+    name: 'StackD Dock Player',
+    component: 'dock',
+    tile: 'radial',
+    icon: 'a music note',
+    line: 'The album cover of what you are playing, right inside your Dock, with pause and next.',
+    about: 'A small player that lives inside your Dock, next to your apps. It makes a gap in the Dock and sits in it, with the Dock\'s own glass around it: the album cover of the song playing in Spotify or Apple Music, a pause button with a ring that fills as the song plays, and next. Skip a song and the new cover slides in.',
+    features: [
+      ['Really in the Dock', 'It adds a gap to your Dock (right after the divider, before the Bin) and sits exactly on it, at the size of your icons. The Dock makes room for it like for any app. Quit it and the gap goes away.'],
+      ['Spotify and Apple Music', 'It reads the song from whichever is playing and follows it at once: new cover, ring and pause state. Click the cover to bring the player to the front.'],
+      ['Quiet when nothing plays', 'Pause and the last cover stays in its spot, dimmed, with a play button to pick up where you left off.'],
+      ['Light and private', 'No account and nothing leaves your Mac. It asks once for Accessibility (to find its gap in the Dock) and to control your music app. Works with the Dock at the bottom of the screen.'],
+    ],
+    size: '190 KB',
+    code: false,
+  },
   {
     slug: 'tokens',
     name: 'StackD Token meter',
