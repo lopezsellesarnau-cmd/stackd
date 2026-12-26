@@ -13,8 +13,8 @@
   #note { color: #fff8; margin: 0 0 6px; max-width: 1000px }
   #how { color: #fff6; margin: 0 0 14px; max-width: 1000px; font-size: 12px }
   .wrap { width: min(100%, 1100px); aspect-ratio: 960/600; position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #fff2; user-select: none }
-  #desk { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; overflow: hidden; background: #e9e7e3 }
-  #desk.dark { background: radial-gradient(120% 90% at 85% 100%, #f0a77d 0%, #b0789f 32%, #5262a0 62%, #23304f 100%) }
+  #desk { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; overflow: hidden; background: #1d2414 url(/wallpapers/desk-real.jpg) center bottom/cover }
+  #desk.dark { background: #1d2414 url(/wallpapers/desk-real.jpg) center bottom/cover }
   .menubar { position: absolute; inset: 0 0 auto; height: 24px; background: #fff8; backdrop-filter: blur(20px); display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 13px; z-index: 5; color: #141310 }
   #desk.dark .menubar { background: #0003; color: #fff }
   .menubar .r { margin-left: auto }
@@ -524,7 +524,8 @@ document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => pick(b.da
 $('bg').onclick = (e) => { $('desk').classList.toggle('dark'); e.target.classList.toggle('on') }
 R.g.copy(ground(520, 420))
 pick(look)
-if (q.has('dark')) { $('desk').classList.add('dark'); $('bg').classList.add('on') }
+// dark menu bar and labels by default: the desktop behind is the real (dark) one
+if (!q.has('light')) { $('desk').classList.add('dark'); $('bg').classList.add('on') }
 // ?pose=name&t=s freezes a pose (for pictures); &face=radians turns it
 if (q.get('pose')) { demo = q.get('pose'); R.state = demo; mouse = { x: 560, y: 368 } }
 if (q.get('face')) { R.face = R.yaw = +q.get('face') }
