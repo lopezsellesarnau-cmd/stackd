@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // /staky is a static page (three.js, one HTML file) in public/staky/brand
+  async rewrites() {
+    return [{ source: '/staky', destination: '/staky/brand/index.html' }]
+  },
   // The shop used to live at /components; it is the home page now
   async redirects() {
     return [
