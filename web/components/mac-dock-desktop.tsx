@@ -1,4 +1,5 @@
-// StackD Dock Player on a Mac screen, playing by itself: the camera moves in on the Dock's right end, the cursor
+// StackD Dock Player on a real Mac screen (a capture of the wallpaper and Dock, public/demos/dock-lib/desktop.jpg), playing by
+// itself with public domain paintings as covers: the camera moves in on the Dock's right end, the cursor
 // presses play (the cover gets its colour back and the ring fills), skips twice (the new cover slides in), then pauses.
 // It is public/demos/dock.html in its ?embed mode; ?still is the preview image (public/components/dock-mac.jpg).
 export function MacDockDesktop() {
