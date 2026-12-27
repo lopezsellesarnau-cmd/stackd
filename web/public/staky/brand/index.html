@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staky | A small friend with a face</title>
-<meta name="description" content="A round screen in a black oval case, with a fabric face and two eyes that follow you. 32 faces. No app, no wifi. Join the list for Drop 01.">
+<meta name="description" content="A round screen in a stone-cut case, white or black, with a fabric face and two eyes that follow you. Crafted in Europe, assembled by hand in Europe. Join the list for Drop 01.">
 <link rel="canonical" href="https://www.stackd.codes/staky">
 <meta property="og:type" content="website"><meta property="og:url" content="https://www.stackd.codes/staky"><meta property="og:site_name" content="StackD">
-<meta property="og:title" content="Staky | A small friend with a face"><meta property="og:description" content="A round screen in a black oval case, with a fabric face and two eyes that follow you. 32 faces. No app, no wifi. Join the list for Drop 01."><meta property="og:image" content="https://www.stackd.codes/staky/og.png">
+<meta property="og:title" content="Staky | A small friend with a face"><meta property="og:description" content="A round screen in a stone-cut case, white or black, with a fabric face and two eyes that follow you. Crafted in Europe, assembled by hand in Europe. Join the list for Drop 01."><meta property="og:image" content="https://www.stackd.codes/staky/og.png">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#08111f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,400;112,600&display=swap" rel="stylesheet">
@@ -48,6 +48,19 @@
   .case .stage { position: absolute; inset: 0 0 150px 0; }
   .case .copy { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(620px, 86vw); }
   .case .row { position: absolute; left: 34px; right: 34px; bottom: 30px; }
+  .case .copy { bottom: 128px; }
+  .made { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(620px, 86vw); text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+
+  /* white / black finish picker */
+  .finish { display: flex; align-items: center; gap: 6px; margin-top: 22px; font-size: 12px; }
+  .finish span { margin-right: 8px; font-weight: 600; }
+  .finish button { font: inherit; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; cursor: pointer;
+    border: 1px solid #0c1220; border-radius: 99px; padding: 8px 14px 8px 30px; background: #fff; color: #0c1220; position: relative; }
+  .finish button::before { content: ''; position: absolute; left: 9px; top: 50%; width: 13px; height: 13px; margin-top: -6.5px; border-radius: 50%; border: 1px solid #0c1220; }
+  .finish button[data-c="white"]::before { background: #f1efea; } .finish button[data-c="black"]::before { background: #0b0c0f; }
+  .finish button.on { background: #0c1220; color: #fff; }
+  .finish button.on::before { border-color: #fff; }
+  .case-finish { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); margin: 0; z-index: 3; }
 
 
   /* 03 the wardrobe: editorial grid of round screens */
@@ -115,7 +128,9 @@
     .case .h1 { top: 74px !important; left: 20px !important; }
     .case .h2 { top: 74px !important; right: 20px !important; left: auto !important; }
     .case .h3 { top: auto !important; bottom: 190px !important; left: 20px !important; }
-    .case .stage { inset: 120px 0 220px 0; }
+    .case .stage { inset: 120px 0 250px 0; }
+    .case .copy { bottom: 150px; } .made { bottom: 70px; }
+    .case-finish { top: 118px; }
     .details .hud { top: 14% !important; }
     .block { padding: 0 20px; } .label { left: 20px; } .label.r { right: 20px; }
     .hero .row, .case .row, .frow { left: 20px; right: 20px; }
@@ -142,8 +157,9 @@
   <div class="label r">The friend</div>
   <div class="text">
     <h2>A face that looks back</h2>
-    <p class="just">Staky is a small round screen in a pocket case. It has two eyes that follow you and a body dressed in fabric designs. Tap it and it changes clothes. No app and no wifi. You charge it with USB-C and it stays with you.</p>
+    <p class="just">Staky is a small round screen in a case cut like a piece of marble. It has two eyes that follow you and a body dressed in fabric designs. Tap it and it changes clothes. No app and no wifi. You charge it with USB-C and it stays with you.</p>
     <div class="spaced"><span>Face</span><span>·</span><span>Eyes</span><span>·</span><span>Clothes</span></div>
+    <div class="finish" data-finish><span>Finish</span><button data-c="white">White</button><button data-c="black">Black</button></div>
   </div>
   <div class="stage">
     <canvas class="gl" id="friend"></canvas>
@@ -156,13 +172,15 @@
   <div class="label">02</div>
   <div class="label r">The case</div>
   <div class="stage"><canvas class="gl" id="case"></canvas></div>
-  <div class="hud ui h1" style="top: 24%; left: 9%;">X: <b>61</b> &nbsp; Y: <b>67</b> &nbsp; Z: <b>18</b> mm</div>
-  <div class="hud ui h2" style="top: 34%; right: 9%;">Black ABS<br>Acetone smoothed</div>
+  <div class="hud ui h1" style="top: 24%; left: 9%;">X: <b>67</b> &nbsp; Y: <b>118</b> &nbsp; Z: <b>22</b> mm</div>
+  <div class="hud ui h2" style="top: 34%; right: 9%;"><span id="finishName">White</span> stone<br>Gloss finish</div>
   <div class="hud ui h3" style="bottom: 30%; left: 12%;">Snap lid<br>No screws</div>
   <div class="ui">
-    <div class="copy just">One oval shape, printed in black ABS and smoothed until it shines. The lid snaps shut by hand and a hole at the top takes a keyring or a cord.</div>
-    <div class="row spaced"><span>Oval</span><span>·</span><span>Edition 01</span></div>
+    <div class="copy just">Shaped like a broken block of marble, with sharp breaks, a fine stone grain and a polished ring around the screen. White or black, with a gloss finish. The lid snaps shut by hand and a hole at the top takes a carabiner.</div>
+    <div class="made">Crafted in Europe. Assembled by hand in Europe.</div>
+    <div class="row spaced"><span>Stone</span><span>·</span><span>Edition 01</span></div>
   </div>
+  <div class="finish case-finish" data-finish><span>Finish</span><button data-c="white">White</button><button data-c="black">Black</button></div>
 </section>
 
 <section class="block wardrobe up">
@@ -192,9 +210,10 @@
       <div><dt>Brain</dt><dd>RP2350 chip</dd></div>
       <div><dt>Senses</dt><dd>6-axis motion sensor, real-time clock</dd></div>
       <div><dt>Battery</dt><dd>320 mAh LiPo, charges over USB-C</dd></div>
-      <div><dt>Case</dt><dd>Black ABS, acetone smoothed, snap lid</dd></div>
-      <div><dt>Size</dt><dd>61 × 67 × 18 mm</dd></div>
-      <div><dt>Hang it</dt><dd>Hole for a keyring or a cord</dd></div>
+      <div><dt>Case</dt><dd>Stone-cut shell, gloss finish, white or black, snap lid</dd></div>
+      <div><dt>Size</dt><dd>67 × 118 × 22 mm</dd></div>
+      <div><dt>Hang it</dt><dd>Hole at the top for a carabiner</dd></div>
+      <div><dt>Made</dt><dd>Crafted in Europe, assembled by hand in Europe</dd></div>
       <div><dt>Wireless</dt><dd>None. No app, no wifi, no bluetooth</dd></div>
     </dl>
   </div>
@@ -212,7 +231,7 @@
       <button type="submit">Join <span>→</span></button>
     </form>
     <div class="msg" id="msg">&nbsp;</div>
-    <div class="hud" style="position: static; display: inline-block; margin-top: 18px;">Edition: <b>01</b> &nbsp; Run: <b>Numbered</b> &nbsp; Ships: <b>2027</b></div>
+    <div class="hud" style="position: static; display: inline-block; margin-top: 18px;">Edition: <b>01</b> &nbsp; Run: <b>Numbered</b> &nbsp; Made: <b>Europe</b> &nbsp; Ships: <b>2027</b></div>
   </div>
   <div class="ui up">
     <div class="frow spaced"><span>© 2027 Staky<sup>®</sup></span><span>Drop 01</span><span>Made to stay</span></div>
@@ -229,7 +248,6 @@
 import * as THREE from 'three';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 // 1D squared distance transform (Felzenszwalb), used per row and per column
@@ -342,12 +360,52 @@ function studio(light) {
 const glossy = () => new THREE.MeshPhysicalMaterial({
   color: 0x08090b, metalness: .5, roughness: .2, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2.2,
 });
-const abs = () => new THREE.MeshPhysicalMaterial({
-  color: 0x0b0c0f, metalness: .15, roughness: .28, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.8,
-});
+// the case: stone grain (fine bump, projected from 3 sides so no face stretches) under a gloss finish. White or black.
+const FINISH = { white: { color: 0xf3f1ec, env: .55 }, black: { color: 0x0b0c0f, env: 1.6 } };
+let finish = localStorage.getItem('staky-finish') === 'black' ? 'black' : 'white';
+const grain = (() => {
+  const W = 1024, c = document.createElement('canvas'); c.width = c.height = W;
+  const x = c.getContext('2d'); let r = 99; const rnd = () => ((r = Math.imul(r ^ (r >>> 15), 2246822519) + 0x9e3779b9 >>> 0) / 4294967296);
+  x.fillStyle = '#808080'; x.fillRect(0, 0, W, W);
+  for (let i = 0; i < 9000; i++) {
+    const px = rnd() * W, py = rnd() * W, rad = .8 + rnd() * rnd() * 3, dark = rnd() < .8;
+    for (const ox of [0, -W, W]) for (const oy of [0, -W, W]) {
+      const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, rad);
+      g.addColorStop(0, dark ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.35)'); g.addColorStop(.65, dark ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(128,128,128,0)');
+      x.fillStyle = g; x.fillRect(px + ox - rad, py + oy - rad, rad * 2, rad * 2);
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+const stones = [];
+const abs = () => {
+  const f = FINISH[finish];
+  const m = new THREE.MeshPhysicalMaterial({ color: f.color, roughness: .38, metalness: 0, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: f.env, bumpMap: grain, bumpScale: 1.6 });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
+    const tri = `
+      float triH( vec3 p ) {
+        vec3 w = pow( abs( normalize( vON ) ), vec3( 4.0 ) ); w /= ( w.x + w.y + w.z );
+        float s = 1.0 / 40.0;
+        return texture2D( bumpMap, p.yz * s + vec2( .13, .71 ) ).x * w.x + texture2D( bumpMap, p.zx * s + vec2( .57, .29 ) ).x * w.y + texture2D( bumpMap, p.xy * s ).x * w.z;
+      }
+      vec2 dHdxy_fwd() { float H = triH( vOP ); return bumpScale * vec2( triH( vOP + dFdx( vOP ) ) - H, triH( vOP + dFdy( vOP ) ) - H ); }`;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;')
+      .replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vec2 dHdxy_fwd\(\) \{[\s\S]*?return vec2\( dBx, dBy \);\s*\}/, tri));
+  };
+  stones.push(m); return m;
+};
+function setFinish(c) {
+  finish = c; localStorage.setItem('staky-finish', c);
+  for (const m of stones) { m.color.set(FINISH[c].color); m.envMapIntensity = FINISH[c].env; }
+  document.querySelectorAll('[data-finish] button').forEach((b) => b.classList.toggle('on', b.dataset.c === c));
+  document.getElementById('finishName').textContent = c === 'white' ? 'White' : 'Black';
+}
+document.querySelectorAll('[data-finish] button').forEach((b) => b.addEventListener('click', () => setFinish(b.dataset.c)));
 
 // a canvas with its own renderer + light studio; obj is a THREE.Group. spin: turns on its own. Grab to spin/tilt.
-function mountViewer(canvas, obj, { spin = true, dist = 7.5, fitW = 0, onFrame } = {}) {
+function mountViewer(canvas, obj, { spin = true, dist = 7.5, fitW = 0, onFrame, lights = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -356,6 +414,10 @@ function mountViewer(canvas, obj, { spin = true, dist = 7.5, fitW = 0, onFrame }
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio(true), .02).texture;
   const group = new THREE.Group(); group.add(obj); scene.add(group);
+  if (lights) {   // the stone needs neutral light: the chrome studio alone turns white into blue-grey
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xc9c6c0, 1.5));
+    const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-3, 4, 5); scene.add(key);
+  }
 
   let drag = null, vel = spin ? .55 : 0, yaw = 0, tilt = 0, last = 0, visible = true, moved = 0;
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; moved = 0; vel = 0; last = performance.now(); canvas.setPointerCapture(e.pointerId); });
@@ -399,38 +461,23 @@ const face = new FontFace('st-logo', 'url(/staky/brand/fonts/Shrikhand.ttf)');  
 await face.load(); document.fonts.add(face);
 { const g = new THREE.Group(), m = new THREE.Mesh(balloon('st-logo', 0), glossy()); m.scale.setScalar(2.9 / 3); g.add(m); mountViewer(document.getElementById('heroLogo'), g, { fitW: 3.5 }); }
 
-// ---- the oval case (final shape, from case/staky-shapes-143.scad) and the 1.43" round screen
-const stl = (url) => new Promise((res) => new STLLoader().load(url, (g) => res(toCreasedNormals(g, Math.PI / 5))));
-const [caseGeo, lidGeo] = await Promise.all([stl('/staky/brand/3d/oval-case.stl'), stl('/staky/brand/3d/oval-lid.stl')]);
-const MM = 2.6 / 67;                        // 67 mm tall case -> 2.6 units
+// ---- the rock case (final shape: staky/case/staky-rock.scad, seed 4242) and the 1.43" round screen
+const stl = (url) => new Promise((res) => new STLLoader().load(url, (g) => res(toCreasedNormals(g, Math.PI / 4))));
+const [caseGeo, lidGeo] = await Promise.all([stl('/staky/brand/3d/rock-shell.stl'), stl('/staky/brand/3d/rock-lid.stl')]);
+const MM = 3.0 / 118;                       // 118 mm tall case -> 3 units
 caseGeo.computeBoundingBox();
 const C = new THREE.Vector3(); caseGeo.boundingBox.getCenter(C);
 
-// die-cut stickers (stickers/make_stickers.py) on the empty flat front of the oval. SCAD mm: [name, x, y, size, turn deg]
-const STICKERS = [['wordmark', -18.5, -22.5, 14, -38], ['eyes', 13.5, 25.5, 9.5, 12], ['star', -5.5, -28, 7.5, 15], ['drop', 25.5, 12.5, 9.5, 28]];
-const loader = new THREE.TextureLoader();
-const stickerTex = Object.fromEntries(STICKERS.map(([n]) => { const t = loader.load('/staky/brand/stickers/sticker-' + n + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return [n, t]; }));
-function addStickers(inner, caseMesh) {
-  caseMesh.updateMatrixWorld(true);
-  STICKERS.forEach(([n, x, y, size, turn], i) => {
-    const geo = new DecalGeometry(caseMesh, new THREE.Vector3(x, y, 0), new THREE.Euler(0, Math.PI, THREE.MathUtils.degToRad(turn)), new THREE.Vector3(size, size, 3));
-    const m = new THREE.MeshPhysicalMaterial({ map: stickerTex[n], transparent: true, alphaTest: .4, roughness: .42, clearcoat: .35, clearcoatRoughness: .3,
-      envMapIntensity: .9, emissive: 0xffffff, emissiveMap: stickerTex[n], emissiveIntensity: .45, polygonOffset: true, polygonOffsetFactor: -4 - i, depthWrite: true });
-    const d = new THREE.Mesh(geo, m); d.name = 'sticker-' + n; inner.add(d);
-  });
-}
-
-function ovalStaky(screenMat, { stickers = false } = {}) {
-  const inner = new THREE.Group();          // SCAD coordinates: front at z = 0, back at z = 17.8
+function rockStaky(screenMat) {
+  const inner = new THREE.Group();          // SCAD coordinates: ring top at z = 0, glass at z = 0.8, back at z = 21.8
   const caseMesh = new THREE.Mesh(caseGeo, abs()); caseMesh.name = 'case';
   const lidMesh = new THREE.Mesh(lidGeo, abs()); lidMesh.name = 'lid';
   inner.add(caseMesh, lidMesh);
-  if (stickers) addStickers(inner, caseMesh);
   const disc = new THREE.Mesh(new THREE.CircleGeometry(23, 128), screenMat);
-  disc.position.z = 1.25; disc.rotation.y = Math.PI; disc.name = 'screen'; inner.add(disc);              // the AMOLED, facing the front
+  disc.position.z = .84; disc.rotation.y = Math.PI; disc.name = 'screen'; inner.add(disc);              // the AMOLED, facing the front
   const glass = new THREE.Mesh(new THREE.CircleGeometry(23, 128), new THREE.MeshPhysicalMaterial({
     color: 0, transparent: true, opacity: .18, roughness: .03, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.6 }));
-  glass.position.z = 1.21; glass.rotation.y = Math.PI; inner.add(glass);
+  glass.position.z = .81; glass.rotation.y = Math.PI; inner.add(glass);
   inner.position.set(-C.x, -C.y, -C.z);
   const turn = new THREE.Group(); turn.add(inner); turn.rotation.y = Math.PI;      // front (z = 0) towards the camera
   const out = new THREE.Group(); out.add(turn); out.scale.setScalar(MM);
@@ -495,9 +542,9 @@ function drawFace(dt) {
 }
 const hx = document.getElementById('hx'), hy = document.getElementById('hy'), wear = document.getElementById('wear');
 const friendCanvas = document.getElementById('friend');
-const friendStaky = ovalStaky(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), { stickers: true });
+const friendStaky = rockStaky(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
 mountViewer(friendCanvas, friendStaky, {
-  spin: false, dist: 6.2, fitW: 3.2,
+  spin: false, dist: 6.2, fitW: 3.2, lights: true,
   onFrame(dt, t, g) {
     drawFace(dt);
     g.rotation.y += px * .35; g.rotation.x += py * .22;                 // turns a little towards you
@@ -506,7 +553,7 @@ mountViewer(friendCanvas, friendStaky, {
 });
 friendCanvas.addEventListener('tap', () => { fi = (fi + 1) % FACES.length; swap = 1; wear.textContent = FACES[fi][1]; });
 
-// press G: download the stickered Staky (case, lid, stickers, screen with the current face) as a GLB for reels and videos
+// press G (local only): download the Staky (case, lid, screen with the current face) as a GLB for reels and videos
 function exportGLB(save) {
   const copy = friendStaky.clone(true); copy.position.set(0, 0, 0); copy.rotation.set(0, 0, 0); copy.scale.setScalar(.001);   // real size: mm -> metres
   new GLTFExporter().parse(copy, (glb) => {
@@ -516,7 +563,7 @@ function exportGLB(save) {
 addEventListener('keydown', (e) => {
   if (e.key !== 'g' && e.key !== 'G') return;
   if (!(location.hostname === '127.0.0.1' || location.hostname === 'localhost' || location.search.includes('glb'))) return;
-  exportGLB((glb) => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })), download: 'staky-oval-stickers.glb' }); a.click(); });
+  exportGLB((glb) => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })), download: 'staky-rock-' + finish + '.glb' }); a.click(); });
 });
 
 
@@ -558,36 +605,37 @@ let wb = 0;
   const caseM = new THREE.Mesh(caseGeo, abs()); add(caseM, 0);
   const scr = new THREE.Group();                                          // glass + AMOLED module, 46 mm, 5 mm thick
   const mod = new THREE.Mesh(new THREE.CylinderGeometry(23, 23, 5, 96), new THREE.MeshPhysicalMaterial({ color: 0x0a0a0c, roughness: .3, metalness: .4 }));
-  mod.rotation.x = Math.PI / 2; mod.position.z = 3.7; scr.add(mod);
+  mod.rotation.x = Math.PI / 2; mod.position.z = 3.3; scr.add(mod);
   const face2 = new THREE.Mesh(new THREE.CircleGeometry(23, 128), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-  face2.rotation.y = Math.PI; face2.position.z = 1.18; scr.add(face2); add(scr, 1);
+  face2.rotation.y = Math.PI; face2.position.z = .78; scr.add(face2); add(scr, 1);
   const pcb = new THREE.Group();                                          // board: blue PCB, chips, USB-C
   const board = new THREE.Mesh(new THREE.CylinderGeometry(22.5, 22.5, 1.2, 96), new THREE.MeshPhysicalMaterial({ color: 0x5f86ad, roughness: .55 }));
-  board.rotation.x = Math.PI / 2; board.position.z = 7; pcb.add(board);
-  const chip = (w, h, x, y, c = 0x16171a) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.1), new THREE.MeshPhysicalMaterial({ color: c, roughness: .4 })); m.position.set(x, y, 8.1); pcb.add(m); };
+  board.rotation.x = Math.PI / 2; board.position.z = 6.6; pcb.add(board);
+  const chip = (w, h, x, y, c = 0x16171a) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.1), new THREE.MeshPhysicalMaterial({ color: c, roughness: .4 })); m.position.set(x, y, 7.7); pcb.add(m); };
   chip(7, 7, -4, 3); chip(4, 4, 6, 6); chip(5, 3, 7, -3); chip(3, 3, -9, -4); chip(9, 3.4, 0, -19, 0xc9ccd2);
   add(pcb, 2);
   const bat = new THREE.Mesh(new THREE.BoxGeometry(25.5, 37, 4.3), new THREE.MeshPhysicalMaterial({ color: 0xc8ccd3, metalness: .6, roughness: .35 }));
-  bat.position.z = 13.8; add(bat, 3);
+  bat.position.z = 13.4; add(bat, 3);
   const lidM = new THREE.Mesh(lidGeo, abs()); add(lidM, 4);
   inner.position.set(-C.x, -C.y, -C.z);
-  const turn = new THREE.Group(); turn.add(inner); turn.rotation.set(.18, Math.PI - .82, 0);   // three-quarter from the front: face visible, layers spread to the back
+  const turn = new THREE.Group(); turn.add(inner); turn.rotation.set(.22, Math.PI - 1.15, 0);   // three-quarter from the front: face visible, layers spread to the back
   const out = new THREE.Group(); out.add(turn); out.scale.setScalar(MM * .78);
   const sec = document.getElementById('detailsSec');
   let open = 0;
-  mountViewer(document.getElementById('exploded'), out, { spin: false, dist: 8.4, fitW: 4.2, onFrame(dt) {
+  mountViewer(document.getElementById('exploded'), out, { spin: false, dist: 8.4, fitW: 4.2, lights: true, onFrame(dt) {
     const r = sec.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight - r.top) / (innerHeight * .9)));
     open += (p - open) * Math.min(1, dt * 4);
     const e = open * open * (3 - 2 * open);
-    const OFF = [-22, 4, 20, 33, 48];                                   // mm each layer travels (case forward, the rest back)
+    const OFF = [-34, 2, 26, 46, 74];                                   // mm each layer travels (case forward, the rest back)
     layers.forEach((o) => { o.position.z = o.userData.z + OFF[o.userData.i] * e; });
-    inner.position.z = -C.z - 13 * e;                                    // keep the middle of the stack centred
+    inner.position.z = -C.z - 20 * e;                                    // keep the middle of the stack centred
     drawFace(dt);
   } });
 }
 
 // ---- 02 the case: spinning like the title, screen off
-mountViewer(document.getElementById('case'), ovalStaky(new THREE.MeshPhysicalMaterial({ color: 0x020203, roughness: .1, clearcoat: 1 })), { dist: 8, fitW: 3.6 });
+mountViewer(document.getElementById('case'), rockStaky(new THREE.MeshPhysicalMaterial({ color: 0x020203, roughness: .1, clearcoat: 1 })), { dist: 8, fitW: 3.6, lights: true });
+setFinish(finish);
 </script>
 <script>
 // join the list: POST /api/waitlist (the stackd.codes route). On the local sketch there is no API: show the success state as a preview.
