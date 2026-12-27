@@ -173,7 +173,7 @@
   <div class="label r">The case</div>
   <div class="stage"><canvas class="gl" id="case"></canvas></div>
   <div class="hud ui h1" style="top: 24%; left: 9%;">X: <b>67</b> &nbsp; Y: <b>118</b> &nbsp; Z: <b>22</b> mm</div>
-  <div class="hud ui h2" style="top: 34%; right: 9%;"><span id="finishName">White</span> stone<br>Gloss finish</div>
+  <div class="hud ui h2" style="top: 34%; right: 9%;"><span id="finishName">Black</span> stone<br>Gloss finish</div>
   <div class="hud ui h3" style="bottom: 30%; left: 12%;">Snap lid<br>No screws</div>
   <div class="ui">
     <div class="copy just">Shaped like a broken block of marble, with sharp breaks, a fine stone grain and a polished ring around the screen. White or black, with a gloss finish. The lid snaps shut by hand and a hole at the top takes a carabiner.</div>
@@ -362,7 +362,7 @@ const glossy = () => new THREE.MeshPhysicalMaterial({
 });
 // the case: stone grain (fine bump, projected from 3 sides so no face stretches) under a gloss finish. White or black.
 const FINISH = { white: { color: 0xf3f1ec, env: .55 }, black: { color: 0x0b0c0f, env: 1.6 } };
-let finish = localStorage.getItem('staky-finish') === 'black' ? 'black' : 'white';
+let finish = 'black';                       // every visit starts in black
 const grain = (() => {
   const W = 1024, c = document.createElement('canvas'); c.width = c.height = W;
   const x = c.getContext('2d'); let r = 99; const rnd = () => ((r = Math.imul(r ^ (r >>> 15), 2246822519) + 0x9e3779b9 >>> 0) / 4294967296);
@@ -397,7 +397,7 @@ const abs = () => {
   stones.push(m); return m;
 };
 function setFinish(c) {
-  finish = c; localStorage.setItem('staky-finish', c);
+  finish = c;
   for (const m of stones) { m.color.set(FINISH[c].color); m.envMapIntensity = FINISH[c].env; }
   document.querySelectorAll('[data-finish] button').forEach((b) => b.classList.toggle('on', b.dataset.c === c));
   document.getElementById('finishName').textContent = c === 'white' ? 'White' : 'Black';
@@ -577,7 +577,7 @@ FACES.forEach(([k, name, eye], i) => {
     + '<span class="nm"><span>' + name + '</span><span>' + (i % 2 ? '·' : '+') + '</span></span>';
   c.onclick = () => { fi = i; swap = 1; wear.textContent = name; mark(); friendCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   grid.appendChild(c);
-  c.querySelectorAll('b').forEach((b) => { b.style.background = eye; wEyes.push(b); });
+  c.querySelectorAll('b').forEach((b, k) => { b.style.background = eye; b.cell = i; b.side = k ? 1 : -1; wEyes.push(b); });
 });
 
 // show all / show less: the button is sticky, so "show less" stays on screen while the full grid is open
@@ -589,11 +589,18 @@ moreBtn.onclick = () => {
 };
 const mark = () => [...grid.children].forEach((c, j) => c.classList.toggle('on', j === fi));
 friendCanvas.addEventListener('tap', mark); mark();
-let wb = 0;
-(function eyesLoop() {
-  wb = wb > 0 ? wb - 1 : (Math.random() < .004 ? 9 : 0);                  // blink together, now and then
-  const ox = ex * 6, oy = ey * 5, lid = wb > 0 ? .15 : 1;
-  wEyes.forEach((b, j) => { const s = j % 2 ? 1 : -1; b.style.left = (50 + s * 14.2 + ox - 5.9) + '%'; b.style.top = (37 + oy + 11.8 * (1 - lid)) + '%'; b.style.height = 23.6 * lid + '%'; });
+// blink as a wave: No. 01 first, then 02, 03... each face a moment after the one before
+const WAVE_STEP = .07, BLINK = .18;
+let wave = -1, prevT = 0;
+(function eyesLoop(now = 0) {
+  const dt = Math.min((now - prevT) / 1000, .05); prevT = now;
+  if (wave < 0) { if (Math.random() < .004) wave = 0; } else { wave += dt; if (wave > FACES.length * WAVE_STEP + BLINK) wave = -1; }
+  const ox = ex * 6, oy = ey * 5;
+  wEyes.forEach((b, j) => {
+    const s = b.side, local = wave < 0 ? -1 : wave - b.cell * WAVE_STEP;
+    const lid = local > 0 && local < BLINK ? 1 - .85 * Math.sin(Math.PI * local / BLINK) : 1;
+    b.style.left = (50 + s * 14.2 + ox - 5.9) + '%'; b.style.top = (37 + oy + 11.8 * (1 - lid)) + '%'; b.style.height = 23.6 * lid + '%';
+  });
   requestAnimationFrame(eyesLoop);
 })();
 
