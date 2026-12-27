@@ -76,7 +76,8 @@
   .scr { position: absolute; left: 50%; top: 50%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -52%); border-radius: 50%;
     background: #000; box-shadow: 0 18px 30px -18px rgba(12,18,32,.55); transition: transform .5s cubic-bezier(.2,.9,.3,1.3); }
   .scr i { position: absolute; inset: 10%; border-radius: 50%; background-size: 118%; background-position: center; }
-  .scr b { position: absolute; top: 37%; width: 11.8%; height: 23.6%; border-radius: 99px; box-shadow: 0 2px 4px rgba(0,0,0,.35); transition: height .08s; }
+  .scr b { position: absolute; top: 37%; width: 11.8%; height: 23.6%; border-radius: 99px; box-shadow: 0 2px 4px rgba(0,0,0,.35); transform-origin: 50% 100%; will-change: transform; }
+  .scr b:nth-of-type(1) { left: 29.9%; } .scr b:nth-of-type(2) { left: 58.3%; }
   .cell:hover .scr { transform: translate(-50%, -52%) scale(1.06) rotate(-4deg); }
   .cell.on { background: #eef2f7; }
   .grid:not(.all) .cell:nth-child(n+9) { display: none; }
@@ -408,7 +409,7 @@ document.querySelectorAll('[data-finish] button').forEach((b) => b.addEventListe
 function mountViewer(canvas, obj, { spin = true, dist = 7.5, fitW = 0, onFrame, lights = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0, 0);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // 2x costs ~1.8x the pixels for almost no visible gain
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
@@ -519,19 +520,24 @@ const FACES = [   // order: neighbours in the 4- and 2-column grids never share 
   ['swirl-red', 'red swirl', '#f5f1e8'],
   ['shag-staky', 'staky shag', '#f5f1e8']];
 const imgs = FACES.map(([k]) => Object.assign(new Image(), { src: '/staky/brand/fabric/' + k + '.webp' }));
-const SC = 1024, sc = document.createElement('canvas'); sc.width = sc.height = SC;
+const SC = 768, sc = document.createElement('canvas');   // shown at ~400 px: 768 is still sharp and far cheaper to upload sc.width = sc.height = SC;
 const sg = sc.getContext('2d'), tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 const ACT = SC / 2 * (36.75 / 46);          // active area radius inside the 46 mm glass
-let fi = 0, swap = 0, px = 0, py = 0, ex = 0, ey = 0, blinkT = 0, nextBlink = 2;
+let fi = 0, swap = 0, px = 0, py = 0, ex = 0, ey = 0, blinkT = 0, nextBlink = 2, drawnFi = -1;
 addEventListener('pointermove', (e) => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 let lastFace = 0;
 function drawFace(dt) {
   const now = performance.now(); if (now - lastFace < 4) return; lastFace = now;   // shared by 01 and 04: draw once per frame
+  nextBlink -= dt;
+  const im0 = imgs[fi], ready = im0.complete && im0.naturalWidth > 0;
+  // nothing changed since the last frame (eyes settled, no blink, no swap flash): keep the texture, skip the upload
+  if (ready && drawnFi === fi && !blinkT && swap <= 0 && nextBlink > 0 && Math.abs(px - ex) + Math.abs(py - ey) < .002) return;
+  drawnFi = ready ? fi : -1;
   sg.fillStyle = '#000'; sg.fillRect(0, 0, SC, SC);
   sg.save(); sg.beginPath(); sg.arc(SC / 2, SC / 2, ACT, 0, Math.PI * 2); sg.clip();
   const im = imgs[fi]; if (im.complete && im.naturalWidth) { const s = ACT * 2.36; sg.drawImage(im, (SC - s) / 2, (SC - s) / 2, s, s); }
   ex += (px - ex) * Math.min(1, dt * 8); ey += (py - ey) * Math.min(1, dt * 8);
-  nextBlink -= dt; if (nextBlink <= 0 && !blinkT) { blinkT = .001; nextBlink = 2.5 + Math.random() * 3; }
+  if (nextBlink <= 0 && !blinkT) { blinkT = .001; nextBlink = 2.5 + Math.random() * 3; }
   let lid = 1; if (blinkT) { blinkT += dt; const b = blinkT / .16; lid = b < .5 ? 1 - b * 1.8 : b < 1 ? .1 + (b - .5) * 1.8 : 1; if (b >= 1) blinkT = 0; }
   const D = ACT * 2, w = D * .148, h = D * .295 * lid, ox = ex * D * .07, oy = ey * D * .06;
   sg.fillStyle = FACES[fi][2]; sg.shadowColor = 'rgba(0,0,0,.35)'; sg.shadowBlur = D * .018; sg.shadowOffsetY = D * .006;
@@ -589,20 +595,39 @@ moreBtn.onclick = () => {
 };
 const mark = () => [...grid.children].forEach((c, j) => c.classList.toggle('on', j === fi));
 friendCanvas.addEventListener('tap', mark); mark();
-// blink as a wave: No. 01 first, then 02, 03... each face a moment after the one before
+// wardrobe eyes: every face looks at the cursor from where it sits in the grid, and they blink as a wave
+// (No. 01 first, then 02, 03...). Light on purpose: transforms only (no layout), only the faces on screen,
+// and the loop stops when nothing moves, so the page stays cool even with 32 faces.
 const WAVE_STEP = .07, BLINK = .18;
-let wave = -1, prevT = 0;
-(function eyesLoop(now = 0) {
+const cells = [...grid.children].map((c, i) => ({ c, i, eyes: [...c.querySelectorAll('b')], x: 0, y: 0, cx: 0, cy: 0, w: 0, lid: 1 }));
+let mx = innerWidth / 2, my = innerHeight / 2, wave = -1, prevT = 0, running = false, gridOn = false, blinkTimer = 0;
+const measure = () => cells.forEach((k) => { const r = k.c.querySelector('.scr').getBoundingClientRect(); k.cx = r.left + r.width / 2 + scrollX; k.cy = r.top + r.height / 2 + scrollY; k.w = r.width; });
+function kick() { if (!running && gridOn) { running = true; prevT = performance.now(); requestAnimationFrame(eyesLoop); } }
+function eyesLoop(now) {
   const dt = Math.min((now - prevT) / 1000, .05); prevT = now;
-  if (wave < 0) { if (Math.random() < .004) wave = 0; } else { wave += dt; if (wave > FACES.length * WAVE_STEP + BLINK) wave = -1; }
-  const ox = ex * 6, oy = ey * 5;
-  wEyes.forEach((b, j) => {
-    const s = b.side, local = wave < 0 ? -1 : wave - b.cell * WAVE_STEP;
+  const all = grid.classList.contains('all'), px0 = mx + scrollX, py0 = my + scrollY;
+  if (wave >= 0) { wave += dt; if (wave > (all ? FACES.length : 8) * WAVE_STEP + BLINK) wave = -1; }   // the wave ends at the last face on screen
+  let busy = wave >= 0;
+  for (const k of cells) {
+    if (!k.eyes.length || (!all && k.i >= 8)) continue;                          // no eyes drawn, or hidden
+    const dx = px0 - k.cx, dy = py0 - k.cy, d = Math.hypot(dx, dy) + 260;
+    const tx = dx / d * k.w * .07, ty = dy / d * k.w * .055;                       // look towards the cursor, never out of the face
+    const ease = Math.min(1, dt * 9);
+    k.x += (tx - k.x) * ease; k.y += (ty - k.y) * ease;
+    if (Math.abs(tx - k.x) + Math.abs(ty - k.y) > .05) busy = true;
+    const local = wave < 0 ? -1 : wave - k.i * WAVE_STEP;
     const lid = local > 0 && local < BLINK ? 1 - .85 * Math.sin(Math.PI * local / BLINK) : 1;
-    b.style.left = (50 + s * 14.2 + ox - 5.9) + '%'; b.style.top = (37 + oy + 11.8 * (1 - lid)) + '%'; b.style.height = 23.6 * lid + '%';
-  });
-  requestAnimationFrame(eyesLoop);
-})();
+    const t = `translate(${k.x.toFixed(2)}px, ${k.y.toFixed(2)}px) scaleY(${lid.toFixed(3)})`;
+    if (t !== k.t) { k.t = t; for (const e of k.eyes) e.style.transform = t; }
+  }
+  if (busy && gridOn) requestAnimationFrame(eyesLoop); else running = false;          // nothing left to move: stop until the next event
+}
+function scheduleWave() { clearTimeout(blinkTimer); if (gridOn) blinkTimer = setTimeout(() => { wave = 0; kick(); scheduleWave(); }, 3500 + Math.random() * 4000); }
+new IntersectionObserver(([e]) => { gridOn = e.isIntersecting; if (gridOn) { measure(); kick(); scheduleWave(); } else clearTimeout(blinkTimer); }, { rootMargin: '80px' }).observe(grid);
+addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; kick(); }, { passive: true });
+addEventListener('scroll', kick, { passive: true });
+addEventListener('resize', () => { measure(); kick(); });
+moreBtn.addEventListener('click', () => requestAnimationFrame(() => { measure(); kick(); }));
 
 
 // ---- 04 the details: exploded view, the layers come apart as the section scrolls into view
