@@ -165,7 +165,7 @@
   <div class="stage">
     <canvas class="gl" id="friend"></canvas>
     <div class="hud ui" style="top: 22%; right: 6%;">X: <b id="hx">0</b> &nbsp; Y: <b id="hy">0</b></div>
-    <div class="hud ui" style="bottom: 18%; left: 4%;">Wearing: <b id="wear">snow peaks</b></div>
+    <div class="hud ui" style="bottom: 18%; left: 4%;">Wearing: <b id="wear">sunset rib</b></div>
   </div>
 </section>
 
@@ -523,7 +523,7 @@ const imgs = FACES.map(([k]) => Object.assign(new Image(), { src: '/staky/brand/
 const SC = 768, sc = document.createElement('canvas'); sc.width = sc.height = SC;   // shown at ~400 px: 768 is still sharp and far cheaper to upload
 const sg = sc.getContext('2d'), tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 const ACT = SC / 2 * (36.75 / 46);          // active area radius inside the 46 mm glass
-let fi = 0, swap = 0, px = 0, py = 0, ex = 0, ey = 0, blinkT = 0, nextBlink = 2, drawnFi = -1;
+let fi = 2, swap = 0, px = 0, py = 0, ex = 0, ey = 0, blinkT = 0, nextBlink = 2, drawnFi = -1;
 addEventListener('pointermove', (e) => { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 let lastFace = 0;
 function drawFace(dt) {
