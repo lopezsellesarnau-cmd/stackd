@@ -520,7 +520,7 @@ const FACES = [   // order: neighbours in the 4- and 2-column grids never share 
   ['swirl-red', 'red swirl', '#f5f1e8'],
   ['shag-staky', 'staky shag', '#f5f1e8']];
 const imgs = FACES.map(([k]) => Object.assign(new Image(), { src: '/staky/brand/fabric/' + k + '.webp' }));
-const SC = 768, sc = document.createElement('canvas');   // shown at ~400 px: 768 is still sharp and far cheaper to upload sc.width = sc.height = SC;
+const SC = 768, sc = document.createElement('canvas'); sc.width = sc.height = SC;   // shown at ~400 px: 768 is still sharp and far cheaper to upload
 const sg = sc.getContext('2d'), tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 const ACT = SC / 2 * (36.75 / 46);          // active area radius inside the 46 mm glass
 let fi = 0, swap = 0, px = 0, py = 0, ex = 0, ey = 0, blinkT = 0, nextBlink = 2, drawnFi = -1;
