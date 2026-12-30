@@ -126,7 +126,7 @@ const ITEMS = [
   ['pixel-promo', 'Pixel promo', 'PixelPromo.tsx', false, 'pixel_promo', false, 'A discount badge made of pixels, each one filled with halftone dots: it builds itself row by row, and a halftone lens follows your cursor.'],
   // the sounds in one file: no page of their own (each sound has one, below), but agents and the paywall install them
   ['stackd-sounds-free', 'StackD Sounds (free)', 'soundsFree.ts', true, 'stackd_sounds_free', false, 'The five free StackD sounds made with Web Audio, no audio files: boop, blink, blob, yep and nope. Off until the user turns them on; pitch and volume per use.'],
-  ['stackd-sounds', 'StackD Sounds', 'sounds.ts', false, 'stackd_sounds', false, 'Every StackD interface sound made with Web Audio (boop, blob, yep, nope, whee, fly, oof, page, yay, hmm, psst, rainbow and more), plus WAV files. Same API as the free five.'],
+  ['stackd-sounds', 'StackD Sounds', 'sounds.ts', false, 'stackd_sounds', false, 'Every StackD interface sound made with Web Audio (boop, blob, yep, nope, whee, fly, oof, page, yay, hmm, psst, rainbow and more), and a band of twelve that play music (pluck, choir, bwah, growl, glass, tok, whistle, drop and zap play any note; boots, kah and tss are the drums), plus WAV files. Same API as the free five.'],
   ['lava-lines', 'Lava lines', 'LavaLines.tsx', false, 'lava_lines', false, 'A word, a circle or a person in rows of small rounded bars, painted in liquid chrome or a colour map that moves like lava under glass; the cursor stirs it.'],
   ['bot-fury', 'Bot Fury', 'BotFury.tsx', false, 'bot_fury', false, 'The StackD Bot as a real 3D character with short fur, like a cat\'s: ten bodies, any colour, flat eyes painted into the coat. It looks at your cursor, leans as it turns, hops when clicked and draws nothing while still.'],
   ['model-sheet', 'Model sheet', 'ModelSheet.tsx', false, 'model_sheet', false, 'Any 3D model (.glb) on an architect\'s drawing sheet: a thin frame, the sheet number and a title block with name, place, date and notes. It turns slowly by itself, drag to turn and pinch to zoom. Unlit like the AI 3D tools\' own view, with a soft contact shadow; paper, white or ink.'],
@@ -160,7 +160,7 @@ for (const [, n, label, about] of SOUND_INFO) {
   ITEMS.push([`sound-${n}`, `${label} sound`, free ? 'soundsFree.ts' : 'sounds.ts', free, `sound_${n}`, false, `${about.replace(/^./, (c) => c.toUpperCase())}. A StackD interface sound made with Web Audio, no audio file to load, plus its WAV.`])
   if (!free) PRODUCT_IDS[`sound-${n}`] = PRODUCT_IDS['stackd-sounds']
 }
-if (SOUND_INFO.length < 15) throw new Error(`only ${SOUND_INFO.length} sounds found in SoundCard.tsx`)
+if (SOUND_INFO.length < 27) throw new Error(`only ${SOUND_INFO.length} sounds found in SoundCard.tsx`)
 
 const read = (f) => {
   const src = readFileSync(join(KIT, 'src/components', f), 'utf8')

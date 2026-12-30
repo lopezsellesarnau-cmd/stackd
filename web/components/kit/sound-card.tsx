@@ -28,7 +28,24 @@ export const SOUND_INFO: Record<SoundName, { label: string; about: string }> = {
   hmm: { label: 'Hmm', about: 'A puzzled “hmm”, never cross' },
   psst: { label: 'Psst', about: '“Psst, hey”: something new' },
   rainbow: { label: 'Rainbow', about: 'Notes climbing into a glow, for paid and done' },
+  pluck: { label: 'Pluck', about: 'A string pulled by a tiny hand; plays any note' },
+  choir: { label: 'Choir', about: 'A room full of Bots singing “aah”; plays any note' },
+  bwah: { label: 'Bwah', about: 'Brass with its mouth opening; plays any note' },
+  growl: { label: 'Growl', about: 'A bass that chews on its notes; plays any note' },
+  glass: { label: 'Glass', about: 'A Bot made of glass, touched once; plays any note' },
+  tok: { label: 'Tok', about: 'A knock on a wooden head; plays any note' },
+  whistle: { label: 'Whistle', about: 'A whistle, with lips it doesn’t have; plays any note' },
+  drop: { label: 'Drop', about: 'One drop of water, and a small one after; plays any note' },
+  boots: { label: 'Boots', about: 'The kick: “boots”, from beatboxing' },
+  kah: { label: 'Kah', about: 'The snare: a “kah” with a lot of air' },
+  tss: { label: 'Tss', about: 'The hi-hat, through the teeth' },
+  zap: { label: 'Zap', about: '“Pew”, for when something disappears' },
 }
+
+/** The band: twelve Bots that play music. */
+export const BAND: SoundName[] = ['pluck', 'choir', 'bwah', 'growl', 'glass', 'tok', 'whistle', 'drop', 'boots', 'kah', 'tss', 'zap']
+/** Of those, the ones that play any note. */
+export const PLAYS_NOTES: SoundName[] = ['pluck', 'choir', 'bwah', 'growl', 'glass', 'tok', 'whistle', 'drop', 'zap']
 
 /** The five that come free; the rest are Pro. */
 export const FREE_SOUNDS: SoundName[] = ['boop', 'blink', 'blob', 'yep', 'nope']

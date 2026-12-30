@@ -32,6 +32,8 @@ const { sounds, SOUND_NAMES } = await import(copy)
 // the free five: the same list as FREE_SOUNDS in SoundCard.tsx
 const FREE = [...fs.readFileSync(join(C, 'SoundCard.tsx'), 'utf8').match(/FREE_SOUNDS: SoundName\[\] = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1])
 const card = fs.readFileSync(join(C, 'SoundCard.tsx'), 'utf8')
+const NOTES = [...card.match(/PLAYS_NOTES: SoundName\[\] = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]) // the ones that play any note
+const BAND = [...card.match(/BAND: SoundName\[\] = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1])
 const INFO = Object.fromEntries([...card.matchAll(/^  (\w+): \{ label: '([^']+)', about: '([^']+)' \},$/gm)].map(([, n, label, about]) => [n, { label, about }]))
 const full = fs.readFileSync(join(C, 'sounds.ts'), 'utf8'), free = fs.readFileSync(join(C, 'soundsFree.ts'), 'utf8')
 const wav = (buf) => {
@@ -55,7 +57,7 @@ for (const n of SOUND_NAMES) {
   fs.writeFileSync(join(d, `stackd-${n}.wav`), WAVS[n])
   fs.writeFileSync(join(d, 'README.md'), `# ${label} · a StackD sound
 
-${about.replace(/^./, (c) => c.toUpperCase())}. Made in the browser with Web Audio: nothing to load, no licences to track, and you can tune its pitch and volume where you use it. Most StackD sounds are the Bot saying something tiny, a soft voice shaped into a vowel.
+${about.replace(/^./, (c) => c.toUpperCase())}. Made in the browser with Web Audio: nothing to load, no licences to track, and you can tune its pitch and volume where you use it. ${BAND.includes(n) ? 'It belongs to the band: twelve Bots that play music, nine with any note and three drums.' : 'Most StackD sounds are the Bot saying something tiny, a soft voice shaped into a vowel.'}
 
 ${isFree ? 'Free. `sounds.ts` holds the five free sounds (boop, blink, blob, yep, nope), so the other four come with it.' : 'Part of StackD Pro. `sounds.ts` holds every StackD sound, so the others come with it.'}
 
@@ -69,14 +71,15 @@ import { sounds } from './components/sounds'
 
 sounds.setEnabled(true)                       // from your sound switch; the choice is remembered
 sounds.play('${n}')                       // on a click
-sounds.play('${n}', { pitch: 1.2, volume: 0.5 }) // tuned where you use it
+${NOTES.includes(n) ? `sounds.play('${n}', { note: 'A3', duration: 0.4 }) // any note, held as long as you want` : `sounds.play('${n}', { pitch: 1.2, volume: 0.5 }) // tuned where you use it`}
 \`\`\`
 
 Sounds are off by default: nobody wants a page that beeps by itself. Browsers only allow audio that starts from a click or a key press, so call \`play\` there (Safari is strict about it).
 
 ## API
 
-${API}
+${API}${NOTES.includes(n) ? `| \`sounds.play('${n}', { note, duration })\` | The note (\`'C4'\`, \`'F#3'\`, \`'Bb2'\` or a MIDI number) and how long it is held, in seconds. |
+` : ''}
 ## The WAV
 
 \`stackd-${n}.wav\` is the same sound as a file (48 kHz, mono), for apps, videos or tools that need audio files.
@@ -92,7 +95,7 @@ ${LICENCE}`)
   for (const n of SOUND_NAMES) fs.writeFileSync(join(d, 'wav', `stackd-${n}.wav`), WAVS[n])
   fs.writeFileSync(join(d, 'README.md'), `# StackD Sounds · all of them
 
-${SOUND_NAMES.length} small interface sounds, made in the browser with Web Audio: no audio files to load, no licences to track, and each one can be tuned (pitch, volume) where you use it. Most of them are the Bot saying something tiny: a boop, an "mm-hm", a puzzled "hmm", a "yay". Plus a jelly wobble, a page and a rainbow. Soft, never shrill.
+${SOUND_NAMES.length} small interface sounds, made in the browser with Web Audio: no audio files to load, no licences to track, and each one can be tuned (pitch, volume) where you use it. Most of them are the Bot saying something tiny: a boop, an "mm-hm", a puzzled "hmm", a "yay". Plus a jelly wobble, a page and a rainbow. And a band of twelve Bots that play music: nine play any note (\`note: 'A3'\`), three are the drums.
 
 ${SOUND_NAMES.join(' · ')}
 
@@ -113,7 +116,8 @@ sounds.play('yay', { pitch: 1.2, volume: 0.5 })  // tuned where you use it
 
 ## API
 
-${API}| \`SOUND_NAMES\` | All the names. |
+${API}| \`sounds.play(name, { note, duration })\` | The band only: the note (\`'C4'\`, \`'F#3'\`, \`'Bb2'\` or a MIDI number) and how long it is held, in seconds. |
+| \`SOUND_NAMES\` | All the names. |
 
 Every sound is levelled to sit with the others, and a soft limiter on the master keeps them from clipping.
 

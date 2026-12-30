@@ -34,6 +34,19 @@ export const SOUND_LOOK: Record<SoundName, Look> = {
   hmm: { shape: 'triangle', paint: 'fire' },
   psst: { shape: 'hexagon', paint: 'neon' },
   rainbow: { shape: 'arch', paint: 'neon' },
+  // the band
+  pluck: { shape: 'triangle', paint: 'neon' },
+  choir: { shape: 'cloud', paint: 'sea' },
+  bwah: { shape: 'arch', paint: 'fire' },
+  growl: { shape: 'squircle', paint: 'neon' },
+  glass: { shape: 'hexagon', paint: 'sea' },
+  tok: { shape: 'circle', paint: 'fire' },
+  whistle: { shape: 'pill', paint: 'pop' },
+  drop: { shape: 'drop', paint: 'sea' },
+  boots: { shape: 'squircle', paint: 'pop' },
+  kah: { shape: 'clover', paint: 'fire' },
+  tss: { shape: 'triangle', paint: 'pop' },
+  zap: { shape: 'hexagon', paint: 'fire' },
 }
 
 const LUTS = new Map<string, Uint8ClampedArray>()

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { SoundOrb } from './sound-orb'
+import { PLAYS_NOTES } from './sound-card'
 import { sounds, type SoundName } from './sounds'
 
 const FLOOR = 36 // dB shown below the loudest moment: like an audio editor, so quiet tails and second notes show
@@ -81,7 +82,7 @@ export function SoundPlayer({ sound, name, about, badge, theme = 'dark', width =
     }
     raf.current = requestAnimationFrame(tick)
   }
-  const code = `sounds.play('${sound}')`
+  const code = PLAYS_NOTES.includes(sound) ? `sounds.play('${sound}', { note: 'A3' })` : `sounds.play('${sound}')`
 
   return (
     <div className={`rounded-[32px] p-5 ${className}`} style={{ width, background: card, color: ink, fontFamily: FONT, boxShadow: dark ? '0 24px 48px -20px rgba(0,0,0,.45)' : '0 24px 48px -24px rgba(20,19,16,.25), 0 0 0 1px rgba(20,19,16,.05)' }}>

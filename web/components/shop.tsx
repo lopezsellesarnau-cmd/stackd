@@ -96,7 +96,7 @@ import { EditorialHero } from './kit/editorial-hero'
 import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
-import { SOUND_INFO, FREE_SOUNDS } from './kit/sound-card'
+import { SOUND_INFO, FREE_SOUNDS, BAND, PLAYS_NOTES } from './kit/sound-card'
 import { SOUND_NAMES, type SoundName } from './kit/sounds'
 import { PixelPromo } from './kit/pixel-promo'
 import { BotPaywall, PAYWALL_DEMO } from './kit/bot-paywall'
@@ -281,12 +281,14 @@ const COPY = {
     desktop: 'Desktop',
     mobile: 'Mobile',
     dashIncludes: ['Figma file, light and dark, desktop and phone', 'React + Tailwind code for every piece', 'Live chart and Live feed included', 'Lays itself out from phone to desktop'],
-    soundAbout: 'Made in the browser with Web Audio: no files to load, no licences. Most StackD sounds are the Bot saying something tiny. Off until the user turns sounds on; tune the pitch and volume where you use it.',
+    soundAbout: 'Made in the browser with Web Audio: no files to load, no licences. StackD sounds are the Bot saying something tiny, or playing in a band. Off until the user turns sounds on; tune the pitch and volume where you use it.',
     soundIncludes: ['The sound in code (sounds.ts, with every StackD sound)', 'A WAV file of it', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
     soundIncludesFree: ['The sound in code (sounds.ts, with the 5 free sounds)', 'A WAV file of it', 'One switch to turn sounds on and off', 'Pitch and volume per use'],
     soundFree: 'Free',
     soundPack: 'Pro',
     soundInPack: 'Part of StackD Pro, with every other sound.',
+    soundNotes: 'Good for melodies, games and little fanfares.',
+    soundNotesInclude: 'Any note, held as long as you want',
     soundInFree: 'One of the 5 free StackD sounds: boop, blink, blob, yep and nope.',
     shapeWord: 'Word',
     sideAbout: 'An app side menu that moves like jelly. Fold it into a rail of icons or open it: the width springs a little. The black blob under the section you are on slides to the next one, stretching on the way. In the rail, pointing at an icon pops its name out; groups open with their items dropping in one by one. At the bottom, you, with the Bot as your avatar.',
@@ -543,12 +545,14 @@ const COPY = {
     desktop: 'Escritorio',
     mobile: 'Móvil',
     dashIncludes: ['Archivo de Figma, claro y oscuro, escritorio y móvil', 'Código React + Tailwind de cada pieza', 'Live chart y Live feed incluidos', 'Se ordena solo del móvil al escritorio'],
-    soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias. Casi todos los sonidos de StackD son el Bot diciendo algo pequeñito. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen donde lo uses.',
+    soundAbout: 'Hecho en el navegador con Web Audio: sin archivos que cargar ni licencias. Los sonidos de StackD son el Bot diciendo algo pequeñito, o tocando en una banda. Apagado hasta que el usuario activa el sonido; ajusta el tono y el volumen donde lo uses.',
     soundIncludes: ['El sonido en código (sounds.ts, con todos los sonidos de StackD)', 'Un archivo WAV', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
     soundIncludesFree: ['El sonido en código (sounds.ts, con los 5 sonidos gratis)', 'Un archivo WAV', 'Un interruptor para activar y apagar el sonido', 'Tono y volumen en cada uso'],
     soundFree: 'Gratis',
     soundPack: 'Pro',
     soundInPack: 'Parte de StackD Pro, con todos los demás sonidos.',
+    soundNotes: 'Para melodías, juegos y pequeñas fanfarrias.',
+    soundNotesInclude: 'Cualquier nota, sostenida lo que quieras',
     soundInFree: 'Uno de los 5 sonidos gratis de StackD: boop, blink, blob, yep y nope.',
     shapeWord: 'Palabra',
     sideAbout: 'El menú lateral de una app, en gelatina. Pliégalo en una barra de iconos o ábrelo: el ancho rebota un poco. El blob negro bajo la sección activa se desliza a la siguiente estirándose. En la barra, al señalar un icono sale su nombre al lado; los grupos se abren y sus elementos caen uno a uno. Abajo, tú, con el Bot de avatar.',
@@ -6017,6 +6021,7 @@ function SoundDetail({ t, sound, onClose }: { t: T; sound: SoundName; onClose: (
   const [dark, setDark] = useState(false)
   const info = SOUND_INFO[sound]
   const free = FREE_SOUNDS.includes(sound)
+  const notes = PLAYS_NOTES.includes(sound)
   const id = `snd-${sound}` as SndId
   return (
     <Detail
@@ -6024,9 +6029,9 @@ function SoundDetail({ t, sound, onClose }: { t: T; sound: SoundName; onClose: (
       dark={dark}
       cat={t.cats.sounds}
       name={`${info.label} sound`}
-      about={`${info.about}. ${free ? t.soundInFree : t.soundInPack} ${t.soundAbout}`}
-      includes={free ? t.soundIncludesFree : t.soundIncludes}
-      usage={`import { sounds } from './sounds'\n\nsounds.setEnabled(true) // from your sound switch\nsounds.play('${sound}')`}
+      about={`${info.about}. ${notes ? `${t.soundNotes} ` : ''}${free ? t.soundInFree : t.soundInPack} ${t.soundAbout}`}
+      includes={free ? t.soundIncludesFree : notes ? [...t.soundIncludes, t.soundNotesInclude] : t.soundIncludes}
+      usage={`import { sounds } from './sounds'\n\nsounds.setEnabled(true) // from your sound switch\nsounds.play('${sound}'${notes ? `, { note: 'A3', duration: 0.4 }` : ''})`}
       href={GUMROAD[id]}
       price={PRICE[id]}
       onClose={onClose}
@@ -6071,8 +6076,8 @@ export function SoundsPage() {
           <h1 className="text-[clamp(44px,7vw,104px)] font-normal leading-[0.95] tracking-[-0.04em]">{es ? 'Sonidos' : 'Sounds'}</h1>
           <p className="max-w-[46ch] text-fg-dim">
             {es
-              ? `${n} sonidos de interfaz hechos en el navegador con Web Audio: sin archivos que cargar ni licencias. Cada uno con su código y un WAV. Pulsa uno para oírlo.`
-              : `${n} UI sounds made in the browser with Web Audio: no files to load, no licences. Each one comes as code and a WAV. Press one to hear it.`}
+              ? `${n} sonidos de interfaz hechos en el navegador con Web Audio: sin archivos que cargar ni licencias. ${BAND.length} de ellos son una banda: Bots que tocan música. Cada uno con su código y un WAV. Pulsa uno para oírlo.`
+              : `${n} UI sounds made in the browser with Web Audio: no files to load, no licences. ${BAND.length} of them are a band: Bots that play music. Each one comes as code and a WAV. Press one to hear it.`}
           </p>
         </div>
         <SoundGallery t={t} lang={lang} />
@@ -6345,6 +6350,7 @@ function NewCard({ id, t, row }: { id: Id; t: T; row?: boolean }) {
 }
 
 // The sounds on the home page: a row you scroll sideways. Tap an orb to hear it; the name opens its page.
+const HOME_SOUNDS: SoundName[] = ['rainbow', 'pluck', 'boop', 'choir', 'growl', 'blob', 'glass', 'yay']
 function SoundRow({ lang }: { lang: 'en' | 'es' }) {
   const names = ITEMS.filter((i) => i.cat === 'sounds').map((i) => i.id.replace(/^snd-/, '') as SoundName)
   const es = lang === 'es'
@@ -6360,7 +6366,7 @@ function SoundRow({ lang }: { lang: 'en' | 'es' }) {
         </p>
       </div>
       <ul className="flex snap-x overflow-x-auto border-b border-white/15 [scrollbar-width:none]">
-        {names.slice(0, 8).map((n) => {
+        {HOME_SOUNDS.map((n) => {
           const pro = !FREE_SOUNDS.includes(n)
           return (
             <li key={n} className="w-[62vw] shrink-0 snap-start border-r border-white/15 p-3.5 pb-5 sm:w-[17vw]">
