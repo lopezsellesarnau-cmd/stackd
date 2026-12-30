@@ -96,6 +96,7 @@ import { EditorialHero } from './kit/editorial-hero'
 import { SnowPreview, type SnowMode } from './snow-preview'
 import { SoundOrb } from './kit/sound-orb'
 import { SoundPlayer } from './kit/sound-player'
+import { BotBand } from './bot-band'
 import { SOUND_INFO, FREE_SOUNDS, BAND, PLAYS_NOTES } from './kit/sound-card'
 import { SOUND_NAMES, type SoundName } from './kit/sounds'
 import { PixelPromo } from './kit/pixel-promo'
@@ -6072,14 +6073,14 @@ export function SoundsPage() {
         }
       />
       <main id="contenido">
-        <div className="flex flex-col gap-3 px-3 pb-8 pt-10 sm:flex-row sm:items-end sm:justify-between sm:px-4">
-          <h1 className="text-[clamp(44px,7vw,104px)] font-normal leading-[0.95] tracking-[-0.04em]">{es ? 'Sonidos' : 'Sounds'}</h1>
-          <p className="max-w-[46ch] text-fg-dim">
-            {es
+        <BotBand
+          lang={lang}
+          title={es ? 'Sonidos' : 'Sounds'}
+          intro={es
               ? `${n} sonidos de interfaz hechos en el navegador con Web Audio: sin archivos que cargar ni licencias. ${BAND.length} de ellos son una banda: Bots que tocan música. Cada uno con su código y un WAV. Pulsa uno para oírlo.`
               : `${n} UI sounds made in the browser with Web Audio: no files to load, no licences. ${BAND.length} of them are a band: Bots that play music. Each one comes as code and a WAV. Press one to hear it.`}
-          </p>
-        </div>
+        />
+        <div className="h-3 sm:h-4" />
         <SoundGallery t={t} lang={lang} />
       </main>
     </div>
@@ -6362,6 +6363,7 @@ function SoundRow({ lang }: { lang: 'en' | 'es' }) {
         <h2 className={big}><a href="/sounds" className="underline-offset-[6px] hover:underline">{es ? 'Sonidos' : 'Sounds'}</a></h2>
         <p className="flex flex-wrap gap-x-4 px-3.5 text-[10px] font-medium uppercase tracking-[0.02em] text-white/60">
           <span>{es ? `${names.length} sonidos de interfaz · ${free} gratis · toca uno para oírlo` : `${names.length} UI sounds · ${free} free · tap one to hear it`}</span>
+          <a href="/sounds" className="text-white underline underline-offset-2">{es ? 'Oírlos tocar juntos →' : 'Hear them play together →'}</a>
           <a href="/sounds" className="text-white underline underline-offset-2">{es ? 'Ver todos los sonidos →' : 'See all sounds →'}</a>
         </p>
       </div>
