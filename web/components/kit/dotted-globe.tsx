@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 /**
  * Dotted globe · StackD Kit
@@ -127,8 +127,19 @@ export const GLOBE_ARCS: GlobeArc[] = [
   { from: [1.35, 103.82], to: [-33.87, 151.21] },
 ]
 
-export function DottedGlobe({ size = 440, theme = 'light', places = GLOBE_PLACES, arcs = [], accent = '#BE9344', density = 2, spin = 6, tilt = 18, start = 10, zoom = 1, zoomable = true, hills = true, className = '' }: Props) {
+const NO_ARCS: GlobeArc[] = []
+
+// The same list as last time while its contents are the same: a page that renders again with places={[…]} must not
+// start the globe over
+function useSame<T>(list: T): T {
+  const key = JSON.stringify(list)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => list, [key])
+}
+
+export function DottedGlobe({ size = 440, theme = 'light', places: placesNow = GLOBE_PLACES, arcs: arcsNow = NO_ARCS, accent = '#BE9344', density = 2, spin = 6, tilt = 18, start = 10, zoom = 1, zoomable = true, hills = true, className = '' }: Props) {
   const c = THEMES[theme]
+  const places = useSame(placesNow), arcs = useSame(arcsNow)
   const cv = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {

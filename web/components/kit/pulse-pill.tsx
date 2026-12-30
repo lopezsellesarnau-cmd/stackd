@@ -37,7 +37,7 @@ class Heart {
   rate = 0
   newAt = -99
   spikeAt = -99
-  clearAt = -99
+  clearAt = -99 // below 0: not cleared, so the heart keeps beating
   get base() { return 1.2 / (1 + 0.35 * Math.log2(1 + this.rate)) }
   get baseAmp() { return Math.min(0.8, 0.45 + 0.07 * Math.log2(1 + this.rate)) }
   interval(t: number) {
@@ -45,7 +45,7 @@ class Heart {
     const ds = t - this.spikeAt, dn = t - this.newAt, dc = t - this.clearAt
     if (ds >= 0 && ds < 4.5) i = Math.min(i, 0.34 + 0.8 * (ds / 4.5) ** 2)
     if (dn >= 0 && dn < 1.6) i = Math.min(i, 0.62)
-    if (dc >= 0) i *= 1 + dc * 0.9
+    if (this.clearAt > 0 && dc >= 0) i *= 1 + dc * 0.9
     return i
   }
   amp(t: number) {
@@ -53,7 +53,7 @@ class Heart {
     const ds = t - this.spikeAt, dn = t - this.newAt, dc = t - this.clearAt
     if (ds >= 0 && ds < 5) a = Math.max(a, 1 - 0.45 * ds / 5)
     if (dn >= 0 && dn < 5) a = Math.max(a, 0.95 * Math.exp(-dn * 1.1))
-    if (dc >= 0) a *= Math.max(0, 1 - dc / 2.2)
+    if (this.clearAt > 0 && dc >= 0) a *= Math.max(0, 1 - dc / 2.2)
     return a
   }
   beat(t: number) { this.beats.push({ t, a: this.amp(t), k: Math.min(1, this.interval(t) / 0.46) }) }
