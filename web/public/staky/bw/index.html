@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staky | A small stone with a face</title>
+<meta name="description" content="A small stone with a face that hangs from your jeans, your bag or your keys. Black or white, 32 faces. Join the list for Drop 01.">
+<meta name="robots" content="noindex">
+<link rel="preload" as="fetch" crossorigin href="/staky/brand/3d/shell.bin"><link rel="preload" as="fetch" crossorigin href="/staky/brand/3d/lid.bin">
+<style>
+@font-face { font-family: Shrik; src: url(/staky/bw/logo.woff); }
+:root { --m: clamp(16px, 2.2vw, 34px); --k: #0a0a0a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html { -webkit-text-size-adjust: 100%; }
+html, body { margin: 0; background: #fff; color: var(--k); font: 400 14px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { overflow-x: clip; }
+h1, h2, p, figure, ol { margin: 0; padding: 0; } ol { list-style: none; }
+main { background: #fff; } main[hidden] { display: none; }
+section { position: relative; padding: var(--m); }
+#gl { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 2; pointer-events: none; }
+.over { position: relative; z-index: 3; }
+.spot { position: absolute; width: 0; transform: translateY(-50%); }
+.ph { position: relative; } .ph img { display: block; width: 100%; height: auto; }
+.pin { height: 260vh; padding: 0; } .pin > div { position: sticky; top: 0; height: 100vh; height: 100svh; padding: var(--m); overflow: clip; }
+.dark { background: var(--k); color: #fff; }
+.faces { display: grid; } .faces button { all: unset; cursor: pointer; aspect-ratio: 1; border-radius: 50%; background-size: 118%; background-position: center; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.faces button:hover { transform: scale(1.08); } .faces button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.join { font: inherit; display: inline-block; color: inherit; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+
+/* sketch tool, not part of the brand */
+#pick { position: fixed; z-index: 9; left: 16px; bottom: 16px; display: flex; background: #fff; color: #000; box-shadow: 0 0 0 1px rgba(0,0,0,.16), 0 10px 30px rgba(0,0,0,.18); }
+#pick button { all: unset; cursor: pointer; padding: 12px 16px; font-size: 13px; white-space: nowrap; } #pick button.on { background: #000; color: #fff; } #pick button:focus-visible { outline: 2px solid #777; }
+
+/* content frames, shared skeleton */
+.posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--m); padding-top: 14vh; padding-bottom: 20vh; }
+.post, .post.dark { position: relative; aspect-ratio: 4/5; overflow: hidden; background: #fff; color: var(--k); container-type: inline-size; }
+.post.dark { background: var(--k); color: #fff; } 
+.post > img { position: absolute; } .post .full { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.post span { position: absolute; line-height: 1; }
+
+/* ───────── 1 GRID */
+#grid h1 { font-weight: 700; font-size: 40.5vw; letter-spacing: -.065em; line-height: .78; margin: 0 0 0 -.055em; white-space: nowrap; }
+#grid h2 { font-weight: 700; font-size: clamp(50px, 9vw, 168px); letter-spacing: -.055em; line-height: .88; margin-left: -.04em; }
+.g { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--m); }
+#grid .hero { height: 100svh; min-height: 600px; }
+#grid .hero .g { position: absolute; left: var(--m); right: var(--m); bottom: 84px; } #grid .hero .g p { grid-column: span 3; font-size: clamp(14px, 1.35vw, 21px); line-height: 1.25; }
+#grid .hero .g .far { grid-column: 10 / 13; text-align: right; }
+#grid .hero .spot { left: 61%; top: 57%; height: 70%; }
+#grid .last { min-height: 110vh; padding-top: 16vh; } #grid .last .spot { left: 77%; top: 52%; height: 64%; }
+#grid .last p { max-width: 24em; font-size: clamp(16px, 1.35vw, 21px); line-height: 1.3; margin-top: 30vh; }
+#grid .worn { padding-top: 12vh; align-items: end; } #grid .worn figure { grid-column: 4 / 11; } #grid .worn p { grid-column: 11 / 13; } #grid .worn b { grid-column: 1 / 4; font-size: 13vw; letter-spacing: -.07em; line-height: .74; align-self: start; }
+#grid .parts ol { position: absolute; left: var(--m); right: var(--m); bottom: 90px; display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--m); font-size: clamp(13px, 1.2vw, 18px); line-height: 1.25; } #grid .parts li span { display: block; color: #6b6b6b; }
+#grid .parts .spot { left: 50%; top: 53%; height: 46%; }
+#grid .wear { padding-top: 18vh; padding-bottom: 18vh; align-items: start; } #grid .wear h2 { grid-column: 1 / 13; margin-bottom: 9vh; } #grid .wear .faces { grid-column: 6 / 13; grid-template-columns: repeat(8, 1fr); gap: clamp(8px, 1.1vw, 18px); }
+#grid .wear .spot { left: 23%; top: 62%; height: min(62vh, 60%); }
+#grid .looks { padding-bottom: 16vh; } #grid .looks figure:nth-child(1) { grid-column: 1 / 7; } #grid .looks figure:nth-child(2) { grid-column: 7 / 10; align-self: end; } #grid .looks figure:nth-child(3) { grid-column: 10 / 13; align-self: start; } figcaption { padding-top: 8px; font-size: 13px; }
+
+/* ───────── the footer: a magazine cover */
+.cover { position: relative; font-size: 13px; height: 100svh; min-height: 620px; padding: 0; } .cover .pic { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; overflow: hidden; } .cover .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.mast { position: absolute; left: 0; right: 0; top: 1vw; text-align: center; font: 400 31vw/1 Shrik; letter-spacing: -.02em; margin: 0; color: transparent; background: linear-gradient(90deg, #fff 50%, var(--k) 50%); -webkit-background-clip: text; background-clip: text; white-space: nowrap; }
+.cover .spot { left: 75%; top: 59%; height: 38%; }
+
+/* grab it */
+.hit { position: absolute; left: 0; top: 0; height: 100%; aspect-ratio: .6; transform: translateX(-50%); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .hit:active { cursor: grabbing; }
+
+/* ───────── it reacts */
+#grid .react { height: 440vh; } #grid .react .spot { left: 79%; top: 50%; height: 66%; }
+.acts { position: absolute !important; left: var(--m); right: var(--m); bottom: 84px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--m); align-items: baseline; font-size: clamp(14px, 1.35vw, 21px); }
+.acts button { all: unset; cursor: pointer; grid-column: span 2; padding: 10px 0; color: #8c8c8c; transition: color .25s; } .acts button:hover, .acts button.on { color: #fff; } .acts button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.acts p { grid-column: 9 / 13; text-align: right; }
+
+/* ───────── the waitlist */
+#list { position: absolute; left: calc(50% + var(--m)); right: var(--m); bottom: var(--m); font-size: clamp(14px, 1.1vw, 17px); }
+#list label { display: block; }
+.line { display: flex; align-items: baseline; gap: 20px; border-bottom: 2px solid currentColor; margin-top: 6px; }
+#mail { all: unset; box-sizing: border-box; flex: 1; min-width: 0; font: 700 clamp(26px, 3.5vw, 60px)/1.25 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -.045em; padding: 4px 0 8px; } #mail::placeholder { color: #767676; opacity: 1; }
+.line:focus-within { border-bottom-width: 4px; margin-bottom: -2px; }
+.line button { all: unset; cursor: pointer; font: 700 clamp(26px, 3.5vw, 60px)/1.25 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: -.045em; } .line button:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; } .line button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+#msg { min-height: 1.4em; margin-top: 8px; } #list.done .line button { visibility: hidden; }
+
+@media (max-width: 760px) {
+  #grid .react .spot { left: 50%; top: 52%; height: 46%; } .acts button { grid-column: span 3; padding: 12px 0; } .acts p { grid-column: 1 / 13; grid-row: 1; text-align: left; }
+  #list label, #msg { font-size: min(3.5vw, 16px); } .cover { min-height: 540px; }
+  #list { left: var(--m); color: #fff; bottom: max(12px, env(safe-area-inset-bottom)); } #mail::placeholder { color: #d0d0d0; }
+  #pick button { padding: 13px 14px; }
+  .posts { grid-template-columns: 1fr; }
+  #grid .hero .spot { left: 54%; top: 48%; height: 50%; } #grid .hero .g { row-gap: 10px; bottom: 80px; } #grid .hero .g p { grid-column: span 6; } #grid .hero .g .far { grid-column: 1 / 13; text-align: left; }
+  #grid .last .spot { left: 64%; top: 54%; height: 45%; } #grid .last p { margin-top: 62vh; }
+  #grid .worn figure { grid-column: 1 / 13; order: 1; margin: 0 calc(var(--m) * -1); } #grid .worn b { grid-column: 1 / 13; font-size: 38vw; margin-bottom: 24px; } #grid .worn p { grid-column: 1 / 13; order: 2; padding-top: 12px; }
+  #grid .parts ol { grid-template-columns: 1fr 1fr; row-gap: 10px; } #grid .parts .spot { top: 46%; height: 26%; }
+  #grid .wear .faces { grid-column: 1 / 13; grid-template-columns: repeat(4, 1fr); margin-top: 58vh; } #grid .wear .spot { left: 50%; top: calc(18vh + 16vw + 28vh); height: 44vh; } #grid .wear h2 { margin-bottom: 0; }
+  #grid .looks { row-gap: 20px; } #grid .looks figure:nth-child(1) { grid-column: 1 / 13; } #grid .looks figure:nth-child(2) { grid-column: 1 / 7; } #grid .looks figure:nth-child(3) { grid-column: 7 / 13; }
+  .cover .pic { width: 100%; } .mast { top: 8px; background: #fff; -webkit-background-clip: text; background-clip: text; } .cover .spot { left: 81%; top: 31%; height: 22%; }
+}
+</style></head><body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<main id="grid">
+  <section class="hero"><h1>Staky</h1><i class="spot" data-f="black" data-face="sunset" data-ry="-.35" data-rz="-.06"></i>
+    <div class="g over"><p>Drop 01, 2027<br>Black or white</p><p>A small stone<br>with a face</p><p class="far"><a class="join" href="#join">Join the list</a></p></div></section>
+  <section class="last"><h2>Goes<br>on last.</h2><i class="spot" data-f="black" data-face="leopard" data-ry=".5"></i><p>Shoes, jeans, jacket. Then this. It hangs from a belt loop or a bag and wears a new face when you do.</p></section>
+  <section class="worn g"><b>118<br>mm</b><figure class="ph"><img src="/staky/bw/photo/jeans.webp" width="1100" height="1377" loading="lazy" decoding="async" alt="A black Staky hanging from a pair of jeans"><i class="spot" data-f="black" data-face="mountain-brown" data-ry="0" style="left:41.2%;top:28.3%;height:27.5%"></i></figure><p>Real size. A bit smaller than your phone.</p></section>
+  <section class="pin parts"><div><h2>Five parts.<br>No screws.</h2><i class="spot" data-open data-f="black" data-face="checker" data-ry="-1.05" data-rx=".16"></i><ol><li>Case<span>67 x 118 x 22 mm</span></li><li>Screen<span>1.43 inch, round</span></li><li>Board<span>Feels movement and touch</span></li><li>Battery<span>320 mAh, USB-C</span></li><li>Lid<span>Clicks shut</span></li></ol></div></section>
+  <section class="wear g"><h2>32 faces.</h2><i class="spot" data-wear data-f="black" data-face="swirl-red" data-ry=".25"></i><div class="faces"></div></section>
+  <section class="looks g"><figure><img src="/staky/bw/photo/cross.webp" width="900" height="1600" loading="lazy" decoding="async" style="width:100%" alt="Crossing a street in London with a Staky"><figcaption>London, 09:13</figcaption></figure><figure><img src="/staky/bw/photo/rock.webp" width="900" height="1600" loading="lazy" decoding="async" style="width:100%" alt="Staky on a bag"><figcaption>Black rock, 13:42</figcaption></figure><figure><img src="/staky/bw/photo/canal.webp" width="900" height="1126" loading="lazy" decoding="async" style="width:100%" alt="Two friends by a canal"><figcaption>Amsterdam, Sunday</figcaption></figure></section>
+  <section class="pin react dark"><div>
+    <h2 aria-live="polite"><span id="say1">Shake it.</span><br><span id="say2">It gets dizzy.</span></h2>
+    <i class="spot" data-react data-f="white" data-face="wave-navy" data-ry="-.22"></i>
+    <div class="acts over"><button data-k="shake">Shake</button><button data-k="walk">Walk</button><button data-k="stroke">Stroke</button><button data-k="leave">Leave</button><p>Or grab it and shake it yourself.</p></div>
+  </div></section>
+  <footer class="cover" id="join"><div class="pic"><img src="/staky/bw/photo/rock.webp" width="900" height="1600" loading="lazy" decoding="async" alt="A person holding a bag with a black Staky, in front of dark rock"></div><b class="mast">staky</b><div class="pic" aria-hidden="true"><img src="/staky/bw/photo/cut.webp" width="900" height="1600" loading="lazy" decoding="async" alt=""></div><i class="spot" data-f="white" data-face="ombre-berry" data-ry="-.3"></i>
+    <form id="list" class="over" novalidate>
+      <label for="mail">Drop 01, 2027. We write to you once, the day it opens.</label>
+      <div class="line"><input id="mail" type="email" name="email" placeholder="Your email" autocomplete="email" required><input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><button type="submit">Join</button></div>
+      <p id="msg" role="status"></p>
+    </form></footer>
+</main>
+
+
+
+
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>const DATA = {"f": {"mountain-brown": "/staky/brand/fabric/mountain-brown.webp", "checker": "/staky/brand/fabric/checker.webp", "sunset": "/staky/brand/fabric/sunset.webp", "knit3d-olive": "/staky/brand/fabric/knit3d-olive.webp", "spray-cable": "/staky/brand/fabric/spray-cable.webp", "brioche": "/staky/brand/fabric/brioche.webp", "ombre-berry": "/staky/brand/fabric/ombre-berry.webp", "drip-brown": "/staky/brand/fabric/drip-brown.webp", "wave-navy": "/staky/brand/fabric/wave-navy.webp", "aura": "/staky/brand/fabric/aura.webp", "butter-white": "/staky/brand/fabric/butter-white.webp", "mohair-dye": "/staky/brand/fabric/mohair-dye.webp", "jupiter": "/staky/brand/fabric/jupiter.webp", "fur-camel": "/staky/brand/fabric/fur-camel.webp", "frost": "/staky/brand/fabric/frost.webp", "airbrush": "/staky/brand/fabric/airbrush.webp", "stripe-brown": "/staky/brand/fabric/stripe-brown.webp", "puffer-green": "/staky/brand/fabric/puffer-green.webp", "thermal": "/staky/brand/fabric/thermal.webp", "dice": "/staky/brand/fabric/dice.webp", "leopard": "/staky/brand/fabric/leopard.webp", "rib-navy": "/staky/brand/fabric/rib-navy.webp", "cricket-black": "/staky/brand/fabric/cricket-black.webp", "ombre-stripe": "/staky/brand/fabric/ombre-stripe.webp", "boucle-squiggle": "/staky/brand/fabric/boucle-squiggle.webp", "glow": "/staky/brand/fabric/glow.webp", "blotch": "/staky/brand/fabric/blotch.webp", "mohair-star": "/staky/brand/fabric/mohair-star.webp", "puffer-check": "/staky/brand/fabric/puffer-check.webp", "brushed-turquoise": "/staky/brand/fabric/brushed-turquoise.webp", "swirl-red": "/staky/brand/fabric/swirl-red.webp", "shag-staky": "/staky/brand/fabric/shag-staky.webp"}, "t": {"mountain-brown": "/staky/bw/t/mountain-brown.webp", "checker": "/staky/bw/t/checker.webp", "sunset": "/staky/bw/t/sunset.webp", "knit3d-olive": "/staky/bw/t/knit3d-olive.webp", "spray-cable": "/staky/bw/t/spray-cable.webp", "brioche": "/staky/bw/t/brioche.webp", "ombre-berry": "/staky/bw/t/ombre-berry.webp", "drip-brown": "/staky/bw/t/drip-brown.webp", "wave-navy": "/staky/bw/t/wave-navy.webp", "aura": "/staky/bw/t/aura.webp", "butter-white": "/staky/bw/t/butter-white.webp", "mohair-dye": "/staky/bw/t/mohair-dye.webp", "jupiter": "/staky/bw/t/jupiter.webp", "fur-camel": "/staky/bw/t/fur-camel.webp", "frost": "/staky/bw/t/frost.webp", "airbrush": "/staky/bw/t/airbrush.webp", "stripe-brown": "/staky/bw/t/stripe-brown.webp", "puffer-green": "/staky/bw/t/puffer-green.webp", "thermal": "/staky/bw/t/thermal.webp", "dice": "/staky/bw/t/dice.webp", "leopard": "/staky/bw/t/leopard.webp", "rib-navy": "/staky/bw/t/rib-navy.webp", "cricket-black": "/staky/bw/t/cricket-black.webp", "ombre-stripe": "/staky/bw/t/ombre-stripe.webp", "boucle-squiggle": "/staky/bw/t/boucle-squiggle.webp", "glow": "/staky/bw/t/glow.webp", "blotch": "/staky/bw/t/blotch.webp", "mohair-star": "/staky/bw/t/mohair-star.webp", "puffer-check": "/staky/bw/t/puffer-check.webp", "brushed-turquoise": "/staky/bw/t/brushed-turquoise.webp", "swirl-red": "/staky/bw/t/swirl-red.webp", "shag-staky": "/staky/bw/t/shag-staky.webp"}, "shell": "/staky/brand/3d/shell.bin", "lid": "/staky/brand/3d/lid.bin"};
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+const pick = document.getElementById('pick');
+const $$ = (q, r = document) => [...r.querySelectorAll(q)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const c01 = (x) => Math.min(1, Math.max(0, x)), ss = (x) => x * x * (3 - 2 * x), mix = (a, b, k) => a + (b - a) * k;
+// eye colour and shapes, same values as the live landing
+const EYE = { checker: '#f4efe6', sunset: '#f7f3ea', 'spray-cable': '#141414', 'mountain-brown': '#d2c9ad', 'ombre-berry': '#fff2ee', thermal: '#ffd3e4', leopard: '#141210', 'cricket-black': '#141414', blotch: '#141414', 'brushed-turquoise': '#141414', 'fur-camel': '' };
+const SHAPE = { 'ombre-berry': 'ss', glow: 'sp', 'mohair-star': 'ss' };
+const NAMES = Object.keys(DATA.f), IMG = {};
+const getFace = (n) => { if (IMG[n]) return IMG[n].ok; const i = IMG[n] = new Image(); i.src = DATA.f[n]; return i.ok = i.decode().catch(() => {}); };
+const FIRST = [...new Set($$('.spot, [data-shot]').map((e) => e.dataset.face || e.dataset.shot.split(',')[1]))]; await getFace(FIRST[0]); FIRST.forEach(getFace);   // the others load when picked
+const SC = 512, sc = document.createElement('canvas'); sc.width = sc.height = SC; const sg = sc.getContext('2d');
+const tex = new THREE.CanvasTexture(sc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const ACT = SC / 2 * (36.75 / 46);
+const N = 96, TAU = Math.PI * 2, outline = (d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d);
+  const L = p.getTotalLength(), a = Array.from({ length: N }, (_, i) => { const q = p.getPointAtLength(L * i / N); return [q.x, q.y]; }); let area = 0, k = 0;
+  a.forEach((q, i) => { const r = a[(i + 1) % N]; area += q[0] * r[1] - r[0] * q[1]; }); if (area < 0) a.reverse(); a.forEach((q, i) => { if (q[1] + Math.abs(q[0]) * .35 < a[k][1] + Math.abs(a[k][0]) * .35) k = i; }); return a.slice(k).concat(a.slice(0, k)); };
+const pill = (w, h) => { const r = Math.min(w, h) / 2, x = w / 2, y = h / 2; return `M${-x + r} ${-y}H${x - r}A${r} ${r} 0 0 1 ${x} ${-y + r}V${y - r}A${r} ${r} 0 0 1 ${x - r} ${y}H${-x + r}A${r} ${r} 0 0 1 ${-x} ${y - r}V${-y + r}A${r} ${r} 0 0 1 ${-x + r} ${-y}Z`; };
+const star = (() => { const v = Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 27 : 56; return [Math.cos(a) * r, Math.sin(a) * r]; });
+  return v.map((p, i) => { const to = (q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.min(13, l * .48) / l; return `${p[0] + (q[0] - p[0]) * k} ${p[1] + (q[1] - p[1]) * k}`; }; return `${i ? 'L' : 'M'}${to(v[(i + 9) % 10])}Q${p[0]} ${p[1]} ${to(v[(i + 1) % 10])}`; }).join('') + 'Z'; })();
+const EYES = { p: outline(pill(51, 103)), s: outline(star), wide: outline(pill(100, 100)), line: outline(pill(66, 13)), smile: outline('M-42 20C-42 -44 42 -44 42 20C42 30 27 30 26 20C24 -20 -24 -20 -26 20C-27 30 -42 30 -42 20Z') };
+const own = (name) => [...(SHAPE[name] || 'pp')], REST = [{ x: 0, y: 0, vx: 0, vy: 0 }, { x: 0, y: 0, vx: 0, vy: 0 }];
+function drawFace(name, eyes = REST, { from = own(name), to = from, melt = 1, lid = 1, dark = 0, spin = 0 } = {}) {
+  const D = ACT * 2, s = ACT * 2.36, col = EYE[name] ?? '#f5f1e8', u = D * .148 / 51, k = melt < .5 ? 4 * melt ** 3 : 1 - (2 - 2 * melt) ** 3 / 2;
+  sg.fillStyle = '#000'; sg.fillRect(0, 0, SC, SC); sg.save(); sg.beginPath(); sg.arc(SC / 2, SC / 2, ACT, 0, 7); sg.clip();
+  const im = IMG[name]; if (im?.naturalWidth) sg.drawImage(im, (SC - s) / 2, (SC - s) / 2, s, s); if (dark) { sg.fillStyle = `rgba(0,0,0,${dark})`; sg.fillRect(0, 0, SC, SC); }
+  if (col) eyes.forEach((e, i) => { const a = EYES[from[i]], b = EYES[to[i]], sq = Math.min(.14, Math.hypot(e.vx, e.vy) * .07), an = Math.atan2(e.vy, e.vx);
+    sg.save(); sg.translate(SC / 2 + ((i ? 1 : -1) * .178 + e.x) * D, SC / 2 + (.0175 + e.y) * D); sg.rotate(an); sg.scale(1 + sq, 1 - sq); sg.rotate(-an); sg.scale(u, u * lid);
+    sg.fillStyle = col; sg.beginPath(); for (let j = 0; j < N; j++) sg.lineTo(a[j][0] + (b[j][0] - a[j][0]) * k, a[j][1] + (b[j][1] - a[j][1]) * k); sg.closePath(); sg.fill();
+    if (to[i] === 'wide' && k > .6) { sg.strokeStyle = '#0a0a0a'; sg.lineWidth = 7; sg.lineCap = 'round'; sg.beginPath(); for (let j = 0; j <= 70; j++) { const q = j / 70 * TAU * 2.3 + spin * 7, r = 3 + j / 70 * 36; sg.lineTo(Math.cos(q) * r, Math.sin(q) * r); } sg.stroke(); }
+    sg.restore(); });
+  sg.restore(); tex.needsUpdate = true;
+}
+// stone grain and material, from the live landing, with neutral light (no blue)
+const grain = (() => { const W = 1024, c = document.createElement('canvas'); c.width = c.height = W; const x = c.getContext('2d'); let r = 99; const rnd = () => ((r = Math.imul(r ^ (r >>> 15), 2246822519) + 0x9e3779b9 >>> 0) / 4294967296);
+  x.fillStyle = '#808080'; x.fillRect(0, 0, W, W);
+  for (let i = 0; i < 9000; i++) { const px = rnd() * W, py = rnd() * W, rad = .8 + rnd() * rnd() * 3, dark = rnd() < .8; for (const ox of [0, -W, W]) for (const oy of [0, -W, W]) { if (px + ox < -9 || px + ox > W + 9 || py + oy < -9 || py + oy > W + 9) continue; const g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, rad); g.addColorStop(0, dark ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.35)'); g.addColorStop(.65, dark ? 'rgba(0,0,0,.45)' : 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(128,128,128,0)'); x.fillStyle = g; x.fillRect(px + ox - rad, py + oy - rad, rad * 2, rad * 2); } }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const FIN = { white: { color: 0xf8f8f7, env: .5 }, black: { color: 0x0e0e0f, env: 2 } };
+const stone = new THREE.MeshPhysicalMaterial({ color: FIN.black.color, roughness: .38, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 2, bumpMap: grain, bumpScale: 1.6 });
+stone.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; vON = normal;');
+  const tri = `float triH( vec3 p ) { vec3 w = pow( abs( normalize( vON ) ), vec3( 4.0 ) ); w /= ( w.x + w.y + w.z ); float s = 1.0 / 40.0;
+    return texture2D( bumpMap, p.yz * s + vec2( .13, .71 ) ).x * w.x + texture2D( bumpMap, p.zx * s + vec2( .57, .29 ) ).x * w.y + texture2D( bumpMap, p.xy * s ).x * w.z; }
+    vec2 dHdxy_fwd() { float H = triH( vOP ); return bumpScale * vec2( triH( vOP + dFdx( vOP ) ) - H, triH( vOP + dFdy( vOP ) ) - H ); }`;
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; varying vec3 vON;').replace('#include <bumpmap_pars_fragment>', THREE.ShaderChunk.bumpmap_pars_fragment.replace(/vec2 dHdxy_fwd\(\) \{[\s\S]*?return vec2\( dBx, dBy \);\s*\}/, tri));
+};
+const load = async (url) => { const res = await fetch(url); if (!res.ok) throw new Error(url); const b = await res.arrayBuffer(), [nv, nt] = new Uint32Array(b, 0, 2), f = new Float32Array(b, 8, 6), q = new Uint16Array(b, 32, nv * 3), pos = new Float32Array(nv * 3);
+  for (let i = 0; i < pos.length; i++) pos[i] = f[i % 3] + q[i] / 65535 * f[3 + i % 3];
+  const at = 32 + Math.ceil(nv * 6 / 4) * 4, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(b, at, nt * 3) : new Uint32Array(b, at, nt * 3), 1)); return toCreasedNormals(g, Math.PI / 4); };
+const [caseGeo, lidGeo] = await Promise.all([load(DATA.shell), load(DATA.lid)]), C = new THREE.Vector3(); caseGeo.computeBoundingBox(); caseGeo.boundingBox.getCenter(C);
+
+const ren = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, alpha: true });
+ren.setClearColor(0, 0); ren.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 100); cam.position.z = 10;
+{ const s = new THREE.Scene(); s.background = new THREE.Color(0x2a2a2a); const strip = (w, h, x, y, z, ry, rx, c) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.set(rx, ry, 0); s.add(p); };
+  strip(2, 14, -6, 0, 2, 1.3, 0, 0xffffff); strip(1, 14, 6, 0, 1, -1.4, 0, 0xffffff); strip(16, 1.4, 0, 6, -2, 0, 1.36, 0xffffff); strip(16, 2, 0, -6, 3, 0, -1.25, 0x999999); strip(14, 1.8, 0, 1.4, 9, Math.PI, 0, 0xffffff); strip(3, 10, -7, 0, 7, 2.5, 0, 0xffffff);
+  scene.environment = new THREE.PMREMGenerator(ren).fromScene(s, .02).texture; }
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb4b4b4, 1.15));
+const sun = (i, x, y, z) => { const l = new THREE.DirectionalLight(0xffffff, i); l.position.set(x, y, z); scene.add(l); return l; };
+sun(1.5, -3, 4, 5); const extra = [sun(2.4, -5, 1.5, .5), sun(1.2, 1, .5, 6), sun(2.4, 4, 2, -2)], EX = extra.map((l) => l.intensity);
+
+const body = new THREE.Group(), turn = new THREE.Group(), inner = new THREE.Group(), layers = []; turn.rotation.y = Math.PI; turn.add(inner); body.add(turn); scene.add(body);
+const add = (o) => { inner.add(o); layers.push(o); }, mat = (color, o) => new THREE.MeshPhysicalMaterial({ color, roughness: .4, ...o });
+add(new THREE.Mesh(caseGeo, stone));
+{ const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(23, 23, 5, 96), mat(0x0a0a0c)); m.rotation.x = Math.PI / 2; m.position.z = 3.3; const d = new THREE.Mesh(new THREE.CircleGeometry(23, 128), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); d.position.z = .78; d.rotation.y = Math.PI; g.add(m, d); add(g); }
+{ const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(22.5, 22.5, 1.2, 96), mat(0x2b2b2d)); b.rotation.x = Math.PI / 2; b.position.z = 6.6; g.add(b); for (const [w, h, x, y, c] of [[7, 7, -4, 3, 0x0c0c0c], [4, 4, 6, 6, 0x0c0c0c], [5, 3, 7, -3, 0x999999], [9, 3.4, 0, -19, 0xc9c9c9]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.1), mat(c)); m.position.set(x, y, 7.7); g.add(m); } add(g); }
+{ const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(25.5, 37, 4.3), mat(0xc8c8c8, { metalness: .6 })); m.position.z = 13.4; g.add(m); add(g); }
+add(new THREE.Mesh(lidGeo, stone));
+const open = (k) => { [-34, 2, 26, 46, 74].forEach((z, i) => { layers[i].position.z = z * k; }); inner.position.set(-C.x, -C.y, -C.z - 20 * k); };
+let fin = ''; const setFin = (f) => { if (f === fin) return; fin = f; stone.color.set(FIN[f].color); stone.envMapIntensity = FIN[f].env; extra.forEach((l, i) => { l.intensity = f === 'black' ? EX[i] : i === 1 ? .2 : 0; }); };
+
+// stills for the post mockups, taken from the same stone
+const VH = 2 * Math.tan(Math.PI / 18) * 10;
+ren.setPixelRatio(1); ren.setSize(800, 1100, false); cam.aspect = 800 / 1100; cam.updateProjectionMatrix(); open(0);
+await Promise.all($$('[data-shot]').map((e) => getFace(e.dataset.shot.split(',')[1])));
+for (const im of $$('[data-shot]')) { const [f, face, ry] = im.dataset.shot.split(','); setFin(f); drawFace(face); body.position.set(0, 0, 0); body.rotation.set(.05, +ry, 0); body.scale.setScalar(VH * .88 / 118); ren.render(scene, cam); im.alt = ''; im.src = ren.domElement.toDataURL('image/png'); }
+
+let W = 0, H = 0; const size = () => { const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight; if (w === W && h === H) return; W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio, 1.75)); ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+
+// ---- the stone goes from spot to spot. Each spot is an empty tag in the layout: where, how tall, which finish and face.
+let target = scrollY, gliding = false, spots = [], ys = scrollY, px = 0, py = 0;
+const collect = () => { const max = document.documentElement.scrollHeight - H;
+  spots = $$('main:not([hidden]) .spot').map((e) => { const d = e.dataset, pin = e.closest('.pin'); let a, b;
+    if (pin) { a = pin.getBoundingClientRect().top + scrollY; b = a + pin.offsetHeight - pin.firstElementChild.offsetHeight; } else { const r = e.getBoundingClientRect(); a = b = Math.min(max, Math.max(0, r.top + r.height / 2 + scrollY - H / 2)); }
+    
+    const q = e.getBoundingClientRect(), box = pin ? pin.firstElementChild.getBoundingClientRect() : null;
+    return { e, a, b, pin: !!pin, x: q.left, h: q.height, top: q.top + q.height / 2 - (pin ? box.top : -scrollY), f: d.f, face: d.face, ry: +d.ry || 0, rx: +d.rx || 0, rz: +d.rz || 0, open: 'open' in d, react: 'react' in d, wear: 'wear' in d }; }); spots.forEach((s, i) => { if (i && s.a <= spots[i - 1].b) s.a = s.b = spots[i - 1].b + 1; }); };
+const go = (d) => { $$('main').forEach((m) => { m.hidden = m.id !== d; }); $$('#pick button').forEach((b) => b.classList.toggle('on', b.dataset.d === d)); if (pick) history.replaceState(null, '', '#' + d); scrollTo(0, 0); worn = null; collect(); ys = target = 0; };
+let worn = null;
+$$('.faces').forEach((g) => NAMES.forEach((n) => { const b = document.createElement('button'); b.setAttribute('aria-label', n.replace(/-/g, ' ')); b.style.backgroundImage = `url(${(DATA.t || DATA.f)[n]})`; b.onclick = async () => { await getFace(n); worn = n; push(0, -.8); }; g.append(b); }));
+$$('#pick button').forEach((b) => { b.onclick = () => go(b.dataset.d); });
+addEventListener('keydown', (e) => { const m = $$('main')[e.key - 1]; if (m) go(m.id); });
+addEventListener('pointermove', (e) => { px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; }, { passive: true });
+go(($$('main').find((m) => '#' + m.id === location.hash) || $$('main')[0]).id);
+new ResizeObserver(collect).observe(document.body); document.fonts.ready.then(collect); addEventListener('load', collect);
+
+// ---- what it feels: movement, touch and time. Each reaction is [seconds, what happens at time t]
+const springs = [0, 1].map((i) => ({ x: 0, y: 0, vx: 0, vy: 0, k: 150 - i * 22, c: 11 - i * 1.6 }));           // the right eye is lazier, so they never move as one
+const push = (x, y) => springs.forEach((e, i) => { e.vx += x * (1 + i * .18); e.vy += y * (1 - i * .14); });
+function swing(dt, tx, ty) { const n = Math.max(1, Math.ceil(dt / .012)), h = dt / n;
+  for (const e of springs) for (let j = 0; j < n; j++) { e.vx += ((tx - e.x) * e.k - e.vx * e.c) * h; e.vy += ((ty - e.y) * e.k - e.vy * e.c) * h; e.x += e.vx * h; e.y += e.vy * h;
+    const d = Math.hypot(e.x, e.y); if (d > .125) { const nx = e.x / d, ny = e.y / d, v = e.vx * nx + e.vy * ny; e.x = nx * .125; e.y = ny * .125; if (v > 0) { e.vx -= 1.6 * v * nx; e.vy -= 1.6 * v * ny; } } } }
+let from = ['p', 'p'], to = from, melt = 1, mood = null, dark = 0, act = null, actT = 0, beat = -1, rest = 0, off = [0, 0, 0];   // off: x, y in device heights, and roll
+const dizzy = (t, end) => { mood = t < end ? ['wide', 'wide'] : null; off = [0, 0, Math.sin(t * 4) * .06 * Math.max(0, 1 - t / (end + .3))]; };
+const ACTS = {
+  shake: [4.2, (t, dt) => { if (t < 1.1) { const g = Math.sin(Math.PI * t / 1.1); push((Math.random() - .5) * 95 * dt, (Math.random() - .5) * 75 * dt); off = [Math.sin(t * 40) * .035 * g, 0, Math.sin(t * 36 + .6) * .07 * g]; if (t > .8) mood = ['wide', 'wide']; } else dizzy(t - 1.1, 2.4); }],
+  walk: [4.2, (t) => { const n = Math.floor(t / .52); if (n !== beat) { beat = n; push((n % 2 ? 1 : -1) * .3, -.9); } const q = t / .52 * Math.PI; off = [Math.sin(q) * .012, -Math.abs(Math.sin(q)) * .03, Math.sin(q) * .05]; }],
+  stroke: [3.4, (t) => { mood = t > .15 && t < 2.9 ? ['smile', 'smile'] : null; off = [0, 0, Math.sin(t * 3) * .05 * Math.sin(Math.PI * Math.min(1, t / 3.4))]; }],
+  leave: [6, (t) => { mood = t > .6 && t < 4.9 ? ['line', 'line'] : null; dark = t < 4.9 ? Math.min(.72, Math.max(0, t - .8) * .4) : Math.max(0, .72 - (t - 4.9) * 2.6); off = [0, Math.sin(t * 1.6) * .006, 0]; if (t > 4.9 && beat < 0) { beat = 0; push(0, -1.2); } }],
+  dizzy: [2.8, (t) => dizzy(t, 2.3)],
+  joined: [4.5, (t) => { if (beat < 0) { beat = 0; push(.5, -1.4); } const e = Math.exp(-t * 2.2); off = [0, -Math.abs(Math.sin(t * 7)) * .09 * e, Math.sin(t * 9) * .09 * e]; mood = t < 1.1 ? ['smile', 'smile'] : t < 4 ? ['s', 's'] : null; }],
+};
+const play = (k) => { act = k; actT = 0; beat = -1; rest = 0; mood = null; dark = 0; off = [0, 0, 0]; };
+// the section: scrolling goes through the four, a click goes straight to one
+const STEPS = ['shake', 'walk', 'stroke', 'leave'], SAY = { shake: ['Shake it.', 'It gets dizzy.'], walk: ['Walk.', 'Its eyes bounce.'], stroke: ['Stroke it.', 'It smiles.'], leave: ['Leave it.', 'It falls asleep.'] };
+let step = null; const say1 = document.getElementById('say1'), say2 = document.getElementById('say2'), actBtns = $$('.acts button');
+const setStep = (k) => { if (k === step) return; step = k; if (k) { say1.textContent = SAY[k][0]; say2.textContent = SAY[k][1]; actBtns.forEach((b) => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-pressed', b.dataset.k === k); }); } if (act !== 'joined') play(k); };
+actBtns.forEach((b, i) => b.addEventListener('click', () => { const s = spots.find((q) => q.react); if (step === b.dataset.k) return play(step); scrollTo({ top: s.a + (s.b - s.a) * (i + .5) / 4, behavior: calm ? 'instant' : 'smooth' }); }));
+// grab it: it follows the hand on a spring, the eyes feel every change of speed, and enough shaking makes it dizzy
+const held = { on: false, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, sx: 0, sy: 0, heat: 0, lx: 0 };
+$$('#grid .spot').forEach((s) => { if (s.closest('.ph')) return; const g = document.createElement('div'); g.className = 'hit'; s.append(g);
+  g.addEventListener('pointerdown', (e) => { Object.assign(held, { on: true, sx: e.clientX, sy: e.clientY, tx: 0, ty: 0, heat: 0, lx: 0 }); g.setPointerCapture(e.pointerId); if (act !== 'joined') play(null); });
+  g.addEventListener('pointermove', (e) => { if (!held.on) return; const R = s.offsetHeight * .45, dx = e.clientX - held.sx, dy = e.clientY - held.sy, soft = (v) => R * Math.tanh(v / R); held.tx = soft(dx); held.ty = soft(dy); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) g.addEventListener(n, () => { held.on = false; held.tx = held.ty = 0; rest = 0; }); });
+// ---- the waitlist. The real page posts to /api/waitlist; opened as a file nothing is sent
+const form = document.getElementById('list'), mail = document.getElementById('mail'), msg = document.getElementById('msg'); let typing = false;
+mail.addEventListener('focus', () => { typing = true; }); mail.addEventListener('blur', () => { typing = false; }); mail.addEventListener('input', () => { push(0, .22); msg.textContent = ''; mail.removeAttribute('aria-invalid'); });
+const go2 = form.querySelector('button');
+form.addEventListener('submit', async (e) => { e.preventDefault(); if (form.classList.contains('done') || go2.disabled) return;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim())) { msg.textContent = 'That email looks wrong. Check it and try again.'; mail.setAttribute('aria-invalid', 'true'); mail.focus(); push(2.4, 0); return; }
+  let place = null;
+  if (!location.protocol.startsWith('file')) {
+    go2.disabled = true; go2.textContent = 'Joining'; msg.textContent = '';
+    try { const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail.value.trim(), source: 'staky-drop01', company: form.company.value }) }), j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error); place = j.place; }
+    catch (err) { msg.textContent = err instanceof TypeError || !err.message ? 'That did not work. Check your connection and try again.' : err.message; go2.disabled = false; go2.textContent = 'Join'; return; }
+  }
+  form.classList.add('done'); mail.readOnly = true; mail.value = 'You are on the list'; mail.blur(); msg.textContent = (place ? `You are No. ${place} in line. ` : '') + 'See you on drop day.' + (SKETCH ? ' (Sketch: nothing was sent.)' : ''); play('joined'); });
+$$('.join').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); gliding = false; scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? 'instant' : 'smooth' }); if (matchMedia('(hover: hover)').matches) mail.focus({ preventScroll: true }); }));
+
+const SKETCH = !location.protocol.startsWith('http'); let edge = '', seen = '', shown = true, blink = 2, last = performance.now(), prevRy = 0;
+const at = (s, y) => s.pin ? s.top + Math.max(0, s.a - y) - Math.max(0, y - s.b) : s.top - y;      // where a spot is on screen for a scroll value
+const flight = (x) => x * x * x * (x * (6 * x - 15) + 10);                                            // starts and stops with no kick
+// wheel and trackpad: the page glides to where you scrolled, in the same frame as the device. Touch stays native.
+
+if (!calm) addEventListener('wheel', (e) => { if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault();
+  if (!gliding) target = scrollY; gliding = true; target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1))); }, { passive: false });
+for (const n of ['keydown', 'pointerdown', 'touchstart']) addEventListener(n, () => { gliding = false; }, { passive: true });
+let pos = 0;
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, .05), t = now / 1000; last = now;
+  if (gliding && Math.abs(pos - scrollY) > 2) gliding = false;   // someone else moved the page (scrollbar, link): let go
+  if (gliding) { pos += (target - pos) * (1 - Math.exp(-dt * 16)); if (Math.abs(target - pos) < .3) { pos = target; gliding = false; } scrollTo({ top: pos, behavior: 'instant' }); } else pos = scrollY;
+  const y = scrollY;
+  if (!spots.length) { body.visible = false; ren.render(scene, cam); return requestAnimationFrame(frame); }
+  // Flight is a pure function of ONE smoothed scroll value, so size, turn and place always agree.
+  // While it is parked on a spot it uses the real scroll instead, so it stays glued to the page.
+  ys = calm || window.__snap || Math.abs(y - ys) > H * 1.5 ? y : ys + (y - ys) * (1 - Math.exp(-dt * 14)); if (Math.abs(y - ys) < .02) ys = y;
+  let u = spots.length - 1;
+  for (let i = 0; i < spots.length; i++) { if (ys <= spots[i].b) { u = i; if (i && ys < spots[i].a) u = i - 1 + flight(c01(((ys - spots[i - 1].b) / (spots[i].a - spots[i - 1].b) - .1) / .8)); break; } }
+  const i = Math.min(spots.length - 1, Math.floor(u + 1e-6)), k = c01(u - i), A = spots[i], B = spots[Math.min(i + 1, spots.length - 1)], now2 = k < .5 ? A : B;
+  const h = Math.exp(mix(Math.log(A.h), Math.log(B.h), k)) * (1 + .1 * Math.sin(k * Math.PI)), cx = mix(A.x, B.x, k);
+  const parked = ss(c01(1 - Math.min(k, 1 - k) / .12)), cy = mix(mix(at(A, ys), at(B, ys), k), at(now2, y), parked);
+  setFin(now2.f); const face = now2.wear && worn ? worn : now2.face;
+  let op = 0; for (const s of [A, B]) if (s.open && s === now2) { const q = (ys - s.a) / (s.b - s.a); op = ss(c01(q / .4)) * (1 - ss(c01((q - .8) / .2))); } open(op);
+  const ry = mix(A.ry, B.ry, k) + (calm ? 0 : Math.PI * 2 * k), inPhoto = (s) => s.e.closest('.ph') ? 0 : 1, loose = mix(inPhoto(A), inPhoto(B), k);   // on a photo it hangs still
+  const near = calm ? 0 : loose;
+  body.rotation.set(mix(A.rx, B.rx, k) + (py * .12 + Math.sin(t * .6) * .03) * near, ry + (px * .22 + Math.sin(t * .45) * .05) * near, mix(A.rz, B.rz, k) + Math.sin(t * .5) * .015 * near);
+  // reactions: the section plays its step again and again while you stay on it
+  const home = k < .02 || k > .98; let want = null;
+  if (now2.react && home) want = STEPS[Math.min(3, Math.floor(c01((ys - now2.a) / (now2.b - now2.a)) * 4))];
+  setStep(want); if (pick) pick.style.visibility = W < 760 && u > spots.length - 1.3 ? 'hidden' : '';   // sketch buttons step aside for the form
+  { const c = u > spots.length - 1.6 ? '#0a0a0a' : ''; if (c !== edge) { edge = c; document.documentElement.style.background = document.body.style.background = c; } }   // what Safari shows past the end of the page
+  if (act) { actT += dt; ACTS[act][1](actT, dt); if (actT > ACTS[act][0]) play(null); }
+  else if (step && !held.on && (rest += dt) > 1) play(step);
+  // the hand
+  { const n = Math.max(1, Math.ceil(dt / .008)), q = dt / n, K = held.on ? 900 : 190, c = held.on ? 46 : 11, vx0 = held.vx, vy0 = held.vy;
+    for (let j = 0; j < n; j++) { held.vx += ((held.tx - held.x) * K - held.vx * c) * q; held.vy += ((held.ty - held.y) * K - held.vy * c) * q; held.x += held.vx * q; held.y += held.vy * q; }
+    const ax = (held.vx - vx0) / h, ay = (held.vy - vy0) / h; push(-ax * .55, -ay * .55);
+    if (held.on) { const dir = Math.abs(held.vx) > h * .8 ? Math.sign(held.vx) : 0; if (dir && dir !== held.lx) { if (held.lx) held.heat++; held.lx = dir; } held.heat = Math.max(0, held.heat - dt * 1.3); if (held.heat > 3 && act !== 'dizzy' && act !== 'joined') play('dizzy'); } }
+  const still = calm ? 0 : 1, roll = off[2] * still + Math.max(-.5, Math.min(.5, held.vx / h * .07)); body.rotation.z -= roll;
+  const px2w = VH / H; body.position.set((cx + off[0] * still * h + held.x - W / 2) * px2w, (H / 2 - cy - off[1] * still * h - held.y) * px2w, 0); body.scale.setScalar(h * px2w / 118 * (op ? mix(1, .92, op) : 1));
+  const d = Math.max(-.3, Math.min(.3, ry - prevRy)); prevRy = ry; push(-d * 1.3, 0);   // it turns and the eyes lag behind
+  let lookX = px * .05 * near, lookY = py * .04 * near;
+  if (typing) { const q = mail.getBoundingClientRect(), vx = q.left + Math.min(q.width, 12 + mail.value.length * q.height * .36) - cx, vy = q.top + q.height / 2 - cy, l = Math.hypot(vx, vy) || 1; lookX = vx / l * .085; lookY = vy / l * .085; }   // it reads what you type
+  swing(dt, lookX, lookY + dark * .05);
+  blink -= dt; if (blink < -.16) blink = 2.5 + Math.random() * 3; const lid = blink < 0 ? 1 - .9 * Math.sin(Math.PI * -blink / .16) : 1;
+  const wish = mood || own(face); if (wish[0] !== to[0] || wish[1] !== to[1]) { from = to; to = wish; melt = 0; } melt = Math.min(1, melt + dt / .28);
+  const sig = [face, IMG[face]?.complete, from, to, melt, mood ? 1 : Math.max(.08, lid), dark, to.includes('wide') ? t : 0, ...springs.map((e) => [e.x.toFixed(4), e.y.toFixed(4)])].join();
+  if (sig !== seen && !(seen = sig, 0)) drawFace(face, springs, { from, to, melt, lid: mood ? 1 : Math.max(.08, lid), dark, spin: t });
+  body.visible = cy > -h && cy < H + h;
+  window.__log?.push([now, y, cx, cy, h, ry, parked]); if (window.__log) window.__st = { u, y, act, step, mood, heat: held.heat, hx: held.x, cx, cy, h }; if (body.visible || shown) ren.render(scene, cam); shown = body.visible; requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame); window.__ready = true;
+
+</script></body></html>
