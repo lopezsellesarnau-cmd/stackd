@@ -1,6 +1,6 @@
 // The StackD apps for the Mac: one page each at /mac/<slug>. All come with StackD Pro, except the free ones (free: true).
 export type MacApp = {
-  slug: 'dock' | 'tokens' | 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
+  slug: 'cast' | 'dock' | 'tokens' | 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -11,9 +11,28 @@ export type MacApp = {
   size: string
   free?: boolean // download with just an email, no StackD Pro
   code?: false // no web component of its own
+  windowed?: true // a normal app with its own window, not a menu bar one
 }
 
 export const MAC_APPS: MacApp[] = [
+  {
+    slug: 'cast',
+    name: 'StackD Cast',
+    component: 'cast',
+    tile: 'radial',
+    icon: 'a chrome flower',
+    line: 'Drop your logo and get it back in liquid chrome, in 3D, as a picture, a video or a model.',
+    about: 'Add a logo, an icon, a photo or a 3D file, and Cast turns it into a solid object in liquid chrome. There are no panels: the controls are one sentence you edit. Flower in silver chrome, 60 deep and 40 melted. Click a word to change it, drag a number, and save.',
+    features: [
+      ['Your shape, in metal', 'PNG, JPG, SVG, WebP and HEIC become a real 3D object. From a photo, it cuts out the subject first. GLB, STL and OBJ files open too, and .blend if you have Blender.'],
+      ['One finish, done well', 'Liquid chrome in silver, ink, ember, sea or your logo\'s own colours. The light follows your cursor, and Melt takes it from a clean mirror to something molten.'],
+      ['Save what you need', 'PNG with no background, a 4-second MP4 of one full turn at 60 fps, GLB for the web and Blender, and STL for 3D printing. As many as you like, with no watermark.'],
+      ['All on your Mac', 'No AI credits, no account and no uploads. The app makes everything on your Mac and works offline.'],
+    ],
+    size: '1.1 MB',
+    code: false,
+    windowed: true,
+  },
   {
     slug: 'dock',
     name: 'StackD Dock Player',

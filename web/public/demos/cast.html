@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- StackD Cast (Mac app) on the site: liquid chrome and the sentence, live. ?still is the preview image (public/components/cast-mac.jpg).
+     cast-lib is built by StackD/cast-mac/make-web.sh from the app's own source. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>StackD Cast, live demo</title>
+<style>
+*{box-sizing:border-box;margin:0}html{color-scheme:dark}body{height:100vh;overflow:hidden;background:#070707;color:#f2f0ec;font:400 clamp(9px,1.3vw,12px)/1.35 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;cursor:default}
+canvas{position:fixed;inset:0;width:100%!important;height:100%!important;cursor:grab}canvas:active{cursor:grabbing}
+.it{font-family:"Iowan Old Style","Times New Roman",Georgia,serif;font-style:italic;letter-spacing:-.01em}
+button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}:focus{outline:none}:focus-visible{outline:1px solid #4c7dff;outline-offset:3px}
+.dots{position:fixed;left:1.9vw;top:1.9vw;display:flex;gap:.8vw}.dots i{width:1.15vw;height:1.15vw;border-radius:50%;background:#ff5f57}.dots i+i{background:#febc2e}.dots i+i+i{background:#28c840}
+#brand{position:fixed;right:2.4vw;top:1.8vw;pointer-events:none}#brand b{font-weight:500}
+#left{position:fixed;left:2.4vw;bottom:2.4vw;pointer-events:none}#left button{pointer-events:auto}
+#say{font-size:clamp(19px,4.5vw,64px);line-height:1.08;letter-spacing:-.045em;max-width:13.5em;color:#f2f0ec73}#say button{color:#f2f0ec;position:relative}#say svg{height:.78em;width:.78em;vertical-align:-.06em;fill:currentColor}
+#say button:hover::before,#say button.pick::before{content:"";position:absolute;inset:.02em -.08em -.04em;border:1px solid #4c7dff;background:linear-gradient(#4c7dff,#4c7dff) 0 0/5px 5px,linear-gradient(#4c7dff,#4c7dff) 100% 0/5px 5px,linear-gradient(#4c7dff,#4c7dff) 0 100%/5px 5px,linear-gradient(#4c7dff,#4c7dff) 100% 100%/5px 5px;background-repeat:no-repeat;pointer-events:none}
+.num{cursor:ew-resize!important;font-variant-numeric:tabular-nums;touch-action:none}
+#opts{display:flex;gap:2px;margin:1vw 0 0 -5px}#opts button{padding:4px 5px;color:#f2f0ec8c;transition:color .2s}#opts button:hover,#opts .on{color:#f2f0ec}
+#right{position:fixed;right:2.4vw;bottom:2.4vw;display:grid;justify-items:end;gap:1vw}#save{display:grid;justify-items:end;font-size:clamp(11px,1.9vw,20px);letter-spacing:-.02em}#save button{padding:.25vw 0}#note{opacity:0;transition:opacity .25s;pointer-events:none}#note.on{opacity:1}
+@media(max-width:560px){#right{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"/demos/vendor/three.module.min.js"}}</script></head><body>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div id="brand"><b>StackD</b> <span class="it">cast</span></div>
+<div id="left"><div id="say"></div><div id="opts"></div></div>
+<div id="right"><div id="note" role="status">Your own shapes and saving come with the Mac app.</div><div id="save"><button data-app>Save PNG</button><button data-app>Save MP4</button><button data-app>Save GLB</button><button data-app>Save STL</button></div></div>
+<script type="module" src="/demos/cast-lib/demo.js"></script></body></html>

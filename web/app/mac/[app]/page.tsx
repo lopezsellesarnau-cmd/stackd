@@ -14,6 +14,7 @@ import { MacBunnyDesktop } from '@/components/mac-bunny-desktop'
 import { MacGardenDesktop } from '@/components/mac-garden-desktop'
 import { MacTokensDesktop } from '@/components/mac-tokens-desktop'
 import { MacDockDesktop } from '@/components/mac-dock-desktop'
+import { MacCastDesktop } from '@/components/mac-cast-desktop'
 import { GetFiles } from '@/components/get-files'
 import { Wallpaper } from '@/components/mac-wallpaper'
 import { PRO_URL } from '@/lib/pro'
@@ -37,7 +38,7 @@ export function generateMetadata({ params }: { params: { app: string } }): Metad
     title,
     description: a.about,
     alternates: { canonical: `/mac/${a.slug}` },
-    openGraph: { type: 'website', url: `${SITE}/mac/${a.slug}`, siteName: 'StackD', title, description: a.about, images: [a.slug === 'dock' ? '/components/dock-mac.jpg' : a.slug === 'tokens' ? '/components/tokens-mac.jpg' : a.slug === 'garden' ? '/components/garden-mac.jpg' : a.slug === 'bunny' ? '/components/bunny-mac.jpg' : a.code === false ? '/components/radial-menu.webp' : `/components/${a.component}.webp`] },
+    openGraph: { type: 'website', url: `${SITE}/mac/${a.slug}`, siteName: 'StackD', title, description: a.about, images: [a.slug === 'cast' ? '/components/cast-mac.jpg' : a.slug === 'dock' ? '/components/dock-mac.jpg' : a.slug === 'tokens' ? '/components/tokens-mac.jpg' : a.slug === 'garden' ? '/components/garden-mac.jpg' : a.slug === 'bunny' ? '/components/bunny-mac.jpg' : a.code === false ? '/components/radial-menu.webp' : `/components/${a.component}.webp`] },
   }
 }
 
@@ -58,7 +59,7 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
     ['Needs', 'macOS 14 Sonoma or later'],
     ['Runs on', 'Apple silicon and Intel'],
     ['Safe', 'Signed and notarized by Apple'],
-    ['Lives in', `The menu bar (${a.icon}), no Dock icon`],
+    a.windowed ? ['Opens in', 'Its own window, like any app'] : ['Lives in', `The menu bar (${a.icon}), no Dock icon`],
     ['Size', a.size],
   ]
   const tick = `${a.name} for Mac`
@@ -69,19 +70,19 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       <style>{'@keyframes mac-tick { to { transform: translateX(-50%) } }'}</style>
 
-      <header className="grid grid-cols-[auto_1fr_auto] items-center gap-10 border-b border-white/15 px-3.5 py-2.5">
+      <header className="grid grid-cols-[auto_1fr_auto] items-center gap-6 border-b border-white/15 px-3.5 py-2.5">
         <Link href="/" className="text-[22px] leading-none" style={{ fontFamily: SERIF }}>StackD<sup className="text-[.45em]">®</sup></Link>
-        <nav className="hidden justify-center gap-10 sm:flex">
-          {MAC_APPS.map((o) => <Link key={o.slug} href={`/mac/${o.slug}`} className={o.slug === a.slug ? 'underline underline-offset-4' : 'text-white/60 hover:text-white'}>{o.name}</Link>)}
+        <nav className="hidden min-w-0 flex-wrap justify-center gap-x-5 gap-y-0.5 sm:flex">
+          {MAC_APPS.map((o) => <Link key={o.slug} href={`/mac/${o.slug}`} className={o.slug === a.slug ? 'underline underline-offset-4' : 'text-white/60 hover:text-white'}>{o.name.replace('StackD ', '')}</Link>)}
         </nav>
         <nav className="flex gap-5"><Link href="/#components" className="hover:opacity-60">Components</Link><Link href="/blog" className="hover:opacity-60">Blog</Link></nav>
       </header>
 
       <main id="contenido">
-        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' || a.slug === 'radial' || a.slug === 'finish' || a.slug === 'ship' || a.slug === 'sale' || a.slug === 'errors' || a.slug === 'zip' || a.slug === 'darkroom' || a.slug === 'bunny' || a.slug === 'garden' || a.slug === 'tokens' || a.slug === 'dock' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
+        <div className={`grid grid-cols-[minmax(0,1fr)] border-b border-white/15 ${a.slug === 'bot' || a.slug === 'radial' || a.slug === 'finish' || a.slug === 'ship' || a.slug === 'sale' || a.slug === 'errors' || a.slug === 'zip' || a.slug === 'darkroom' || a.slug === 'bunny' || a.slug === 'garden' || a.slug === 'tokens' || a.slug === 'dock' || a.slug === 'cast' ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'}`}>
           {/* a Mac screen with the same motion, live (the web component; the app does it over every app) */}
           <div className="border-white/15 p-3.5 lg:border-r">
-            {a.slug === 'bot' ? <MacBotDesktop controls /> : a.slug === 'radial' ? <MacRadialDesktop /> : a.slug === 'finish' ? <MacFinishDesktop /> : a.slug === 'ship' ? <MacShipDesktop /> : a.slug === 'sale' ? <MacSaleDesktop /> : a.slug === 'errors' ? <MacErrorsDesktop /> : a.slug === 'zip' ? <MacZipDesktop /> : a.slug === 'darkroom' ? <MacDarkroomDesktop /> : a.slug === 'bunny' ? <MacBunnyDesktop /> : a.slug === 'garden' ? <MacGardenDesktop /> : a.slug === 'tokens' ? <MacTokensDesktop /> : a.slug === 'dock' ? <MacDockDesktop /> : (
+            {a.slug === 'bot' ? <MacBotDesktop controls /> : a.slug === 'radial' ? <MacRadialDesktop /> : a.slug === 'finish' ? <MacFinishDesktop /> : a.slug === 'ship' ? <MacShipDesktop /> : a.slug === 'sale' ? <MacSaleDesktop /> : a.slug === 'errors' ? <MacErrorsDesktop /> : a.slug === 'zip' ? <MacZipDesktop /> : a.slug === 'darkroom' ? <MacDarkroomDesktop /> : a.slug === 'bunny' ? <MacBunnyDesktop /> : a.slug === 'garden' ? <MacGardenDesktop /> : a.slug === 'tokens' ? <MacTokensDesktop /> : a.slug === 'dock' ? <MacDockDesktop /> : a.slug === 'cast' ? <MacCastDesktop /> : (
             <div className="relative overflow-hidden rounded-[10px] border border-white/15">
               <Wallpaper app="other" />
               <div className="relative flex h-6 items-center justify-between bg-black/25 px-3 text-[11px] text-white/90 backdrop-blur">
@@ -95,7 +96,7 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
               </div>
             </div>
             )}
-            <p className="pt-3 text-center text-white/50">{a.slug === 'dock' ? 'How it looks on your Mac: the player sits in its gap in the Dock, next to the Bin. Play brings the cover back to colour and the ring starts to fill; next slides the new cover in.' : a.slug === 'tokens' ? 'How it looks on your Mac: Claude Code works in the terminal, a tap on a ring pops out what that model spent and what is left, and the gear opens the table.' : a.slug === 'garden' ? 'How it looks on your Mac: you commit in the terminal, the planet turns, the bot rolls over and the next lavender grows in the row, with your message on top.' : a.slug === 'bunny' ? 'How it looks on your Mac: it hops after your cursor, holds the file you drag into a folder, jumps onto the folder you open, digs when you scroll, then rests as a loaf.' : a.slug === 'darkroom' ? 'How it looks on your Mac: a photo dragged out of Finder onto the glass circle opens the ring; point to preview, click to save a copy.' : a.slug === 'bot' ? 'How it looks on your Mac, in 3D or 2D: in the corner under the menu bar, with its chat open. Move your cursor: it watches. Pick a style, shape and colour below.' : a.slug === 'radial' ? 'How it looks on your Mac: ⌃⌥Space opens it at your cursor, over whatever you are working on.' : a.slug === 'finish' ? 'How it looks on your Mac: a build runs and ends in the notch, then Claude Code asks to run a command and you allow it from there.' : a.slug === 'sale' ? 'How it looks on your Mac: a €59 sale drops in as a card under today\'s total, then a €7 one. The total in the menu bar moves on when the card folds up.' : a.slug === 'errors' ? 'How it looks on your Mac: a new TypeError is one big beat, then a spike makes the heart race, then an hour with no errors turns it into a steady green line.' : a.slug === 'zip' ? 'How it looks on your Mac: a folder dragged up to the notch opens the pocket; it finds a live Stripe key, leaves that file out and zips the rest, 2.7 MB lighter.' : a.slug === 'ship' ? 'How it looks on your Mac: a Vercel deploy rolls through its steps and goes live, then a GitHub Actions run fails at Test.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
+            <p className="pt-3 text-center text-white/50">{a.slug === 'cast' ? 'Live: click a word in the sentence, drag a number sideways, turn the shape. In the app you add your own and save it.' : a.slug === 'dock' ? 'How it looks on your Mac: the player sits in its gap in the Dock, next to the Bin. Play brings the cover back to colour and the ring starts to fill; next slides the new cover in.' : a.slug === 'tokens' ? 'How it looks on your Mac: Claude Code works in the terminal, a tap on a ring pops out what that model spent and what is left, and the gear opens the table.' : a.slug === 'garden' ? 'How it looks on your Mac: you commit in the terminal, the planet turns, the bot rolls over and the next lavender grows in the row, with your message on top.' : a.slug === 'bunny' ? 'How it looks on your Mac: it hops after your cursor, holds the file you drag into a folder, jumps onto the folder you open, digs when you scroll, then rests as a loaf.' : a.slug === 'darkroom' ? 'How it looks on your Mac: a photo dragged out of Finder onto the glass circle opens the ring; point to preview, click to save a copy.' : a.slug === 'bot' ? 'How it looks on your Mac, in 3D or 2D: in the corner under the menu bar, with its chat open. Move your cursor: it watches. Pick a style, shape and colour below.' : a.slug === 'radial' ? 'How it looks on your Mac: ⌃⌥Space opens it at your cursor, over whatever you are working on.' : a.slug === 'finish' ? 'How it looks on your Mac: a build runs and ends in the notch, then Claude Code asks to run a command and you allow it from there.' : a.slug === 'sale' ? 'How it looks on your Mac: a €59 sale drops in as a card under today\'s total, then a €7 one. The total in the menu bar moves on when the card folds up.' : a.slug === 'errors' ? 'How it looks on your Mac: a new TypeError is one big beat, then a spike makes the heart race, then an hour with no errors turns it into a steady green line.' : a.slug === 'zip' ? 'How it looks on your Mac: a folder dragged up to the notch opens the pocket; it finds a live Stripe key, leaves that file out and zips the rest, 2.7 MB lighter.' : a.slug === 'ship' ? 'How it looks on your Mac: a Vercel deploy rolls through its steps and goes live, then a GitHub Actions run fails at Test.' : 'The web version, live. The app does this over every app on your Mac.'}</p>
           </div>
 
           <div className="self-start px-3.5 pb-14 pt-3.5 lg:sticky lg:top-0">
@@ -114,7 +115,7 @@ export default function MacAppPage({ params }: { params: { app: string } }) {
                 <ol className="list-decimal pl-4 text-white/55">
                   <li>{a.free ? 'Download the zip with your email' : 'Download the zip with your StackD Pro key'}</li>
                   <li>Unzip it and drag the app to Applications</li>
-                  <li>Open it: it appears in the menu bar</li>
+                  <li>{a.windowed ? 'Open it and add your shape' : 'Open it: it appears in the menu bar'}</li>
                 </ol>
               </div>
               <dl className="text-white/55">

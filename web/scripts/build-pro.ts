@@ -57,6 +57,7 @@ cpSync(join(ROOT, 'bunny-mac/release/StackD-Bunny.zip'), join(pro, 'mac/StackD-B
 cpSync(join(ROOT, 'garden-mac/release/StackD-Commit-garden.zip'), join(pro, 'mac/StackD-Commit-garden.zip'))
 cpSync(join(ROOT, 'tokens-mac/release/StackD-Token-meter.zip'), join(pro, 'mac/StackD-Token-meter.zip'))
 cpSync(join(ROOT, 'dockplayer-mac/release/StackD-Dock-Player.zip'), join(pro, 'mac/StackD-Dock-Player.zip'))
+cpSync(join(ROOT, 'cast-mac/release/StackD-Cast.zip'), join(pro, 'mac/StackD-Cast.zip'))
 
 writeFileSync(join(pro, 'README.md'), `# StackD Pro
 
@@ -104,6 +105,8 @@ Or let your agent install them through the StackD MCP server:
 \`mac/StackD-Token-meter.zip\`: StackD Token meter, a rail of rings on the right edge of your screen with what your Claude usage costs today, one ring per model. Tap a ring for what it spent and what is left, tap the gear for the table. It reads Claude Code's logs at API rates; add an Anthropic Admin key (Budgets) for what your API organisation really paid this month. It lives in the menu bar (the gauge, with today's total).
 
 \`mac/StackD-Dock-Player.zip\`: StackD Dock Player, the album cover of what you are playing right inside your Dock, with pause (a ring fills as the song plays) and next. It works with Spotify and Apple Music. Open it the same way: on first launch it asks for Accessibility (to find its spot in the Dock) and, when a song plays, to control your music app. It adds a gap to your Dock, so the Dock restarts once when you open it and once when you quit it. It lives in the menu bar (the music note).
+
+\`mac/StackD-Cast.zip\`: StackD Cast, your logo in liquid chrome. Add a picture, a photo or a 3D file, edit the sentence (the shape, the tone, how deep, how melted) and save a PNG, an MP4 of one turn, a GLB or an STL. Everything happens on your Mac. It opens in its own window, like any app.
 
 ## Your key
 Your key is in your Polar receipt email. It works while your plan is active.
