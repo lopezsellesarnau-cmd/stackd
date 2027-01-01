@@ -12,9 +12,10 @@ const EMAIL_KEY = 'stackd:email'
 const PRO_KEY = 'stackd:key'
 
 // These come with an app for the Mac (Pro). Most are all motion and have no Figma version; the Bot has both.
-type MacApp = 'cast-mac' | 'dock-mac' | 'tokens-mac' | 'garden-mac' | 'bunny-mac' | 'darkroom-mac' | 'snow-mac' | 'contrail-mac' | 'bot-mac' | 'radial-mac' | 'finish-mac' | 'ship-mac' | 'sale-mac' | 'errors-mac' | 'zip-mac'
+type MacApp = 'plates-mac' | 'cast-mac' | 'dock-mac' | 'tokens-mac' | 'garden-mac' | 'bunny-mac' | 'darkroom-mac' | 'snow-mac' | 'contrail-mac' | 'bot-mac' | 'radial-mac' | 'finish-mac' | 'ship-mac' | 'sale-mac' | 'errors-mac' | 'zip-mac'
 // free: a free app, an email is enough (no Pro)
 const MAC: Record<string, { file: MacApp; label: string; figma?: boolean; free?: boolean }> = {
+  'plates': { file: 'plates-mac', label: 'StackD Plates for Mac' },
   'cast': { file: 'cast-mac', label: 'StackD Cast for Mac' },
   'dock': { file: 'dock-mac', label: 'StackD Dock Player for Mac' },
   'tokens': { file: 'tokens-mac', label: 'StackD Token meter for Mac' },

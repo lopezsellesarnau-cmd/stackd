@@ -1,6 +1,6 @@
 // The StackD apps for the Mac: one page each at /mac/<slug>. All come with StackD Pro, except the free ones (free: true).
 export type MacApp = {
-  slug: 'cast' | 'dock' | 'tokens' | 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
+  slug: 'plates' | 'cast' | 'dock' | 'tokens' | 'garden' | 'bunny' | 'darkroom' | 'bot' | 'radial' | 'finish' | 'ship' | 'sale' | 'errors' | 'zip' | 'contrail' | 'snow'
   name: string
   component: string // its web component, in the registry
   tile: string // the store tile that shows its motion
@@ -15,6 +15,24 @@ export type MacApp = {
 }
 
 export const MAC_APPS: MacApp[] = [
+  {
+    slug: 'plates',
+    name: 'StackD Plates',
+    component: 'plates',
+    tile: 'radial',
+    icon: 'the dotted sphere',
+    line: 'Paste a link and the website comes apart into its layers, ready to save as a picture, an SVG or a video.',
+    about: 'Paste the link of any public website and Plates takes the page apart: blocks, pictures, titles, text and links, each on its own layer. There are no panels: the controls are one sentence you edit. arnau-lopez.com as layers, 60 apart, in colour. Click a word to change it, drag a number, and save.',
+    features: [
+      ['Any page, taken apart', 'Paste a link or drop it on the window. Plates opens the page, finds its parts and lifts them off one by one. Scroll further down the page by choosing another screen.'],
+      ['Three ways to show it', 'Layers stacked in 3D, a flat sheet with the size of each part, or a row you look through. In full colour or as a wireframe.'],
+      ['Save what you need', 'A 3200 × 2400 PNG, an SVG, a 9-second MP4 of the page coming apart, and the same video in 9:16 for a reel. As many as you like, with no watermark.'],
+      ['All on your Mac', 'No AI credits and no account. It opens the website like a browser does, and everything else happens on your Mac.'],
+    ],
+    size: '8.6 MB',
+    code: false,
+    windowed: true,
+  },
   {
     slug: 'cast',
     name: 'StackD Cast',
