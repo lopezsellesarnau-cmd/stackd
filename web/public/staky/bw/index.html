@@ -14,10 +14,12 @@ html, body { margin: 0; background: #fff; color: var(--k); font: 400 14px/1.4 'H
 body { overflow-x: clip; }
 h1, h2, p, figure, ol { margin: 0; padding: 0; } ol { list-style: none; }
 main { background: #fff; } main[hidden] { display: none; }
+img { height: auto; }
 section { position: relative; padding: var(--m); }
 #gl { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 2; pointer-events: none; }
 .over { position: relative; z-index: 3; }
 .spot { position: absolute; width: 0; transform: translateY(-50%); }
+.spot canvas { position: absolute; left: 0; top: 50%; pointer-events: none; } .touch .spot { z-index: 2; } .touch #gl { visibility: hidden; } .touch main { overflow-x: clip; }
 .ph { position: relative; } .ph img { display: block; width: 100%; height: auto; }
 .pin { height: 260vh; padding: 0; } .pin > div { position: sticky; top: 0; height: 100vh; height: 100svh; padding: var(--m); overflow: clip; }
 .dark { background: var(--k); color: #fff; }
@@ -175,7 +177,11 @@ const load = async (url) => { const res = await fetch(url); if (!res.ok) throw n
   const at = 32 + Math.ceil(nv * 6 / 4) * 4, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(nv < 65536 ? new Uint16Array(b, at, nt * 3) : new Uint32Array(b, at, nt * 3), 1)); return toCreasedNormals(g, Math.PI / 4); };
 const [caseGeo, lidGeo] = await Promise.all([load(DATA.shell), load(DATA.lid)]), C = new THREE.Vector3(); caseGeo.computeBoundingBox(); caseGeo.boundingBox.getCenter(C);
 
-const ren = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, alpha: true });
+// Touch: the browser scrolls the page ahead of the script, so a fixed canvas always trails behind it. There, every spot gets
+// its own small canvas inside the page (the browser moves it, no lag) and one hidden renderer draws them all.
+const touch = matchMedia('(hover: none) and (pointer: coarse)').matches, gl = document.getElementById('gl'), DPR = Math.min(devicePixelRatio, touch ? 2 : 1.75);
+document.documentElement.classList.toggle('touch', touch);
+const ren = new THREE.WebGLRenderer({ canvas: touch ? document.createElement('canvas') : gl, antialias: true, alpha: true });
 ren.setClearColor(0, 0); ren.toneMapping = THREE.NeutralToneMapping;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 100); cam.position.z = 10;
 { const s = new THREE.Scene(); s.background = new THREE.Color(0x2a2a2a); const strip = (w, h, x, y, z, ry, rx, c) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.rotation.set(rx, ry, 0); s.add(p); };
@@ -185,10 +191,11 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0xb4b4b4, 1.15));
 const sun = (i, x, y, z) => { const l = new THREE.DirectionalLight(0xffffff, i); l.position.set(x, y, z); scene.add(l); return l; };
 sun(1.5, -3, 4, 5); const extra = [sun(2.4, -5, 1.5, .5), sun(1.2, 1, .5, 6), sun(2.4, 4, 2, -2)], EX = extra.map((l) => l.intensity);
 
+const glass = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
 const body = new THREE.Group(), turn = new THREE.Group(), inner = new THREE.Group(), layers = []; turn.rotation.y = Math.PI; turn.add(inner); body.add(turn); scene.add(body);
 const add = (o) => { inner.add(o); layers.push(o); }, mat = (color, o) => new THREE.MeshPhysicalMaterial({ color, roughness: .4, ...o });
 add(new THREE.Mesh(caseGeo, stone));
-{ const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(23, 23, 5, 96), mat(0x0a0a0c)); m.rotation.x = Math.PI / 2; m.position.z = 3.3; const d = new THREE.Mesh(new THREE.CircleGeometry(23, 128), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); d.position.z = .78; d.rotation.y = Math.PI; g.add(m, d); add(g); }
+{ const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(23, 23, 5, 96), mat(0x0a0a0c)); m.rotation.x = Math.PI / 2; m.position.z = 3.3; const d = new THREE.Mesh(new THREE.CircleGeometry(23, 128), glass); d.position.z = .78; d.rotation.y = Math.PI; g.add(m, d); add(g); }
 { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(22.5, 22.5, 1.2, 96), mat(0x2b2b2d)); b.rotation.x = Math.PI / 2; b.position.z = 6.6; g.add(b); for (const [w, h, x, y, c] of [[7, 7, -4, 3, 0x0c0c0c], [4, 4, 6, 6, 0x0c0c0c], [5, 3, 7, -3, 0x999999], [9, 3.4, 0, -19, 0xc9c9c9]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.1), mat(c)); m.position.set(x, y, 7.7); g.add(m); } add(g); }
 { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(25.5, 37, 4.3), mat(0xc8c8c8, { metalness: .6 })); m.position.z = 13.4; g.add(m); add(g); }
 add(new THREE.Mesh(lidGeo, stone));
@@ -201,7 +208,7 @@ ren.setPixelRatio(1); ren.setSize(800, 1100, false); cam.aspect = 800 / 1100; ca
 await Promise.all($$('[data-shot]').map((e) => getFace(e.dataset.shot.split(',')[1])));
 for (const im of $$('[data-shot]')) { const [f, face, ry] = im.dataset.shot.split(','); setFin(f); drawFace(face); body.position.set(0, 0, 0); body.rotation.set(.05, +ry, 0); body.scale.setScalar(VH * .88 / 118); ren.render(scene, cam); im.alt = ''; im.src = ren.domElement.toDataURL('image/png'); }
 
-let W = 0, H = 0; const size = () => { const w = ren.domElement.clientWidth, h = ren.domElement.clientHeight; if (w === W && h === H) return; W = w; H = h; ren.setPixelRatio(Math.min(devicePixelRatio, 1.75)); ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+let W = 0, H = 0; const size = () => { const w = gl.clientWidth, h = gl.clientHeight; if (w === W && h === H) return; W = w; H = h; if (touch) return; ren.setPixelRatio(DPR); ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
 
 // ---- the stone goes from spot to spot. Each spot is an empty tag in the layout: where, how tall, which finish and face.
 let target = scrollY, gliding = false, spots = [], ys = scrollY, px = 0, py = 0;
@@ -210,13 +217,17 @@ const collect = () => { const max = document.documentElement.scrollHeight - H;
     if (pin) { a = pin.getBoundingClientRect().top + scrollY; b = a + pin.offsetHeight - pin.firstElementChild.offsetHeight; } else { const r = e.getBoundingClientRect(); a = b = Math.min(max, Math.max(0, r.top + r.height / 2 + scrollY - H / 2)); }
     
     const q = e.getBoundingClientRect(), box = pin ? pin.firstElementChild.getBoundingClientRect() : null;
-    return { e, a, b, pin: !!pin, x: q.left, h: q.height, top: q.top + q.height / 2 - (pin ? box.top : -scrollY), f: d.f, face: d.face, ry: +d.ry || 0, rx: +d.rx || 0, rz: +d.rz || 0, open: 'open' in d, react: 'react' in d, wear: 'wear' in d }; }); spots.forEach((s, i) => { if (i && s.a <= spots[i - 1].b) s.a = s.b = spots[i - 1].b + 1; }); };
+    return { e, a, b, pin: !!pin, x: q.left, h: q.height, top: q.top + q.height / 2 - (pin ? box.top : -scrollY), f: d.f, face: d.face, ry: +d.ry || 0, rx: +d.rx || 0, rz: +d.rz || 0, open: 'open' in d, react: 'react' in d, wear: 'wear' in d }; }); spots.forEach((s, i) => { if (i && s.a <= spots[i - 1].b) s.a = s.b = spots[i - 1].b + 1; }); if (touch) fit(); };
+const fit = () => { let mw = 1, mh = 1;
+  for (const s of spots) { const c = s.c = s.e.cv ||= s.e.appendChild(document.createElement('canvas')), w = s.cw = Math.ceil(s.h * (s.open ? 1.7 : 1.1)), h = s.ch = Math.ceil(s.h * 1.25), pw = Math.round(w * DPR), ph = Math.round(h * DPR); mw = Math.max(mw, w); mh = Math.max(mh, h);
+    if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; c.style.width = w + 'px'; c.style.height = h + 'px'; s.e.cx = c.getContext('2d'); s.e.key = undefined; } }
+  ren.setPixelRatio(DPR); ren.setSize(mw, mh, false); };
 const go = (d) => { $$('main').forEach((m) => { m.hidden = m.id !== d; }); $$('#pick button').forEach((b) => b.classList.toggle('on', b.dataset.d === d)); if (pick) history.replaceState(null, '', '#' + d); scrollTo(0, 0); worn = null; collect(); ys = target = 0; };
 let worn = null;
 $$('.faces').forEach((g) => NAMES.forEach((n) => { const b = document.createElement('button'); b.setAttribute('aria-label', n.replace(/-/g, ' ')); b.style.backgroundImage = `url(${(DATA.t || DATA.f)[n]})`; b.onclick = async () => { await getFace(n); worn = n; push(0, -.8); }; g.append(b); }));
 $$('#pick button').forEach((b) => { b.onclick = () => go(b.dataset.d); });
 addEventListener('keydown', (e) => { const m = $$('main')[e.key - 1]; if (m) go(m.id); });
-addEventListener('pointermove', (e) => { px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; }, { passive: true });
+if (!touch) addEventListener('pointermove', (e) => { px = e.clientX / W * 2 - 1; py = e.clientY / H * 2 - 1; }, { passive: true });
 go(($$('main').find((m) => '#' + m.id === location.hash) || $$('main')[0]).id);
 new ResizeObserver(collect).observe(document.body); document.fonts.ready.then(collect); addEventListener('load', collect);
 
@@ -243,9 +254,9 @@ let step = null; const say1 = document.getElementById('say1'), say2 = document.g
 const setStep = (k) => { if (k === step) return; step = k; if (k) { say1.textContent = SAY[k][0]; say2.textContent = SAY[k][1]; actBtns.forEach((b) => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-pressed', b.dataset.k === k); }); } if (act !== 'joined') play(k); };
 actBtns.forEach((b, i) => b.addEventListener('click', () => { const s = spots.find((q) => q.react); if (step === b.dataset.k) return play(step); scrollTo({ top: s.a + (s.b - s.a) * (i + .5) / 4, behavior: calm ? 'instant' : 'smooth' }); }));
 // grab it: it follows the hand on a spring, the eyes feel every change of speed, and enough shaking makes it dizzy
-const held = { on: false, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, sx: 0, sy: 0, heat: 0, lx: 0 };
+const held = { on: false, e: null, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, sx: 0, sy: 0, heat: 0, lx: 0 };
 $$('#grid .spot').forEach((s) => { if (s.closest('.ph')) return; const g = document.createElement('div'); g.className = 'hit'; s.append(g);
-  g.addEventListener('pointerdown', (e) => { Object.assign(held, { on: true, sx: e.clientX, sy: e.clientY, tx: 0, ty: 0, heat: 0, lx: 0 }); g.setPointerCapture(e.pointerId); if (act !== 'joined') play(null); });
+  g.addEventListener('pointerdown', (e) => { Object.assign(held, { on: true, e: s, sx: e.clientX, sy: e.clientY, tx: 0, ty: 0, heat: 0, lx: 0 }); g.setPointerCapture(e.pointerId); if (act !== 'joined') play(null); });
   g.addEventListener('pointermove', (e) => { if (!held.on) return; const R = s.offsetHeight * .45, dx = e.clientX - held.sx, dy = e.clientY - held.sy, soft = (v) => R * Math.tanh(v / R); held.tx = soft(dx); held.ty = soft(dy); });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) g.addEventListener(n, () => { held.on = false; held.tx = held.ty = 0; rest = 0; }); });
 // ---- the waitlist. The real page posts to /api/waitlist; opened as a file nothing is sent
@@ -271,7 +282,15 @@ const flight = (x) => x * x * x * (x * (6 * x - 15) + 10);                      
 if (!calm) addEventListener('wheel', (e) => { if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault();
   if (!gliding) target = scrollY; gliding = true; target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1))); }, { passive: false });
 for (const n of ['keydown', 'pointerdown', 'touchstart']) addEventListener(n, () => { gliding = false; }, { passive: true });
-let pos = 0;
+// touch: how far a spot is from its resting place, in screens (below 0: still coming). It turns once on the way in and once on the way out
+const away = (s, y) => (y < s.a ? y - s.a : y > s.b ? y - s.b : 0) / H;
+const turnOf = (s, y) => { const d = away(s, y); return calm || s.e.closest('.ph') ? 0 : Math.sign(d) * Math.PI * 2 * flight(c01((Math.abs(d) - .1) / .8)); };
+const opening = (s, y) => { if (!s.open) return 0; const q = (y - s.a) / (s.b - s.a); return ss(c01(q / .4)) * (1 - ss(c01((q - .8) / .2))); };
+const paint = (s, h, op) => { ren.setViewport(0, 0, s.cw, s.ch); cam.aspect = s.cw / s.ch; cam.zoom = H / s.ch; cam.updateProjectionMatrix(); body.visible = true; body.position.set(0, 0, 0); body.scale.setScalar(h * VH / H / 118 * mix(1, .92, op)); ren.render(scene, cam);
+  const w = s.c.width, k = s.c.height, g = s.e.cx; g.clearRect(0, 0, w, k); g.drawImage(ren.domElement, 0, ren.domElement.height - k, w, k, 0, 0, w, k); };
+const STILL = {}, still2 = (f) => { if (STILL[f]) return STILL[f]; drawFace(f); seen = ''; const c = document.createElement('canvas'); c.width = c.height = SC; c.getContext('2d').drawImage(sc, 0, 0);   // a resting face, uploaded once
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return STILL[f] = t; };
+let pos = 0, lastA = null;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, .05), t = now / 1000; last = now;
   if (gliding && Math.abs(pos - scrollY) > 2) gliding = false;   // someone else moved the page (scrollbar, link): let go
@@ -282,17 +301,18 @@ function frame(now) {
   // While it is parked on a spot it uses the real scroll instead, so it stays glued to the page.
   ys = calm || window.__snap || Math.abs(y - ys) > H * 1.5 ? y : ys + (y - ys) * (1 - Math.exp(-dt * 14)); if (Math.abs(y - ys) < .02) ys = y;
   let u = spots.length - 1;
-  for (let i = 0; i < spots.length; i++) { if (ys <= spots[i].b) { u = i; if (i && ys < spots[i].a) u = i - 1 + flight(c01(((ys - spots[i - 1].b) / (spots[i].a - spots[i - 1].b) - .1) / .8)); break; } }
+  if (touch) { u = held.on ? spots.findIndex((s) => s.e === held.e) : spots.reduce((m, s, i) => Math.abs(away(s, y)) < Math.abs(away(spots[m], y)) ? i : m, 0); }
+  else for (let i = 0; i < spots.length; i++) { if (ys <= spots[i].b) { u = i; if (i && ys < spots[i].a) u = i - 1 + flight(c01(((ys - spots[i - 1].b) / (spots[i].a - spots[i - 1].b) - .1) / .8)); break; } }
   const i = Math.min(spots.length - 1, Math.floor(u + 1e-6)), k = c01(u - i), A = spots[i], B = spots[Math.min(i + 1, spots.length - 1)], now2 = k < .5 ? A : B;
   const h = Math.exp(mix(Math.log(A.h), Math.log(B.h), k)) * (1 + .1 * Math.sin(k * Math.PI)), cx = mix(A.x, B.x, k);
   const parked = ss(c01(1 - Math.min(k, 1 - k) / .12)), cy = mix(mix(at(A, ys), at(B, ys), k), at(now2, y), parked);
   setFin(now2.f); const face = now2.wear && worn ? worn : now2.face;
-  let op = 0; for (const s of [A, B]) if (s.open && s === now2) { const q = (ys - s.a) / (s.b - s.a); op = ss(c01(q / .4)) * (1 - ss(c01((q - .8) / .2))); } open(op);
-  const ry = mix(A.ry, B.ry, k) + (calm ? 0 : Math.PI * 2 * k), inPhoto = (s) => s.e.closest('.ph') ? 0 : 1, loose = mix(inPhoto(A), inPhoto(B), k);   // on a photo it hangs still
+  const op = opening(now2, ys); open(op);
+  const ry = mix(A.ry, B.ry, k) + (touch ? turnOf(A, ys) : calm ? 0 : Math.PI * 2 * k), inPhoto = (s) => s.e.closest('.ph') ? 0 : 1, loose = mix(inPhoto(A), inPhoto(B), k);   // on a photo it hangs still
   const near = calm ? 0 : loose;
   body.rotation.set(mix(A.rx, B.rx, k) + (py * .12 + Math.sin(t * .6) * .03) * near, ry + (px * .22 + Math.sin(t * .45) * .05) * near, mix(A.rz, B.rz, k) + Math.sin(t * .5) * .015 * near);
   // reactions: the section plays its step again and again while you stay on it
-  const home = k < .02 || k > .98; let want = null;
+  const home = touch ? Math.abs(away(now2, y)) < .1 : k < .02 || k > .98; let want = null;
   if (now2.react && home) want = STEPS[Math.min(3, Math.floor(c01((ys - now2.a) / (now2.b - now2.a)) * 4))];
   setStep(want); if (pick) pick.style.visibility = W < 760 && u > spots.length - 1.3 ? 'hidden' : '';   // sketch buttons step aside for the form
   { const c = u > spots.length - 1.6 ? '#0a0a0a' : ''; if (c !== edge) { edge = c; document.documentElement.style.background = document.body.style.background = c; } }   // what Safari shows past the end of the page
@@ -305,6 +325,7 @@ function frame(now) {
     if (held.on) { const dir = Math.abs(held.vx) > h * .8 ? Math.sign(held.vx) : 0; if (dir && dir !== held.lx) { if (held.lx) held.heat++; held.lx = dir; } held.heat = Math.max(0, held.heat - dt * 1.3); if (held.heat > 3 && act !== 'dizzy' && act !== 'joined') play('dizzy'); } }
   const still = calm ? 0 : 1, roll = off[2] * still + Math.max(-.5, Math.min(.5, held.vx / h * .07)); body.rotation.z -= roll;
   const px2w = VH / H; body.position.set((cx + off[0] * still * h + held.x - W / 2) * px2w, (H / 2 - cy - off[1] * still * h - held.y) * px2w, 0); body.scale.setScalar(h * px2w / 118 * (op ? mix(1, .92, op) : 1));
+  if (touch && lastA !== A) { lastA = A; prevRy = ry; }
   const d = Math.max(-.3, Math.min(.3, ry - prevRy)); prevRy = ry; push(-d * 1.3, 0);   // it turns and the eyes lag behind
   let lookX = px * .05 * near, lookY = py * .04 * near;
   if (typing) { const q = mail.getBoundingClientRect(), vx = q.left + Math.min(q.width, 12 + mail.value.length * q.height * .36) - cx, vy = q.top + q.height / 2 - cy, l = Math.hypot(vx, vy) || 1; lookX = vx / l * .085; lookY = vy / l * .085; }   // it reads what you type
@@ -313,6 +334,15 @@ function frame(now) {
   const wish = mood || own(face); if (wish[0] !== to[0] || wish[1] !== to[1]) { from = to; to = wish; melt = 0; } melt = Math.min(1, melt + dt / .28);
   const sig = [face, IMG[face]?.complete, from, to, melt, mood ? 1 : Math.max(.08, lid), dark, to.includes('wide') ? t : 0, ...springs.map((e) => [e.x.toFixed(4), e.y.toFixed(4)])].join();
   if (sig !== seen && !(seen = sig, 0)) drawFace(face, springs, { from, to, melt, lid: mood ? 1 : Math.max(.08, lid), dark, spin: t });
+  if (touch) {   // the live one first, then any other that is on screen or about to be
+    const near2 = (s) => { const c = at(s, y); return c > -s.h * .7 && c < H + s.h * .7; };
+    if (near2(A)) { paint(A, h, op); A.e.key = ''; }
+    A.c.style.transform = `translate(-50%, -50%) translate(${(off[0] * still * h + held.x).toFixed(1)}px, ${(off[1] * still * h + held.y).toFixed(1)}px)`;
+    for (const s of spots) { if (s === A) continue; s.c.style.transform = 'translate(-50%, -50%)'; if (!near2(s) && s.e.key !== undefined) continue;   // each one is drawn once early, so a fast flick never shows a gap
+     
+      const f = s.wear && worn ? worn : s.face, o = opening(s, ys), key = [ys.toFixed(1), f, IMG[f]?.complete, s.c.width].join(); if (s.e.key === key) continue; s.e.key = key; setFin(s.f); open(o); body.rotation.set(s.rx, s.ry + turnOf(s, ys), s.rz); if (IMG[f]?.complete) { glass.map = still2(f); paint(s, s.h, o); glass.map = tex; } else s.e.key = undefined; }
+    return requestAnimationFrame(frame);
+  }
   body.visible = cy > -h && cy < H + h;
   window.__log?.push([now, y, cx, cy, h, ry, parked]); if (window.__log) window.__st = { u, y, act, step, mood, heat: held.heat, hx: held.x, cx, cy, h }; if (body.visible || shown) ren.render(scene, cam); shown = body.visible; requestAnimationFrame(frame);
 }
