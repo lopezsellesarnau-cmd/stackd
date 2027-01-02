@@ -1,7 +1,22 @@
 // The blog's posts, newest first. Feeds /blog, the sitemap and /llms.txt. Each post's page is app/blog/<slug>/page.tsx.
-export type Post = { slug: string; title: string; description: string; date: string }
+/** `image`: the picture shown when the post is shared */
+export type Post = { slug: string; title: string; description: string; date: string; image?: string }
 
 export const POSTS: Post[] = [
+  {
+    slug: 'gadget-that-looks-like-a-stone',
+    title: 'How I designed a gadget that doesn\'t look like a gadget',
+    description: 'Staky is a small friend you wear, with a round screen for a face. How its case went from a plain pill to a broken stone, the sketches that failed, the small rock generator behind it, and why the first one has no app and no wifi.',
+    date: '2027-01-02',
+    image: '/staky/bw/cover.png',
+  },
+  {
+    slug: 'logo-to-liquid-chrome-three-js',
+    title: 'How to turn a flat logo into liquid chrome in the browser',
+    description: 'A flat logo becomes a solid 3D object in liquid chrome, with three.js and no AI. How to inflate a shape like a cushion, why the reflections are written in the shader and not in a picture, and the small trick that makes metal look melted.',
+    date: '2027-01-02',
+    image: '/components/cast-mac.jpg',
+  },
   {
     slug: '3d-bot-with-fur-in-three-js',
     title: 'How I gave a 3D bot short fur with three.js',

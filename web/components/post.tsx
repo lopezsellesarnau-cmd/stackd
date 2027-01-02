@@ -28,6 +28,7 @@ export function PostPage({ post, children, faq }: { post: Post; children: React.
     headline: post.title,
     description: post.description,
     datePublished: post.date,
+    ...(post.image && { image: 'https://www.stackd.codes' + post.image }),
     url: postUrl(post.slug),
     author: { '@type': 'Person', name: 'Arnau López', url: 'https://arnau-lopez.com' },
     publisher: { '@type': 'Organization', name: 'StackD', url: 'https://www.stackd.codes' },
@@ -69,7 +70,7 @@ export function postMeta(post: Post) {
     title: `${post.title} | StackD`,
     description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { type: 'article' as const, url: postUrl(post.slug), siteName: 'StackD', title: post.title, description: post.description, publishedTime: post.date },
-    twitter: { card: 'summary_large_image' as const, title: post.title, description: post.description },
+    openGraph: { type: 'article' as const, url: postUrl(post.slug), siteName: 'StackD', title: post.title, description: post.description, publishedTime: post.date, ...(post.image && { images: [post.image] }) },
+    twitter: { card: 'summary_large_image' as const, title: post.title, description: post.description, ...(post.image && { images: [post.image] }) },
   }
 }
